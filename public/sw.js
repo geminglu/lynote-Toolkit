@@ -14,7 +14,10 @@ const LEGACY_CACHE_NAMES = [
 ];
 const RUNTIME_CACHE_MAX_ENTRIES = 80;
 
-const PRECACHE_PATHS = ["/", "/manifest.webmanifest"];
+async function precache(cacheName, pathname) {
+  const cache = await openCache(cacheName);
+  await cache?.add(withBasePath(pathname)).catch(() => undefined);
+}
 
 function getBasePath() {
   const scopeUrl = new URL(self.registration.scope);
@@ -103,19 +106,10 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 
   event.waitUntil(
-    (async () => {
-      const cache = await openCache(ASSET_CACHE_NAME);
-
-      if (!cache) {
-        return;
-      }
-
-      await Promise.all(
-        PRECACHE_PATHS.map((pathname) =>
-          cache.add(withBasePath(pathname)).catch(() => undefined),
-        ),
-      );
-    })(),
+    Promise.all([
+      precache(PAGE_CACHE_NAME, "/"),
+      precache(ASSET_CACHE_NAME, "/manifest.webmanifest"),
+    ]),
   );
 });
 

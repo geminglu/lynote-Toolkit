@@ -16,14 +16,14 @@ Next.js 16 static-site web app deployed to GitHub Pages. The site exports static
 
 ## Key Commands
 
-| Command                       | Description                                          |
-| ----------------------------- | ---------------------------------------------------- |
-| `pnpm install`                | Install all deps (from root)                         |
-| `pnpm dev`                    | Dev server (Next.js with Turbopack)                  |
-| `pnpm build`                  | Production build                                     |
-| `pnpm lint` / `pnpm lint:fix` | ESLint (from root)                                   |
-| `pnpm type-check`             | TypeScript build check `tsc -b --noEmit` (from root) |
-| `pnpm prettier`               | Format all code (from root)                          |
+| Command                       | Description                                       |
+| ----------------------------- | ------------------------------------------------- |
+| `pnpm install`                | Install all deps (from root)                      |
+| `pnpm dev`                    | Dev server (Next.js with Turbopack)               |
+| `pnpm build`                  | Production build                                  |
+| `pnpm lint` / `pnpm lint:fix` | ESLint (from root)                                |
+| `pnpm type-check`             | TypeScript build check `tsc --noEmit` (from root) |
+| `pnpm format`                 | Format all code (from root)                       |
 
 ## TypeScript Conventions
 
@@ -59,8 +59,8 @@ Next.js 16 static-site web app deployed to GitHub Pages. The site exports static
 
 ## Non-Obvious Gotchas
 
-- **CI uses Node 24** while `engines` says `>= 20` — version mismatch can mask issues
-- **Type-check is commented out** in the pre-commit hook — commits bypass type checking
+- **CI uses Node 20**; the package requires Node `>=20.9.0`
+- **The pre-commit hook runs only `pnpm lint-staged`**. CI runs type checking via `pnpm check`
 - **Hoisted node_modules**: `.npmrc` sets `node-linker=hoisted`, which differs from default pnpm isolation and may affect tool behavior
 
 ## Formatting

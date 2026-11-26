@@ -87,3 +87,14 @@ test("移动端工作区不会产生页面级横向溢出", async ({ page }, tes
     );
   }
 });
+
+test("首次接管首页后可以立即离线刷新", async ({ page, context }) => {
+  await page.goto("./");
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true);
+  const response = await page.reload();
+
+  expect(response?.status()).toBe(200);
+  expect(response?.fromServiceWorker()).toBe(true);
+  await expect(page.getByRole("link", { name: "查看全部工具" })).toBeVisible();
+});
