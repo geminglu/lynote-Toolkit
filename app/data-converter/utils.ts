@@ -202,13 +202,15 @@ interface SchemaProperty {
 
 type SchemaNode =
   | { kind: "string" }
-  | { kind: "number"; unsafeInteger: boolean }
+  | { kind: "number"; unsafeInteger: boolean; decimal?: true }
   | { kind: "boolean" }
   | { kind: "null" }
   | { kind: "unknown" }
   | { kind: "array"; items: SchemaNode }
   | { kind: "object"; properties: SchemaProperty[] }
   | { kind: "union"; variants: SchemaNode[] };
+
+type NumericTarget = "go" | "java";
 
 interface JavaGenerationContext {
   classNames: Set<string>;
@@ -405,7 +407,7 @@ function parseYamlText(value: string) {
   );
 }
 
-function parseXmlText(value: string, xmlOptions: XmlOptions) {
+function assertValidXml(value: string) {
   const validateResult = XMLValidator.validate(value);
 
   if (validateResult !== true) {
@@ -415,8 +417,85 @@ function parseXmlText(value: string, xmlOptions: XmlOptions) {
         : "XML 解析失败";
     throw new Error(errorMessage);
   }
+}
 
+function parseXmlText(value: string, xmlOptions: XmlOptions) {
+  assertValidXml(value);
   return nativeValueToLossless(createXmlParser(xmlOptions).parse(value));
+}
+
+function formatXmlDocument(value: string) {
+  assertValidXml(value);
+  const document = value.trim();
+  // DTD 内部子集也可包含标记，保留整个文档避免改写声明。
+  if (document.includes("<!DOCTYPE")) {
+    return document;
+  }
+
+  const lines: string[] = [];
+  const elements: {
+    start: number;
+    line: number;
+    hasText: boolean;
+    hasMarkup: boolean;
+  }[] = [];
+  let rootCount = 0;
+  // 保留经验证的原始标记，避免重建文档时改写实体、属性和处理指令。
+  const tokens =
+    /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<\/?(?:[^<>"']|"[^"]*"|'[^']*')+>|[^<]+/g;
+  for (const { 0: token, index } of document.matchAll(tokens)) {
+    const parent = elements.at(-1);
+    if (
+      /^<\?xml(?:\s|\?>)/i.test(token) &&
+      (index !== 0 || !token.startsWith("<?xml"))
+    ) {
+      throw new Error("XML 声明必须位于文档开头");
+    }
+    if (!token.startsWith("<") || token.startsWith("<![CDATA[")) {
+      if (parent && token.trim()) {
+        parent.hasText = true;
+      }
+      continue;
+    }
+
+    if (token.startsWith("</") && parent) {
+      elements.pop();
+      const indent = "  ".repeat(elements.length);
+      if (parent.hasText || !parent.hasMarkup) {
+        // 混合内容插入换行会改变文本，直接保留整个元素的原始片段。
+        lines.length = parent.line;
+        lines.push(indent + document.slice(parent.start, index + token.length));
+      } else {
+        lines.push(indent + token);
+      }
+      continue;
+    }
+
+    if (parent) {
+      parent.hasMarkup = true;
+    }
+    const indent = "  ".repeat(elements.length);
+    if (!token.startsWith("<!") && !token.startsWith("<?")) {
+      if (!parent) {
+        rootCount++;
+      }
+      if (!token.endsWith("/>")) {
+        elements.push({
+          start: index,
+          line: lines.length,
+          hasText: false,
+          hasMarkup: false,
+        });
+      }
+    }
+    lines.push(indent + token);
+  }
+
+  if (rootCount !== 1) {
+    throw new Error("XML 文档必须有且只有一个根元素");
+  }
+
+  return /\bxml:space\s*=/.test(document) ? document : lines.join("\n");
 }
 
 function toDataValue(
@@ -571,12 +650,26 @@ function uniqueVariants(variants: SchemaNode[]) {
   return [...variantsBySignature.values()];
 }
 
-function mergeSchema(first: SchemaNode, second: SchemaNode): SchemaNode {
+function mergeSchema(
+  first: SchemaNode,
+  second: SchemaNode,
+  numericTarget?: NumericTarget,
+): SchemaNode {
   if (getSchemaSignature(first) === getSchemaSignature(second)) {
     return first;
   }
+  if (numericTarget && first.kind === "number" && second.kind === "number") {
+    return {
+      kind: "number",
+      unsafeInteger: first.unsafeInteger || second.unsafeInteger,
+      decimal: first.decimal || second.decimal,
+    };
+  }
   if (first.kind === "array" && second.kind === "array") {
-    return { kind: "array", items: mergeSchema(first.items, second.items) };
+    return {
+      kind: "array",
+      items: mergeSchema(first.items, second.items, numericTarget),
+    };
   }
   if (first.kind === "object" && second.kind === "object") {
     const firstProperties = new Map(
@@ -599,7 +692,11 @@ function mergeSchema(first: SchemaNode, second: SchemaNode): SchemaNode {
           return {
             name,
             optional: firstProperty.optional || secondProperty.optional,
-            schema: mergeSchema(firstProperty.schema, secondProperty.schema),
+            schema: mergeSchema(
+              firstProperty.schema,
+              secondProperty.schema,
+              numericTarget,
+            ),
           };
         }
 
@@ -621,7 +718,10 @@ function mergeSchema(first: SchemaNode, second: SchemaNode): SchemaNode {
   };
 }
 
-function inferSchema(value: LosslessJsonValue): SchemaNode {
+function inferSchema(
+  value: LosslessJsonValue,
+  numericTarget?: NumericTarget,
+): SchemaNode {
   switch (value.kind) {
     case "null":
       return { kind: "null" };
@@ -633,6 +733,10 @@ function inferSchema(value: LosslessJsonValue): SchemaNode {
       return {
         kind: "number",
         unsafeInteger: isUnsafeLosslessInteger(value.rawValue),
+        decimal:
+          numericTarget === "java" && /[.eE]/.test(value.rawValue)
+            ? true
+            : undefined,
       };
     case "array":
       return {
@@ -641,8 +745,10 @@ function inferSchema(value: LosslessJsonValue): SchemaNode {
           value.items.length === 0
             ? { kind: "unknown" }
             : value.items
-                .map(inferSchema)
-                .reduce((previous, current) => mergeSchema(previous, current)),
+                .map((item) => inferSchema(item, numericTarget))
+                .reduce((previous, current) =>
+                  mergeSchema(previous, current, numericTarget),
+                ),
       };
     case "object": {
       const properties = new Map<string, SchemaProperty>();
@@ -650,7 +756,7 @@ function inferSchema(value: LosslessJsonValue): SchemaNode {
         properties.set(name, {
           name,
           optional: false,
-          schema: inferSchema(nestedValue),
+          schema: inferSchema(nestedValue, numericTarget),
         });
       });
       return { kind: "object", properties: [...properties.values()] };
@@ -769,7 +875,11 @@ function getZodTypeText(node: SchemaNode, indentLevel: number): string {
     case "object": {
       const lines = node.properties.map((property) => {
         const baseType = getZodTypeText(property.schema, indentLevel + 1);
-        return `${nextIndent}${quoteObjectKeyIfNeeded(property.name)}: ${property.optional ? `${baseType}.optional()` : baseType},`;
+        const key =
+          property.name === "__proto__"
+            ? '["__proto__"]'
+            : quoteObjectKeyIfNeeded(property.name);
+        return `${nextIndent}${key}: ${property.optional ? `${baseType}.optional()` : baseType},`;
       });
       return lines.length === 0
         ? "z.object({})"
@@ -831,8 +941,9 @@ function getJavaType(
       return "String";
     case "number":
       if (node.unsafeInteger) {
-        context.imports.add("import java.math.BigInteger;");
-        return "BigInteger";
+        const type = node.decimal ? "BigDecimal" : "BigInteger";
+        context.imports.add(`import java.math.${type};`);
+        return type;
       }
       return "Double";
     case "boolean":
@@ -891,7 +1002,7 @@ function createJavaClass(
 }
 
 function generateJava(value: LosslessJsonValue, rootName: string) {
-  const inferredSchema = inferSchema(value);
+  const inferredSchema = inferSchema(value, "java");
   const rootSchema: Extract<SchemaNode, { kind: "object" }> =
     inferredSchema.kind === "object"
       ? inferredSchema
@@ -905,6 +1016,7 @@ function generateJava(value: LosslessJsonValue, rootName: string) {
     case: "pascal",
     fallback: DEFAULT_ROOT_NAME,
     reservedWords: new Set([
+      "BigDecimal",
       "BigInteger",
       "Boolean",
       "Double",
@@ -965,8 +1077,13 @@ function getGoType(
 }
 
 function createGoTag(name: string, optional: boolean) {
-  const tag = `json:${JSON.stringify(`${name}${optional ? ",omitempty" : ""}`)}`;
-  return tag.includes("`") ? JSON.stringify(tag) : `\`${tag}\``;
+  // encoding/json 只接受字母、十进制数字及指定标点作为标签名。
+  if (!/^[\p{L}\p{Nd}!#$%&()*+./:;<=>?@\[\]^_{|}~ -]+$/u.test(name)) {
+    throw new Error(`Go JSON 标签无法保留键名 ${JSON.stringify(name)}`);
+  }
+  // 单独的 "-" 表示忽略字段，空选项可保留同名 JSON 键。
+  const suffix = optional ? ",omitempty" : name === "-" ? "," : "";
+  return `\`json:${JSON.stringify(name + suffix)}\``;
 }
 
 function createGoStruct(
@@ -1002,7 +1119,7 @@ function generateGo(
   rootName: string,
   codeGenOptions: CodeGenOptions,
 ) {
-  const inferredSchema = inferSchema(value);
+  const inferredSchema = inferSchema(value, "go");
   const rootSchema: Extract<SchemaNode, { kind: "object" }> =
     inferredSchema.kind === "object"
       ? inferredSchema
@@ -1210,14 +1327,7 @@ export function formatValueByOutputFormat(
           ),
         );
       case "xml":
-        return createSuccess(
-          buildXmlOutput(
-            parseXmlText(value, xmlOptions),
-            DEFAULT_ROOT_NAME,
-            xmlOptions,
-            true,
-          ),
-        );
+        return createSuccess(formatXmlDocument(value));
       case "typescript":
       case "zod":
       case "java":

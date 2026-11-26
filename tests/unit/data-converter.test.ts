@@ -4,6 +4,7 @@ import type { DataFormat, OutputFormat } from "@/app/data-converter/type";
 import {
   DEFAULT_CODE_GEN_OPTIONS,
   DEFAULT_XML_OPTIONS,
+  formatValueByOutputFormat,
   transformLeftToRight,
 } from "@/app/data-converter/utils";
 
@@ -32,6 +33,80 @@ function expectValue(result: ReturnType<typeof transformLeftToRight>) {
 }
 
 describe("data converter", () => {
+  it("格式化带 XML 声明的自闭合根元素", () => {
+    const source = '<?xml version="1.0"?><book/>';
+
+    expect(expectValue(formatValueByOutputFormat("xml", source))).toBe(
+      '<?xml version="1.0"?>\n<book/>',
+    );
+  });
+
+  it("格式化 XML 时保留声明、根元素和子元素顺序", () => {
+    const source = '<?xml version="1.0"?><book><a/><b/><a/></book>';
+
+    expect(expectValue(formatValueByOutputFormat("xml", source))).toBe(
+      '<?xml version="1.0"?>\n<book>\n  <a/>\n  <b/>\n  <a/>\n</book>',
+    );
+  });
+
+  it("格式化 XML 时保留混合内容和实体文本", () => {
+    const source = "<p>one <b>0001</b> two &amp; <![CDATA[<three>]]></p>";
+
+    expect(expectValue(formatValueByOutputFormat("xml", source))).toBe(source);
+  });
+
+  it.each(['<book><?xml version="1.0"?></book>', "<book/><book/>"])(
+    "拒绝格式化文档边界错误的 XML %s",
+    (source) => {
+      expect(formatValueByOutputFormat("xml", source).ok).toBe(false);
+    },
+  );
+
+  it.each([
+    ['[{"id":1},{"id":9007199254740993}]', "BigInteger"],
+    ['[{"id":9007199254740993},{"id":1.25},{"id":1}]', "BigDecimal"],
+    ['[{"id":1.25},{"id":1},{"id":9007199254740993}]', "BigDecimal"],
+    ['[{"id":9.007199254740993e15},{"id":1}]', "BigDecimal"],
+  ])("Go 和 Java 为混合数值样本保留大整数精度 %s", (source, javaType) => {
+    expect(expectValue(transform("json", "go", source))).toMatch(
+      /Id json\.Number `json:"id"`/,
+    );
+    expect(expectValue(transform("json", "java", source))).toContain(
+      `public ${javaType} id;`,
+    );
+  });
+
+  it("Go 为原始连字符键生成可解码的标签", () => {
+    const output = expectValue(transform("json", "go", '{"-":"value"}'));
+
+    expect(output).toContain('json:"-,"');
+  });
+
+  it.each(["last,first", "", 'a"b', "a\\b", "a\nb", "😀"])(
+    "Go 提示无法保真生成标签的键 %j",
+    (key) => {
+      const result = transform("json", "go", JSON.stringify({ [key]: 1 }));
+
+      expect(result).toMatchObject({
+        ok: false,
+        error: expect.stringContaining(JSON.stringify(key)),
+      });
+    },
+  );
+
+  it("Zod 为顶层和嵌套的 __proto__ 生成计算属性", () => {
+    const output = expectValue(
+      transform(
+        "json",
+        "zod",
+        '{"__proto__":"value","nested":{"__proto__":1}}',
+      ),
+    );
+
+    expect(output).toContain('["__proto__"]: z.string()');
+    expect(output).toContain('["__proto__"]: z.number()');
+  });
+
   it.each(["json", "yaml", "xml"] as const)(
     "从 JSON 输出 %s 时保留 64 位整数",
     (format) => {
