@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SITE_BASE_PATH: /${{ github.event.repository.name }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -58,7 +60,6 @@ jobs:
         run: pnpm build
         env:
           NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io
-          NEXT_PUBLIC_SITE_BASE_PATH: /${{ github.event.repository.name }}
 
       - name: Install browser for smoke tests
         run: pnpm exec playwright install --with-deps chromium
@@ -68,8 +69,6 @@ jobs:
 
       - name: Run browser smoke tests
         run: pnpm test:e2e
-        env:
-          TEST_SITE_BASE_PATH: /${{ github.event.repository.name }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

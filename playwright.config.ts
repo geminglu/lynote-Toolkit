@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 4173;
-const basePath = process.env.TEST_SITE_BASE_PATH || "/lynote-Toolkit";
+const basePath = process.env.NEXT_PUBLIC_SITE_BASE_PATH ?? "";
 const browserChannel = process.env.PLAYWRIGHT_USE_SYSTEM_CHROME
   ? "chrome"
   : undefined;
@@ -20,7 +20,7 @@ export default defineConfig({
   webServer: {
     command: "node tests/e2e/static-server.mjs",
     env: {
-      TEST_SITE_BASE_PATH: basePath,
+      NEXT_PUBLIC_SITE_BASE_PATH: basePath,
       TEST_SITE_PORT: String(port),
     },
     reuseExistingServer: !process.env.CI,

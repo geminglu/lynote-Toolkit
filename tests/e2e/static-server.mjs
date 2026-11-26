@@ -4,10 +4,7 @@ import { extname, resolve, sep } from "node:path";
 
 const outputDirectory = resolve("out");
 const port = Number(process.env.TEST_SITE_PORT || "4173");
-const basePath = (process.env.TEST_SITE_BASE_PATH || "/lynote-Toolkit").replace(
-  /\/$/,
-  "",
-);
+const basePath = process.env.NEXT_PUBLIC_SITE_BASE_PATH ?? "";
 const mimeTypes = new Map([
   [".css", "text/css; charset=utf-8"],
   [".html", "text/html; charset=utf-8"],
