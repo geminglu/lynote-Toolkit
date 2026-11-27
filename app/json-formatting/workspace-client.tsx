@@ -27,6 +27,7 @@ function JsonFormattingWorkspaceContent({
           "左侧作为主输入源，右侧会在左侧 JSON 合法时自动同步格式化结果。",
       }}
       sidebar={<HistorySidebar />}
+      widthMode="fluid"
     >
       <div className="flex min-h-0 flex-col gap-4 lg:h-[calc(100vh-100px)] lg:min-h-[50vh]">
         {leftError && (

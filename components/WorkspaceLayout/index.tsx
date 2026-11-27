@@ -11,6 +11,8 @@ const getServerReadySnapshot = () => false;
 
 export type WorkspaceLayoutProps = {
   children: ReactNode;
+  /** 默认居中且最大宽度为 1400px，流式模式填满侧栏以外的可用空间。 */
+  widthMode?: "fixed" | "fluid";
   sidebar?: ReactNode;
   header?: {
     title?: string;
@@ -27,6 +29,7 @@ export type WorkspaceLayoutProps = {
 
 const WorkspaceLayout: FC<WorkspaceLayoutProps> = ({
   children,
+  widthMode = "fixed",
   sidebar,
   header,
   footer,
@@ -49,7 +52,8 @@ const WorkspaceLayout: FC<WorkspaceLayoutProps> = ({
       <main
         data-client-ready={clientReady ? "true" : "false"}
         className={cn(
-          "mx-auto flex max-w-[1400px] min-w-0 flex-1 flex-col overflow-y-auto",
+          "flex min-w-0 flex-1 flex-col overflow-y-auto",
+          widthMode === "fixed" && "mx-auto max-w-[1400px]",
           mainClassName,
         )}
       >
