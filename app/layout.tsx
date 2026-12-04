@@ -6,7 +6,10 @@ import {
   SITE_TITLE,
 } from "@/lib/seo";
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
+
+const GA_MEASUREMENT_ID = "G-ERN3YJERY6";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
@@ -60,10 +63,32 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const enableAnalytics =
+    process.env.NODE_ENV === "production" &&
+    process.env.GITHUB_EVENT_NAME !== "pull_request" &&
+    process.env.VERCEL_ENV !== "preview";
+
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <body>
         <Providers>{children}</Providers>
+        {enableAnalytics && (
+          <>
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag() { window.dataLayer.push(arguments); }
+                gtag('js', new Date());
+                gtag('config', '${GA_MEASUREMENT_ID}');
+              `}
+            </Script>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+              strategy="afterInteractive"
+              fetchPriority="low"
+            />
+          </>
+        )}
       </body>
     </html>
   );
