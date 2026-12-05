@@ -196,7 +196,7 @@ const FieldControl: FC<FieldControlProps> = ({ fieldKey }) => {
 
           <div className="space-y-2">
             <Label htmlFor={`cron-${fieldKey}-range-end`}>
-              {t("cron-tool:present", "到")}
+              {t("cron-tool:to", "到")}
             </Label>
             {usesTextInput ? (
               <Input
@@ -229,7 +229,7 @@ const FieldControl: FC<FieldControlProps> = ({ fieldKey }) => {
       {field.mode === "specific" && usesTextInput && (
         <div className="space-y-2">
           <Label htmlFor={`cron-${fieldKey}-values`}>
-            {t("cron-tool:specifiedYear", "指定年份")}
+            {t("cron-tool:specificYears", "指定年份")}
           </Label>
           <Input
             id={`cron-${fieldKey}-values`}
@@ -287,7 +287,7 @@ const ConfigPanel: FC = () => {
         <CardTitle>{t("cron-tool:cronBuilder", "Cron 生成器")}</CardTitle>
         <CardDescription>
           {t(
-            "cron-tool:generatesSevenFieldsWithFieldSelectionAndCoron",
+            "cron-tool:selectFieldsToBuildASevenField",
             "通过字段选择生成 7 字段 cron 表达式。",
           )}
         </CardDescription>
@@ -297,7 +297,7 @@ const ConfigPanel: FC = () => {
         <section className="space-y-3">
           <div className="flex items-center gap-2 text-sm font-medium">
             <WandSparkles className="h-4 w-4" />
-            {t("cron-tool:shortcutExample", "快捷示例")}
+            {t("cron-tool:presets", "快捷示例")}
           </div>
           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
             {CRON_PRESET_OPTIONS.map((preset) => (
@@ -343,7 +343,7 @@ const ConfigPanel: FC = () => {
                   state.dayStrategy === "dayOfMonth" ? "default" : "ghost"
                 }
               >
-                {t("cron-tool:byDate", "按日期")}
+                {t("cron-tool:dayOfMonth", "按日期")}
               </Button>
               <Button
                 onClick={() => {
@@ -355,7 +355,7 @@ const ConfigPanel: FC = () => {
                   state.dayStrategy === "dayOfWeek" ? "default" : "ghost"
                 }
               >
-                {t("cron-tool:byWeek", "按星期")}
+                {t("cron-tool:dayOfWeek", "按星期")}
               </Button>
             </div>
           </div>
@@ -374,7 +374,7 @@ const ConfigPanel: FC = () => {
       <CardFooter>
         <Button onClick={resetToDefaults} type="button" variant="outline">
           <RotateCcw className="h-4 w-4" />
-          {t("cron-tool:restoreDefault", "恢复默认")}
+          {t("cron-tool:reset", "恢复默认")}
         </Button>
       </CardFooter>
     </Card>

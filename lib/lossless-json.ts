@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+import { sourceT } from "./source-translation";
 export interface LosslessJsonArrayNode {
   kind: "array";
   items: LosslessJsonValue[];
@@ -63,7 +65,10 @@ interface IntegerAnalysis {
 class LosslessJsonParser {
   private position = 0;
 
-  constructor(private readonly source: string) {}
+  constructor(
+    private readonly source: string,
+    private readonly t: TFunction,
+  ) {}
 
   parse(): LosslessJsonValue {
     this.skipWhitespace();
@@ -71,14 +76,21 @@ class LosslessJsonParser {
     this.skipWhitespace();
 
     if (this.position !== this.source.length) {
-      throw this.createError("存在多余内容");
+      throw this.createError(
+        this.t("common:unexpectedTrailingContent", "存在多余内容"),
+      );
     }
 
     return value;
   }
 
   private createError(message: string) {
-    return new SyntaxError(`${message}（位置 ${this.position + 1}）`);
+    return new SyntaxError(
+      this.t("common:parserErrorPosition", "{{message}}（位置 {{position}}）", {
+        message,
+        position: this.position + 1,
+      }),
+    );
   }
 
   private parseArray(): LosslessJsonArrayNode {
@@ -101,21 +113,28 @@ class LosslessJsonParser {
         return { kind: "array", items };
       }
       if (character !== ",") {
-        throw this.createError("数组元素之间缺少逗号");
+        throw this.createError(
+          this.t(
+            "common:expectedACommaBetweenArrayElements",
+            "数组元素之间缺少逗号",
+          ),
+        );
       }
 
       this.position += 1;
       this.skipWhitespace();
     }
 
-    throw this.createError("数组缺少结束符 ]");
+    throw this.createError(this.t("common:missingClosing", "数组缺少结束符 ]"));
   }
 
   private parseLiteral(
     literal: "false" | "null" | "true",
   ): LosslessJsonBooleanNode | LosslessJsonNullNode {
     if (!this.source.startsWith(literal, this.position)) {
-      throw this.createError("无法识别的值");
+      throw this.createError(
+        this.t("common:unrecognizedValue", "无法识别的值"),
+      );
     }
 
     this.position += literal.length;
@@ -129,7 +148,7 @@ class LosslessJsonParser {
   private parseNumber(): LosslessJsonNumberNode {
     const match = this.source.slice(this.position).match(JSON_NUMBER_PATTERN);
     if (!match) {
-      throw this.createError("数字格式无效");
+      throw this.createError(this.t("common:invalidNumber", "数字格式无效"));
     }
 
     this.position += match[0].length;
@@ -148,13 +167,20 @@ class LosslessJsonParser {
 
     while (this.position < this.source.length) {
       if (this.source[this.position] !== '"') {
-        throw this.createError("对象 key 必须是双引号字符串");
+        throw this.createError(
+          this.t(
+            "common:objectKeysMustBeDoubleQuotedStrings",
+            "对象 key 必须是双引号字符串",
+          ),
+        );
       }
       const key = this.parseString().value;
       this.skipWhitespace();
 
       if (this.source[this.position] !== ":") {
-        throw this.createError("对象 key 后缺少冒号");
+        throw this.createError(
+          this.t("common:expectedAColonAfterTheKey", "对象 key 后缺少冒号"),
+        );
       }
       this.position += 1;
       this.skipWhitespace();
@@ -168,14 +194,21 @@ class LosslessJsonParser {
         return { entries, kind: "object" };
       }
       if (character !== ",") {
-        throw this.createError("对象成员之间缺少逗号");
+        throw this.createError(
+          this.t(
+            "common:expectedACommaBetweenObjectMembers",
+            "对象成员之间缺少逗号",
+          ),
+        );
       }
 
       this.position += 1;
       this.skipWhitespace();
     }
 
-    throw this.createError("对象缺少结束符 }");
+    throw this.createError(
+      this.t("common:missingClosing2", "对象缺少结束符 }"),
+    );
   }
 
   private parseString(): LosslessJsonStringNode {
@@ -192,7 +225,9 @@ class LosslessJsonParser {
         try {
           return { kind: "string", value: JSON.parse(token) as string };
         } catch {
-          throw this.createError("字符串转义无效");
+          throw this.createError(
+            this.t("common:invalidStringEscape", "字符串转义无效"),
+          );
         }
       }
 
@@ -202,13 +237,20 @@ class LosslessJsonParser {
       }
 
       if (character.charCodeAt(0) < 0x20) {
-        throw this.createError("字符串包含未转义的控制字符");
+        throw this.createError(
+          this.t(
+            "common:unescapedControlCharacterInString",
+            "字符串包含未转义的控制字符",
+          ),
+        );
       }
 
       this.position += 1;
     }
 
-    throw this.createError("字符串缺少结束引号");
+    throw this.createError(
+      this.t("common:missingClosingQuote", "字符串缺少结束引号"),
+    );
   }
 
   private parseValue(): LosslessJsonValue {
@@ -236,7 +278,9 @@ class LosslessJsonParser {
       return this.parseNumber();
     }
 
-    throw this.createError("无法识别的 JSON 值");
+    throw this.createError(
+      this.t("common:unrecognizedJsonValue", "无法识别的 JSON 值"),
+    );
   }
 
   private skipWhitespace() {
@@ -356,8 +400,11 @@ export function isUnsafeLosslessInteger(rawValue: string) {
   return magnitude > MAX_SAFE_INTEGER_TEXT;
 }
 
-export function parseLosslessJson(source: string): LosslessJsonValue {
-  return new LosslessJsonParser(source).parse();
+export function parseLosslessJson(
+  source: string,
+  t: TFunction = sourceT,
+): LosslessJsonValue {
+  return new LosslessJsonParser(source, t).parse();
 }
 
 export function serializeLosslessJson(

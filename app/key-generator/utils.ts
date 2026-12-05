@@ -246,12 +246,12 @@ export function createKeyGeneratorMessages(t: TFunction) {
 
   const API_KEY_CHARSET_OPTIONS: Array<Option<ApiKeyCharset>> = [
     {
-      label: t("key-generator:letterNumbers", "字母数字"),
+      label: t("key-generator:lettersAndDigits", "字母数字"),
       value: "alphanumeric",
     },
     { label: "URL Safe", value: "url-safe" },
     {
-      label: t("key-generator:alphabetCommonSymbols", "字母数字 + 常见符号"),
+      label: t("key-generator:lettersDigitsAndSymbols", "字母数字 + 常见符号"),
       value: "alphanumeric-symbols",
     },
   ];
@@ -315,25 +315,25 @@ export function createKeyGeneratorMessages(t: TFunction) {
   function getApiLengthDescription(encoding: ApiKeyEncoding) {
     return encoding === "plain"
       ? t(
-          "key-generator:representsTheFinalNumberOfCharactersInPure",
+          "key-generator:inPlainTextModeThisIsThe",
           "纯文本模式下表示最终字符数。",
         )
       : t(
-          "key-generator:codeModeIndicatesHowManyRandomBytesA",
+          "key-generator:inEncodedModeThisIsTheNumber",
           "编码模式下表示先生成多少随机字节，再按所选格式输出。",
         );
   }
 
   function getJwtBytesDescription() {
     return t(
-      "key-generator:itIsRecommendedToUseAtLeast32",
+      "key-generator:useAtLeast32BytesTheDefault",
       "建议至少使用 32 bytes，默认提供 64 bytes。",
     );
   }
 
   function getHmacBytesDescription() {
     return t(
-      "key-generator:isUsedToGenerateHmacOriginalKeysThe",
+      "key-generator:rawKeySizeForHmacTheExport",
       "用于生成 HMAC 原始密钥，最终输出格式取决于导出方式。",
     );
   }
@@ -343,7 +343,7 @@ export function createKeyGeneratorMessages(t: TFunction) {
 
     if (lines.length > 1) {
       return t(
-        "key-generator:contentHiddenClickOnShowSensitiveContentTo",
+        "key-generator:hiddenSelectShowSensitiveContentToReveal",
         "[内容已隐藏，点击“显示敏感内容”后查看完整结果]",
       );
     }
@@ -367,9 +367,9 @@ export function createKeyGeneratorMessages(t: TFunction) {
       outputs: [
         createOutput({
           id: "secret",
-          title: t("key-generator:generateResults", "生成结果"),
+          title: t("key-generator:generatedOutput", "生成结果"),
           description: t(
-            "key-generator:forOrdinaryApiKeyTestTokenOrTemporary",
+            "key-generator:forApiKeysTestTokensAndTemporary",
             "适用于普通 API Key、测试 Token 或临时凭证。",
           ),
           value,
@@ -398,7 +398,7 @@ export function createKeyGeneratorMessages(t: TFunction) {
           id: "secret",
           title: "JWT Secret",
           description: t(
-            "key-generator:aJwtSignatureSceneBasedOnSharedKeys",
+            "key-generator:sharedSecretForSigningJwtsWithHs256",
             "适用于 HS256 / HS384 / HS512 等基于共享密钥的 JWT 签名场景。",
           ),
           value,
@@ -438,7 +438,7 @@ export function createKeyGeneratorMessages(t: TFunction) {
           id: "secret",
           title: config.encoding === "jwk" ? "AES-256 JWK" : "AES-256 Key",
           description: t(
-            "key-generator:createdThroughWebCryptoApiWhichCanBe",
+            "key-generator:generatedWithWebCryptoForUseWith",
             "通过 Web Crypto API 生成，可用于 AES-GCM 兼容场景。",
           ),
           value,
@@ -480,7 +480,7 @@ export function createKeyGeneratorMessages(t: TFunction) {
           id: "secret",
           title: config.encoding === "jwk" ? "HMAC JWK" : "HMAC Secret",
           description: t(
-            "key-generator:canNotGetFolderSS",
+            "key-generator:forSigningWebhookVerificationAndMessageAuthentication",
             "适用于签名、Webhook 验签和服务间消息摘要校验。",
           ),
           value,
@@ -524,7 +524,7 @@ export function createKeyGeneratorMessages(t: TFunction) {
             id: "public",
             title: "Public JWK",
             description: t(
-              "key-generator:thePublicKeyCanBeSafelyDistributedTo",
+              "key-generator:shareThePublicKeyWithClientsThat",
               "公钥可以安全分发给需要加密数据或校验身份的调用方。",
             ),
             value: createJwkOutputValue(publicJwk),
@@ -538,7 +538,7 @@ export function createKeyGeneratorMessages(t: TFunction) {
             id: "private",
             title: "Private JWK",
             description: t(
-              "key-generator:keepThePrivateKeyCarefullyOnlyInThe",
+              "key-generator:keepThePrivateKeySecureItIs",
               "私钥请谨慎保管，仅在当前页面内存中存在。",
             ),
             value: createJwkOutputValue(privateJwk),
@@ -566,7 +566,7 @@ export function createKeyGeneratorMessages(t: TFunction) {
           id: "public",
           title: "Public Key",
           description: t(
-            "key-generator:pemFormatPublicKeysWhichAreSuitableFor",
+            "key-generator:pemPublicKeyForSharingOrImporting",
             "PEM 格式公钥，适合共享给接入方或导入其它系统。",
           ),
           value: formatPem("PUBLIC KEY", publicKey),
@@ -580,7 +580,7 @@ export function createKeyGeneratorMessages(t: TFunction) {
           id: "private",
           title: "Private Key",
           description: t(
-            "key-generator:pemFormatPrivateKeysCopyOrDownloadIn",
+            "key-generator:copyOrDownloadThePemPrivateKey",
             "PEM 格式私钥，请及时复制或下载并妥善保管。",
           ),
           value: formatPem("PRIVATE KEY", privateKey),

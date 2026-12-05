@@ -50,10 +50,10 @@ const ResultPanel: FC = () => {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>{t("url-encoder:outcomes", "处理结果")}</CardTitle>
+        <CardTitle>{t("url-encoder:result", "处理结果")}</CardTitle>
         <CardDescription>
           {t(
-            "url-encoder:displaysDecodingResultsUrlStructuresQueryParametersAnd",
+            "url-encoder:inspectAndCopyTheOutputUrlStructure",
             "展示编解码结果、URL 结构、Query 参数和重组后的输出，支持分项复制。",
           )}
         </CardDescription>
@@ -63,24 +63,24 @@ const ResultPanel: FC = () => {
         {error && (
           <ToolErrorState
             message={error}
-            title={t("url-encoder:processFailed", "处理失败")}
+            title={t("url-encoder:processingFailed", "处理失败")}
           />
         )}
 
         {!result && !loading && !error && (
           <ToolEmptyState
             description={t(
-              "url-encoder:clickToExecuteTheInputModeAndProcess",
+              "url-encoder:chooseAnInputModeAndOperationThen",
               "左侧确认输入模式和处理方式后点击执行，结果只会保留在当前页面会话中。",
             )}
-            title={t("url-encoder:iHavenTGotItWorkedOut", "还没有处理结果")}
+            title={t("url-encoder:noResultYet", "还没有处理结果")}
           />
         )}
 
         {loading && (
           <ToolLoadingState
             message={t(
-              "url-encoder:processingTheCurrentUrlContentPleaseWait",
+              "url-encoder:processingUrl",
               "正在处理当前 URL 内容，请稍候。",
             )}
           />
@@ -91,7 +91,7 @@ const ResultPanel: FC = () => {
             <Alert>
               <AlertTitle>
                 {t(
-                  "url-encoder:currentResultWillNotBeSavedAutomatically",
+                  "url-encoder:resultsAreNotSavedAutomatically",
                   "当前结果不会自动保存",
                 )}
               </AlertTitle>
@@ -110,7 +110,7 @@ const ResultPanel: FC = () => {
             {result.warnings.length > 0 && (
               <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-sm">
                 <div className="font-medium text-amber-700">
-                  {t("url-encoder:debugHints", "调试提示")}
+                  {t("url-encoder:debuggingTips", "调试提示")}
                 </div>
                 <ul className="mt-2 space-y-1 text-xs text-amber-700">
                   {result.warnings.map((warning) => (
@@ -122,18 +122,18 @@ const ResultPanel: FC = () => {
 
             <div className="rounded-xl border p-4">
               <div className="text-sm font-medium">
-                {t("url-encoder:addressingOverview", "处理概览")}
+                {t("url-encoder:summary", "处理概览")}
               </div>
               <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
                 <div>
                   <div className="text-muted-foreground">
-                    {t("url-encoder:treatment", "处理方式")}
+                    {t("url-encoder:operation", "处理方式")}
                   </div>
                   <div>{getOperationLabel(result.operation)}</div>
                 </div>
                 <div>
                   <div className="text-muted-foreground">
-                    {t("url-encoder:enterIdentification", "输入识别")}
+                    {t("url-encoder:detectedInput2", "输入识别")}
                   </div>
                   <div>
                     {getDetectedInputTypeLabel(result.detectedInputType)}
@@ -141,21 +141,18 @@ const ResultPanel: FC = () => {
                 </div>
                 <div>
                   <div className="text-muted-foreground">
-                    {t("url-encoder:numberOfParameters", "参数项数量")}
+                    {t("url-encoder:parameterCount", "参数项数量")}
                   </div>
                   <div>{result.queryEntries.length}</div>
                 </div>
                 <div>
                   <div className="text-muted-foreground">
-                    {t(
-                      "url-encoder:whetherToIncludeStructuralInterpretation",
-                      "是否含结构解析",
-                    )}
+                    {t("url-encoder:parsedStructure", "是否含结构解析")}
                   </div>
                   <div>
                     {result.urlParts
                       ? t("url-encoder:yes", "是")
-                      : t("url-encoder:yes2", "否")}
+                      : t("url-encoder:no", "否")}
                   </div>
                 </div>
               </div>
@@ -177,7 +174,7 @@ const ResultPanel: FC = () => {
                   type="button"
                   variant="outline"
                 >
-                  {t("url-encoder:copyResults", "复制结果")}
+                  {t("url-encoder:copyResult", "复制结果")}
                 </Button>
               </div>
               <Textarea
@@ -278,7 +275,7 @@ const ResultPanel: FC = () => {
                         </div>
                         {!entry.hasExplicitValue && (
                           <Badge variant="secondary">
-                            {t("url-encoder:noVisibleValue", "无显式 value")}
+                            {t("url-encoder:noExplicitValue", "无显式 value")}
                           </Badge>
                         )}
                       </div>
@@ -302,7 +299,7 @@ const ResultPanel: FC = () => {
                         </div>
                         <div>
                           <div className="text-muted-foreground">
-                            {t("url-encoder:keyAfterDecoding", "解码后 key")}
+                            {t("url-encoder:decodedKey", "解码后 key")}
                           </div>
                           <div className="font-mono break-all">
                             {entry.decodedKey}
@@ -310,7 +307,7 @@ const ResultPanel: FC = () => {
                         </div>
                         <div>
                           <div className="text-muted-foreground">
-                            {t("url-encoder:decrypt", "解码后 value")}
+                            {t("url-encoder:decodedValue", "解码后 value")}
                           </div>
                           <div className="font-mono break-all">
                             {entry.decodedValue ||

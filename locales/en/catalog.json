@@ -1,0 +1,208 @@
+{
+  "all": "All",
+  "barcode-tool": {
+    "chip": "Scan codes",
+    "description": "Generate and read CODE128, EAN, UPC, Code39, ITF-14, DataMatrix, PDF417 and Aztec barcodes for shipping, products and tickets in your browser.",
+    "keywords": [
+      "Online barcode generator",
+      "Barcode reader",
+      "CODE128 generator",
+      "EAN-13 generator",
+      "UPC-A barcode",
+      "ITF-14 barcode",
+      "DataMatrix generator",
+      "PDF417 generator",
+      "Barcode recognition"
+    ],
+    "shortTitle": "Barcode Tool",
+    "title": "Barcode Generator and Reader"
+  },
+  "base64-tool": {
+    "chip": "Text and files",
+    "description": "Convert text, Base64, Base64URL, JWT segments, data URLs and files locally. Process lines individually and inspect the resulting bytes.",
+    "keywords": [
+      "Base64 encoding",
+      "Base64 decoding",
+      "Base64URL",
+      "Data URL",
+      "Decode JWT Base64URL",
+      "File to Base64"
+    ],
+    "shortTitle": "Base64 Codec",
+    "title": "Base64 / Base64URL Encoder and Decoder"
+  },
+  "categories": {
+    "color": "Color and design",
+    "data": "Data processing",
+    "encoding": "Encoding",
+    "network": "Networking",
+    "security": "Cryptography"
+  },
+  "category": "Category: {{activeCategory}}",
+  "color-converter": {
+    "chip": "Theme colors",
+    "description": "Convert between HEXA, RGBA, HSLA, HWB, Lab, LCH and OKLCH with linked color controls.",
+    "keywords": [
+      "CSS color conversion",
+      "RGBA to OKLCH",
+      "Lab converter",
+      "LCH converter",
+      "HSL color picker"
+    ],
+    "shortTitle": "Color Converter",
+    "title": "CSS Color Converter"
+  },
+  "cron-tool": {
+    "chip": "Visual builder",
+    "description": "Build and parse seven-field cron expressions visually, from seconds through years, and read a plain-language description.",
+    "keywords": [
+      "Cron Expression Builder",
+      "Online cron generator",
+      "Cron expression parser",
+      "Quartz Cron",
+      "Cron schedule description",
+      "Schedule expression tool"
+    ],
+    "shortTitle": "Cron Builder",
+    "title": "Cron Expression Builder"
+  },
+  "data-converter": {
+    "chip": "Model generation",
+    "description": "Convert JSON, YAML and XML or generate TypeScript, Zod, Java, Go and C models for API development and configuration migration.",
+    "keywords": [
+      "JSON YAML XML converter",
+      "TypeScript type generator",
+      "Zod generator",
+      "Java Go C model generator",
+      "Data format converter"
+    ],
+    "shortTitle": "Data Converter",
+    "title": "Data Converter and Code Generator"
+  },
+  "diff-tool": {
+    "chip": "Code diff",
+    "description": "Compare JSON, Markdown, text and code in Monaco. Upload UTF-8 files, switch views, format code and jump between changes.",
+    "keywords": [
+      "Text Diff Tool",
+      "Code diff tool",
+      "Compare JSON",
+      "Compare Markdown",
+      "Monaco DiffEditor",
+      "Online text comparison"
+    ],
+    "shortTitle": "Text Diff Tool",
+    "title": "Text Diff Tool"
+  },
+  "hash-generator": {
+    "chip": "Digests and HMAC",
+    "description": "Compute SHA-256, SHA-384, SHA-512, MD5, SHA-1 and HMAC for file checksums, webhook verification and API testing.",
+    "keywords": [
+      "SHA256 generator",
+      "HMAC calculator",
+      "MD5 tool",
+      "Hash generator",
+      "Verify webhook signatures"
+    ],
+    "shortTitle": "Hash Generator",
+    "title": "Hash and HMAC Generator"
+  },
+  "json-formatting": {
+    "chip": "Debugging",
+    "description": "Validate, format, minify, escape and sort JSON keys for API requests, configuration files and logs.",
+    "keywords": [
+      "JSON Formatter",
+      "Online JSON validator",
+      "Minify JSON",
+      "Escape JSON",
+      "Sort JSON keys"
+    ],
+    "shortTitle": "JSON Formatter",
+    "title": "Online JSON Formatter"
+  },
+  "jwt-debugger": {
+    "chip": "Authentication debugging",
+    "description": "Inspect JWT headers and payloads, check exp, nbf and iat, and verify signatures locally using a secret, PEM public key or JWK.",
+    "keywords": [
+      "Decode JWT",
+      "Verify JWT",
+      "JWT Decoder",
+      "JWT Verify",
+      "HS256",
+      "RS256"
+    ],
+    "shortTitle": "JWT Debugger",
+    "title": "JWT Decoder and Signature Verifier"
+  },
+  "key-generator": {
+    "chip": "Test keys",
+    "description": "Generate API keys, JWT secrets, AES-256 keys, HMAC-SHA256 keys and RSA key pairs locally.",
+    "keywords": [
+      "Key Generator",
+      "JWT secret generator",
+      "API key generator",
+      "AES key generator",
+      "RSA key pair generator"
+    ],
+    "shortTitle": "Key Generator",
+    "title": "Online Key Generator"
+  },
+  "openTool": "Open tool",
+  "qr-code-tool": {
+    "chip": "Scan and share",
+    "description": "Generate text, web, Wi-Fi, telephone, SMS and email QR codes locally. Add a logo, export with transparency or scan an image.",
+    "keywords": [
+      "QR code generator",
+      "QR code reader",
+      "Wi-Fi QR code generator",
+      "URL to QR code",
+      "Transparent QR code",
+      "QR code with logo"
+    ],
+    "shortTitle": "QR Code Tool",
+    "title": "QR Code Generator and Reader"
+  },
+  "rsa-tool": {
+    "chip": "Sign and verify",
+    "description": "Encrypt and decrypt with RSA-OAEP, sign and verify with RSASSA or RSA-PSS, and inspect keys for integration testing.",
+    "keywords": [
+      "RSA encryption",
+      "RSA decryption",
+      "RSA signature verifier",
+      "RSA signing tool",
+      "RSA key inspection"
+    ],
+    "shortTitle": "RSA Toolkit",
+    "title": "Online RSA Toolkit"
+  },
+  "showingTools_one": "Showing {{count}} tool",
+  "showingTools_other": "Showing {{count}} tools",
+  "subnet-calculator": {
+    "chip": "IPv4 / IPv6",
+    "description": "Calculate IPv4 and IPv6 masks, address ranges and capacity. Split subnets, plan VLSM allocations, check membership and aggregate CIDRs.",
+    "keywords": [
+      "Subnet Calculator",
+      "Subnet mask calculator",
+      "CIDR calculator",
+      "IPv4 subnetting",
+      "IPv6 subnet calculator",
+      "VLSM planning",
+      "CIDR aggregation"
+    ],
+    "shortTitle": "Subnet Calculator",
+    "title": "Subnet Calculator"
+  },
+  "url-encoder": {
+    "chip": "Callback debugging",
+    "description": "Encode, decode and inspect full URLs, parameter values and query strings to troubleshoot callbacks and redirects.",
+    "keywords": [
+      "URL encoding",
+      "URL decoding",
+      "URL Encode",
+      "URL Decode",
+      "Query parameter parser",
+      "encodeURIComponent"
+    ],
+    "shortTitle": "URL Codec",
+    "title": "URL Encoder and Parser"
+  }
+}

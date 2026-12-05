@@ -64,12 +64,10 @@ const ConfigPanel: FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
-          {t("qr-code-tool:label2dConfiguration", "二维码配置")}
-        </CardTitle>
+        <CardTitle>{t("qr-code-tool:qrSettings", "二维码配置")}</CardTitle>
         <CardDescription>
           {t(
-            "qr-code-tool:supportsTheBrowserSLocalGenerationAndResolution",
+            "qr-code-tool:generateAndScanQrImagesInYour",
             "支持浏览器本地生成与解析二维码，Logo、透明背景和图片识别都在当前页面完成。",
           )}
         </CardDescription>
@@ -90,11 +88,11 @@ const ConfigPanel: FC = () => {
             type="button"
           >
             <div className="font-medium">
-              {t("qr-code-tool:generate2dCode", "生成二维码")}
+              {t("qr-code-tool:generateQrCode", "生成二维码")}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               {t(
-                "qr-code-tool:configuresTheContentsTypeColourToleranceOfError",
+                "qr-code-tool:chooseContentColorsErrorCorrectionAndA",
                 "配置内容类型、颜色、容错等级和 Logo 样式后立即预览。",
               )}
             </p>
@@ -113,11 +111,11 @@ const ConfigPanel: FC = () => {
             type="button"
           >
             <div className="font-medium">
-              {t("qr-code-tool:parsing2dCode", "解析二维码")}
+              {t("qr-code-tool:readQrCode", "解析二维码")}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               {t(
-                "qr-code-tool:uploadsDragsOrPastesTwoDimensionalImagesTo",
+                "qr-code-tool:uploadDropOrPasteAnImageTo2",
                 "上传、拖拽或粘贴二维码图片，自动识别出结构化内容。",
               )}
             </p>
@@ -158,7 +156,7 @@ const ConfigPanel: FC = () => {
             {config.contentType === "text" && (
               <div className="space-y-2">
                 <Label htmlFor="qr-text-value">
-                  {t("qr-code-tool:textContents", "文本内容")}
+                  {t("qr-code-tool:textContent", "文本内容")}
                 </Label>
                 <Textarea
                   className="min-h-45 font-mono text-xs"
@@ -167,7 +165,7 @@ const ConfigPanel: FC = () => {
                     updateConfig("textValue", event.target.value);
                   }}
                   placeholder={t(
-                    "qr-code-tool:enterTheNormalTextNoteConfigurationDescriptionOr",
+                    "qr-code-tool:enterTextNotesOrInstructionsToDisplay",
                     "输入普通文本、备注、配置说明或任何想被扫码查看的内容。",
                   )}
                   value={config.textValue}
@@ -179,7 +177,7 @@ const ConfigPanel: FC = () => {
               <div className="space-y-3">
                 <div className="space-y-2">
                   <Label htmlFor="qr-url-value">
-                    {t("qr-code-tool:websiteLinks", "网址链接")}
+                    {t("qr-code-tool:websiteUrl", "网址链接")}
                   </Label>
                   <Input
                     id="qr-url-value"
@@ -187,7 +185,7 @@ const ConfigPanel: FC = () => {
                       updateConfig("urlValue", event.target.value);
                     }}
                     placeholder={t(
-                      "qr-code-tool:eGLynoteDevDocsOrHttpsLynote",
+                      "qr-code-tool:forExampleLynoteDevDocsOrHttps",
                       "例如 lynote.dev/docs 或 https://lynote.dev",
                     )}
                     value={config.urlValue}
@@ -196,14 +194,11 @@ const ConfigPanel: FC = () => {
                 <div className="flex items-center justify-between rounded-xl border p-3">
                   <div className="space-y-1">
                     <div className="text-sm font-medium">
-                      {t(
-                        "qr-code-tool:automaticCompletionAgreement",
-                        "自动补全协议",
-                      )}
+                      {t("qr-code-tool:addMissingScheme", "自动补全协议")}
                     </div>
                     <p className="text-xs text-muted-foreground">
                       {t(
-                        "qr-code-tool:enterLynoteDevToAutomaticallyAddHttpsLynote",
+                        "qr-code-tool:turnsLynoteDevIntoHttpsLynoteDev",
                         "输入 `lynote.dev` 时自动补成 `https://lynote.dev`。",
                       )}
                     </p>
@@ -238,7 +233,7 @@ const ConfigPanel: FC = () => {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="qr-wifi-encryption">
-                    {t("qr-code-tool:encryption", "加密方式")}
+                    {t("qr-code-tool:security", "加密方式")}
                   </Label>
                   <NativeSelect
                     id="qr-wifi-encryption"
@@ -272,7 +267,7 @@ const ConfigPanel: FC = () => {
                       updateConfig("wifiPassword", event.target.value);
                     }}
                     placeholder={t(
-                      "qr-code-tool:noPasswordNetworkToLeaveEmpty",
+                      "qr-code-tool:leaveBlankForAnOpenNetwork",
                       "无密码网络可留空",
                     )}
                     value={config.wifiPassword}
@@ -281,11 +276,11 @@ const ConfigPanel: FC = () => {
                 <div className="flex items-center justify-between rounded-xl border p-3 md:col-span-2">
                   <div className="space-y-1">
                     <div className="text-sm font-medium">
-                      {t("qr-code-tool:hideNetwork", "隐藏网络")}
+                      {t("qr-code-tool:hiddenNetwork", "隐藏网络")}
                     </div>
                     <p className="text-xs text-muted-foreground">
                       {t(
-                        "qr-code-tool:fitsToANetworkEnvironmentThatRequiresThe",
+                        "qr-code-tool:enableForNetworksWithAHiddenSsid",
                         "适合需要手动指定“隐藏 SSID”的网络环境。",
                       )}
                     </p>
@@ -303,7 +298,7 @@ const ConfigPanel: FC = () => {
             {config.contentType === "phone" && (
               <div className="space-y-2">
                 <Label htmlFor="qr-phone-number">
-                  {t("qr-code-tool:telephoneNumber", "电话号码")}
+                  {t("qr-code-tool:phoneNumber", "电话号码")}
                 </Label>
                 <Input
                   id="qr-phone-number"
@@ -311,7 +306,7 @@ const ConfigPanel: FC = () => {
                     updateConfig("phoneNumber", event.target.value);
                   }}
                   placeholder={t(
-                    "qr-code-tool:eG861380138000",
+                    "qr-code-tool:forExample8613800138000",
                     "例如 +86 13800138000",
                   )}
                   value={config.phoneNumber}
@@ -323,10 +318,7 @@ const ConfigPanel: FC = () => {
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="qr-sms-number">
-                    {t(
-                      "qr-code-tool:textMessageReceptionCellNumber",
-                      "短信接收手机号",
-                    )}
+                    {t("qr-code-tool:smsRecipient", "短信接收手机号")}
                   </Label>
                   <Input
                     id="qr-sms-number"
@@ -334,7 +326,7 @@ const ConfigPanel: FC = () => {
                       updateConfig("smsNumber", event.target.value);
                     }}
                     placeholder={t(
-                      "qr-code-tool:eG861380138000",
+                      "qr-code-tool:forExample8613800138000",
                       "例如 +86 13800138000",
                     )}
                     value={config.smsNumber}
@@ -342,7 +334,7 @@ const ConfigPanel: FC = () => {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="qr-sms-message">
-                    {t("qr-code-tool:textMessage", "短信内容")}
+                    {t("qr-code-tool:message", "短信内容")}
                   </Label>
                   <Textarea
                     className="min-h-[120px] font-mono text-xs"
@@ -351,7 +343,7 @@ const ConfigPanel: FC = () => {
                       updateConfig("smsMessage", event.target.value);
                     }}
                     placeholder={t(
-                      "qr-code-tool:theTextMessageThatYouWantToBring",
+                      "qr-code-tool:messageBodyToPrefillAfterScanning",
                       "扫码后希望自动带出的短信内容。",
                     )}
                     value={config.smsMessage}
@@ -364,7 +356,7 @@ const ConfigPanel: FC = () => {
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="qr-email-to">
-                    {t("qr-code-tool:incomingMailbox", "收件邮箱")}
+                    {t("qr-code-tool:recipientEmail", "收件邮箱")}
                   </Label>
                   <Input
                     id="qr-email-to"
@@ -380,7 +372,7 @@ const ConfigPanel: FC = () => {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="qr-email-subject">
-                    {t("qr-code-tool:mailTheme", "邮件主题")}
+                    {t("qr-code-tool:emailSubject", "邮件主题")}
                   </Label>
                   <Input
                     id="qr-email-subject"
@@ -388,7 +380,7 @@ const ConfigPanel: FC = () => {
                       updateConfig("emailSubject", event.target.value);
                     }}
                     placeholder={t(
-                      "qr-code-tool:forExampleActivityRegistrationWorksheetCounselling",
+                      "qr-code-tool:forExampleEventRegistration",
                       "例如 活动报名 / 工单咨询",
                     )}
                     value={config.emailSubject}
@@ -396,7 +388,7 @@ const ConfigPanel: FC = () => {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="qr-email-body">
-                    {t("qr-code-tool:mailBody", "邮件正文")}
+                    {t("qr-code-tool:emailBody", "邮件正文")}
                   </Label>
                   <Textarea
                     className="min-h-30 font-mono text-xs"
@@ -405,7 +397,7 @@ const ConfigPanel: FC = () => {
                       updateConfig("emailBody", event.target.value);
                     }}
                     placeholder={t(
-                      "qr-code-tool:canNotDeleteFolderSNoSuchFolder",
+                      "qr-code-tool:messageToPrefillWhenTheCodeIs",
                       "扫码后自动填充到邮件正文中的内容。",
                     )}
                     value={config.emailBody}
@@ -417,12 +409,12 @@ const ConfigPanel: FC = () => {
             <Card>
               <CardContent>
                 <div className="text-sm font-medium">
-                  {t("qr-code-tool:styleSettings", "样式设置")}
+                  {t("qr-code-tool:style", "样式设置")}
                 </div>
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="qr-size">
-                      {t("qr-code-tool:label2dSizePx", "二维码尺寸（px）")}
+                      {t("qr-code-tool:qrSizePx", "二维码尺寸（px）")}
                     </Label>
                     <Input
                       id="qr-size"
@@ -483,7 +475,7 @@ const ConfigPanel: FC = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="qr-dot-style">
-                      {t("qr-code-tool:bodyStyles", "主体样式")}
+                      {t("qr-code-tool:moduleStyle", "主体样式")}
                     </Label>
                     <NativeSelect
                       id="qr-dot-style"
@@ -507,7 +499,7 @@ const ConfigPanel: FC = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="qr-corner-square-style">
-                      {t("qr-code-tool:positioningTheAngleFrame", "定位角外框")}
+                      {t("qr-code-tool:finderOutline", "定位角外框")}
                     </Label>
                     <NativeSelect
                       id="qr-corner-square-style"
@@ -532,10 +524,7 @@ const ConfigPanel: FC = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="qr-corner-dot-style">
-                      {t(
-                        "qr-code-tool:positioningPointInsideCorner",
-                        "定位角内点",
-                      )}
+                      {t("qr-code-tool:finderDot", "定位角内点")}
                     </Label>
                     <NativeSelect
                       id="qr-corner-dot-style"
@@ -560,7 +549,7 @@ const ConfigPanel: FC = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="qr-error-correction">
-                      {t("qr-code-tool:permissibleLevel", "容错等级")}
+                      {t("qr-code-tool:errorCorrection2", "容错等级")}
                     </Label>
                     <NativeSelect
                       id="qr-error-correction"
@@ -590,7 +579,7 @@ const ConfigPanel: FC = () => {
                       </div>
                       <p className="text-xs text-muted-foreground">
                         {t(
-                          "qr-code-tool:suitableForPostingOnPostersOrDeepSubject",
+                          "qr-code-tool:forPostersOrThemedPagesUseA",
                           "适合贴在海报或深浅主题页面上，但建议保证底色足够纯净。",
                         )}
                       </p>
@@ -614,7 +603,7 @@ const ConfigPanel: FC = () => {
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
                   <div className="space-y-2 md:col-span-2">
                     <Label>
-                      {t("qr-code-tool:mediumPictureLogo", "中间图片 / Logo")}
+                      {t("qr-code-tool:centerImageLogo", "中间图片 / Logo")}
                     </Label>
                     <input
                       accept="image/png,image/jpeg,image/webp,image/svg+xml"
@@ -636,14 +625,11 @@ const ConfigPanel: FC = () => {
                       <div className="font-medium">
                         {logoState
                           ? t("qr-code-tool:replaceLogo", "更换 Logo")
-                          : t(
-                              "qr-code-tool:clickToSelectALogoImage",
-                              "点击选择 Logo 图片",
-                            )}
+                          : t("qr-code-tool:chooseALogo", "点击选择 Logo 图片")}
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t(
-                          "qr-code-tool:supportsPngJpgWebpSvgAndRecommendsThe",
+                          "qr-code-tool:supportsPngJpgWebpAndSvgA",
                           "支持 `PNG / JPG / WebP / SVG`，建议使用透明底品牌标。",
                         )}
                       </p>
@@ -682,7 +668,7 @@ const ConfigPanel: FC = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="qr-logo-scale">
-                      {t("qr-code-tool:logoRatio", "Logo 占比")}
+                      {t("qr-code-tool:logoSize", "Logo 占比")}
                     </Label>
                     <Input
                       id="qr-logo-scale"
@@ -788,15 +774,15 @@ const ConfigPanel: FC = () => {
             >
               <div className="font-medium">
                 {parseLoading
-                  ? t("qr-code-tool:parsing2dCode2", "正在解析二维码...")
+                  ? t("qr-code-tool:readingQrCode", "正在解析二维码...")
                   : t(
-                      "qr-code-tool:clickDragOrPaste2dImages",
+                      "qr-code-tool:clickDropOrPasteAQrImage",
                       "点击、拖拽或粘贴二维码图片",
                     )}
               </div>
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "qr-code-tool:supportsPngJpgWebpGifAndSvgImages",
+                  "qr-code-tool:supportsPngJpgWebpGifAndSvg",
                   "支持 `PNG / JPG / WebP / GIF / SVG` 等常见图片格式。",
                 )}
               </p>
@@ -809,7 +795,7 @@ const ConfigPanel: FC = () => {
               </p>
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "qr-code-tool:ifYouHaveJustCopiedTheScreenshotThen",
+                  "qr-code-tool:clickHereAndPressCmdCtrlV",
                   "如果你刚复制了截图，可先点这个区域再按 `Cmd/Ctrl + V`。",
                 )}
               </p>
@@ -822,19 +808,19 @@ const ConfigPanel: FC = () => {
               <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
                 <li>
                   {t(
-                    "qr-code-tool:priorityIsGivenToUploadingTheOriginalOr",
+                    "qr-code-tool:useTheOriginalImageOrASharp",
                     "优先上传原图或高清截图，避免二次压缩后的模糊图片。",
                   )}
                 </li>
                 <li>
                   {t(
-                    "qr-code-tool:ifA2DCodeContainsALarge",
+                    "qr-code-tool:keepTheFullMarginAroundCodesWith",
                     "若二维码带有大 Logo 或背景图，建议保留完整边距再截图。",
                   )}
                 </li>
                 <li>
                   {t(
-                    "qr-code-tool:inverseTwoDimensionalCodesAlsoAttemptToIdentify",
+                    "qr-code-tool:invertedCodesAreSupportedWhenTheImage",
                     "反色二维码也会尝试识别，但成功率取决于图片清晰度和对比度。",
                   )}
                 </li>
@@ -850,19 +836,19 @@ const ConfigPanel: FC = () => {
           <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
             <li>
               {t(
-                "qr-code-tool:twoDimensionalContentGenerationStyleRenderingAndPhoto",
+                "qr-code-tool:generationStylingAndScanningTakePlaceIn",
                 "二维码内容生成、样式渲染和图片解析都仅在当前浏览器页面执行。",
               )}
             </li>
             <li>
               {t(
-                "qr-code-tool:doNotAutomaticallyUploadOriginalContentLogoPictures",
+                "qr-code-tool:payloadsLogosAndScreenshotsStayOnYour",
                 "不会主动上传原始内容、Logo 图片或二维码截图到服务器。",
               )}
             </li>
             <li>
               {t(
-                "qr-code-tool:ifYouDownloadPicturesOrCopyResultsThe",
+                "qr-code-tool:downloadedAndCopiedResultsAreManagedBy",
                 "如果你主动下载图片或复制结果，后续数据将由浏览器和操作系统接管。",
               )}
             </li>

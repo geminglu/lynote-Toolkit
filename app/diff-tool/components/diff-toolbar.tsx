@@ -33,11 +33,14 @@ const LanguageCombobox = dynamic<LanguageComboboxProps>(
   () => import("./language-combobox").then((module) => module.default),
   {
     ssr: false,
-    loading: () => (
-      <div className="h-8 w-48 rounded-md border border-input bg-background px-3 py-1 text-sm text-muted-foreground">
-        加载语言列表...
-      </div>
-    ),
+    loading: function Loading() {
+      const { t } = useT();
+      return (
+        <div className="h-8 w-48 rounded-md border border-input bg-background px-3 py-1 text-sm text-muted-foreground">
+          {t("diff-tool:loadingLanguages", "加载语言列表...")}
+        </div>
+      );
+    },
   },
 );
 
@@ -145,7 +148,7 @@ const SideActionGroup: FC<SideActionGroupProps> = ({ side, title }) => {
                   fileInfo.language
                 }`
               : t(
-                  "diff-tool:manuallyEnterableOrUploadUtf8TextFiles",
+                  "diff-tool:enterTextOrUploadAUtf8",
                   "可手动输入，或上传 UTF-8 文本文件",
                 )}
           </div>
@@ -260,33 +263,33 @@ const DiffToolbar: FC<DiffToolbarProps> = ({ onFormat }) => {
           <PaintbrushVertical />
         </ToolbarIconButton>
         <ToolbarIconButton
-          label={t("diff-tool:emptyTheWorkspace", "清空工作区")}
+          label={t("diff-tool:clearWorkspace", "清空工作区")}
           onClick={clearAll}
         >
           <Eraser />
         </ToolbarIconButton>
         <ToolbarIconButton
-          label={t("diff-tool:exchangeBothSidesOfContent", "交换两侧内容")}
+          label={t("diff-tool:swapSides", "交换两侧内容")}
           onClick={swapSides}
         >
           <ArrowLeftRight />
         </ToolbarIconButton>
         <ToolbarIconButton
-          label={t("diff-tool:restoreExampleContents", "恢复示例内容")}
+          label={t("diff-tool:restoreExamples", "恢复示例内容")}
           onClick={resetExample}
         >
           <RotateCcw />
         </ToolbarIconButton>
         <ToolbarIconButton
           disabled={diffStats.changes === 0}
-          label={t("diff-tool:previousDifference", "上一个差异")}
+          label={t("diff-tool:previousChange", "上一个差异")}
           onClick={goToPreviousDiff}
         >
           <Undo />
         </ToolbarIconButton>
         <ToolbarIconButton
           disabled={diffStats.changes === 0}
-          label={t("diff-tool:nextDifference", "下一个差异")}
+          label={t("diff-tool:nextChange", "下一个差异")}
           onClick={goToNextDiff}
         >
           <Redo />
@@ -306,17 +309,17 @@ const DiffToolbar: FC<DiffToolbarProps> = ({ onFormat }) => {
             value={viewMode}
           >
             <NativeSelectOption value="side-by-side">
-              {t("diff-tool:side", "并排")}
+              {t("diff-tool:sideBySide", "并排")}
             </NativeSelectOption>
             <NativeSelectOption value="inline">
-              {t("diff-tool:lineByLine", "逐行")}
+              {t("diff-tool:inline", "逐行")}
             </NativeSelectOption>
           </NativeSelect>
         </div>
 
         <div className="flex items-center gap-2">
           <Label htmlFor="diff-language" className="text-xs">
-            {t("diff-tool:highlighting", "语法高亮")}
+            {t("diff-tool:syntaxHighlighting", "语法高亮")}
           </Label>
           <LanguageCombobox
             onChange={updateBothLanguages}
@@ -331,7 +334,7 @@ const DiffToolbar: FC<DiffToolbarProps> = ({ onFormat }) => {
               checked={ignoreTrimWhitespace}
               onCheckedChange={updateIgnoreTrimWhitespace}
             />
-            {t("diff-tool:ignoreEndOfLineBlanks", "忽略行尾空白")}
+            {t("diff-tool:ignoreTrailingWhitespace", "忽略行尾空白")}
           </label>
           <label className="flex items-center gap-2 rounded-xl border px-3 py-2">
             <Switch
@@ -342,7 +345,7 @@ const DiffToolbar: FC<DiffToolbarProps> = ({ onFormat }) => {
           </label>
           <label className="flex items-center gap-2 rounded-xl border px-3 py-2">
             <Switch checked={wordWrap} onCheckedChange={updateWordWrap} />
-            {t("diff-tool:automaticLineWrap", "自动换行")}
+            {t("diff-tool:wordWrap", "自动换行")}
           </label>
           <label className="flex items-center gap-2 rounded-xl border px-3 py-2">
             <Switch checked={readOnly} onCheckedChange={updateReadOnly} />

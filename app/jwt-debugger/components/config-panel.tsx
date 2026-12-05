@@ -51,12 +51,10 @@ const ConfigPanel: FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
-          {t("jwt-debugger:parsingConfiguration", "解析配置")}
-        </CardTitle>
+        <CardTitle>{t("jwt-debugger:decoderSettings", "解析配置")}</CardTitle>
         <CardDescription>
           {t(
-            "jwt-debugger:supportsJwtStructuralResolutionExpNbfIatVerification",
+            "jwt-debugger:inspectJwtHeadersPayloadsAndTimestampsVerify",
             "支持 JWT 结构解析、`exp / nbf / iat` 校验，以及基于 Secret、PEM Public Key 或 JWK 的浏览器本地验签。",
           )}
         </CardDescription>
@@ -64,7 +62,7 @@ const ConfigPanel: FC = () => {
         <CardAction>
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">
-              {t("jwt-debugger:enableChecking", "启用验签")}
+              {t("jwt-debugger:verifySignature", "启用验签")}
             </span>
             <Switch
               checked={config.verificationEnabled}
@@ -86,14 +84,14 @@ const ConfigPanel: FC = () => {
               updateToken(event.target.value);
             }}
             placeholder={t(
-              "jwt-debugger:pasteJwtsThatNeedToBeParsedE",
+              "jwt-debugger:pasteAJwtEGEyjhbgcioijiuzi1niisinr5cci6ikpxvcj9",
               "粘贴需要解析的 JWT，例如 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
             )}
             value={config.token}
           />
           <p className="text-xs text-muted-foreground">
             {t(
-              "jwt-debugger:tokenThatSupportsTheDirectPastingOfSpaces",
+              "jwt-debugger:spacesAndLineBreaksAreRemovedBefore",
               "支持直接粘贴带空格或换行的 token；执行时会自动清洗空白字符。",
             )}
           </p>
@@ -110,7 +108,7 @@ const ConfigPanel: FC = () => {
 
         <div className="space-y-2">
           <Label htmlFor="jwt-clock-tolerance">
-            {t("jwt-debugger:timeToleranceSeconds", "时间容差（秒）")}
+            {t("jwt-debugger:clockToleranceSeconds", "时间容差（秒）")}
           </Label>
           <Input
             id="jwt-clock-tolerance"
@@ -123,7 +121,7 @@ const ConfigPanel: FC = () => {
           />
           <p className="text-xs text-muted-foreground">
             {t(
-              "jwt-debugger:theDefault0SecondsIsUsedToProcess",
+              "jwt-debugger:allowForClockDifferencesBetweenTheClient",
               "用于处理客户端与签发方之间的少量时钟偏移，默认 `0` 秒。",
             )}
           </p>
@@ -133,7 +131,7 @@ const ConfigPanel: FC = () => {
           <>
             <div className="space-y-2">
               <Label htmlFor="jwt-verification-key-type">
-                {t("jwt-debugger:typeOfSigningMaterial", "验签材料类型")}
+                {t("jwt-debugger:verificationKeyType", "验签材料类型")}
               </Label>
               <NativeSelect
                 id="jwt-verification-key-type"
@@ -161,7 +159,7 @@ const ConfigPanel: FC = () => {
 
             <div className="space-y-2">
               <Label htmlFor="jwt-verification-key">
-                {t("jwt-debugger:signingContents", "验签内容")}
+                {t("jwt-debugger:verificationKey", "验签内容")}
               </Label>
               <Textarea
                 className="min-h-[160px] font-mono text-xs"
@@ -177,7 +175,7 @@ const ConfigPanel: FC = () => {
               />
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "jwt-debugger:currentlyTheSignatureAlgorithmIsAutomaticallySelectedBased",
+                  "jwt-debugger:theHeaderSAlgDeterminesTheVerification",
                   "当前会根据 Header 中的 `alg` 自动选择验签算法，并检查你输入的是不是匹配的密钥类型。",
                 )}
               </p>
@@ -187,24 +185,24 @@ const ConfigPanel: FC = () => {
 
         <div className="rounded-lg border border-dashed p-3 text-sm">
           <div className="font-medium">
-            {t("jwt-debugger:securityRules", "安全规则")}
+            {t("jwt-debugger:privacy", "安全规则")}
           </div>
           <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
             <li>
               {t(
-                "jwt-debugger:theProcessOfParsingAndCheckingOnlyOccurs",
+                "jwt-debugger:decodingAndVerificationRunInThisBrowser",
                 "解析与验签过程仅发生在当前浏览器页面内。",
               )}
             </li>
             <li>
               {t(
-                "jwt-debugger:doNotUploadTokenPayloadSecretOrPublic",
+                "jwt-debugger:theTokenPayloadSecretAndPublicKey",
                 "不会上传 Token、Payload、Secret 或公钥内容。",
               )}
             </li>
             <li>
               {t(
-                "jwt-debugger:historyRecordsAreNotAutomaticallySavedTheCurrent",
+                "jwt-debugger:refreshingClearsThisPageHistoryIsNot",
                 "不会自动保存历史记录；刷新页面后当前内容会被清空。",
               )}
             </li>
@@ -221,8 +219,8 @@ const ConfigPanel: FC = () => {
           type="button"
         >
           {config.verificationEnabled
-            ? t("jwt-debugger:parsingChecking", "解析并验签")
-            : t("jwt-debugger:parsingJwt", "解析 JWT")}
+            ? t("jwt-debugger:decodeAndVerify", "解析并验签")
+            : t("jwt-debugger:decodeJwt2", "解析 JWT")}
         </Button>
         <Button
           disabled={!result && !loading}
@@ -230,7 +228,7 @@ const ConfigPanel: FC = () => {
           type="button"
           variant="outline"
         >
-          {t("jwt-debugger:clearResults", "清空结果")}
+          {t("jwt-debugger:clearResult", "清空结果")}
         </Button>
         <Button onClick={resetToDefaults} type="button" variant="ghost">
           {t("jwt-debugger:resetSettings", "恢复默认配置")}

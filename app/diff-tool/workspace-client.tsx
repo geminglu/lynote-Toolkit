@@ -33,7 +33,7 @@ function DiffToolWorkspaceContent({
       header={{
         title: t("diff-tool:textDiffTool", "文本对比工具"),
         description: t(
-          "diff-tool:supportsParallelLineByLineViewUploadFormatting",
+          "diff-tool:compareJsonMarkdownTextAndCodeIn",
           "基于 Monaco DiffEditor 对比 JSON、Markdown、TXT 和常见代码文件，支持并排/逐行视图、上传、格式化和差异跳转。",
         ),
       }}

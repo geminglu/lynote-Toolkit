@@ -51,12 +51,10 @@ const ResultPanel: FC = () => {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>
-          {t("rsa-tool:resultsOfImplementation", "执行结果")}
-        </CardTitle>
+        <CardTitle>{t("rsa-tool:result", "执行结果")}</CardTitle>
         <CardDescription>
           {t(
-            "rsa-tool:displaysTheCurrentKeySummaryArgumentTipsAnd",
+            "rsa-tool:inspectKeyDetailsParametersAndOutputCopy",
             "展示当前密钥摘要、参数提示和最终输出，支持复制与下载。",
           )}
         </CardDescription>
@@ -66,24 +64,24 @@ const ResultPanel: FC = () => {
         {error && (
           <ToolErrorState
             message={error}
-            title={t("rsa-tool:implementationFailed", "执行失败")}
+            title={t("rsa-tool:operationFailed", "执行失败")}
           />
         )}
 
         {!result && !loading && !error && (
           <ToolEmptyState
             description={t(
-              "rsa-tool:leftSelectsTheModeOfOperationAndEnters",
+              "rsa-tool:chooseAnOperationEnterAKeyAnd",
               "左侧选择操作模式并输入密钥后点击“执行”，结果仅保留在当前页面会话中。",
             )}
-            title={t("rsa-tool:noResultsYet", "还没有执行结果")}
+            title={t("rsa-tool:noResultYet", "还没有执行结果")}
           />
         )}
 
         {loading && (
           <ToolLoadingState
             message={t(
-              "rsa-tool:callingWebCryptoApiToProcessRsaRequests",
+              "rsa-tool:processingRsaRequestWithWebCrypto",
               "正在调用浏览器的 Web Crypto API 处理 RSA 请求，请稍候。",
             )}
           />
@@ -94,7 +92,7 @@ const ResultPanel: FC = () => {
             <Alert>
               <AlertTitle>
                 {t(
-                  "rsa-tool:currentResultWillNotBeSavedAutomatically",
+                  "rsa-tool:resultsAreNotSavedAutomatically",
                   "当前结果不会自动保存",
                 )}
               </AlertTitle>
@@ -114,17 +112,17 @@ const ResultPanel: FC = () => {
               <Alert variant={result.verified ? "default" : "destructive"}>
                 <AlertTitle>
                   {result.verified
-                    ? t("rsa-tool:signingPass", "验签通过")
-                    : t("rsa-tool:checkingFailed", "验签失败")}
+                    ? t("rsa-tool:signatureValid", "验签通过")
+                    : t("rsa-tool:signatureInvalid", "验签失败")}
                 </AlertTitle>
                 <AlertDescription>
                   {result.verified
                     ? t(
-                        "rsa-tool:theSignaturePublicKeyOriginalTextAndAlgorithm",
+                        "rsa-tool:theSignatureMatchesThePublicKeyMessage",
                         "签名、公钥、原文与算法参数一致。",
                       )
                     : t(
-                        "rsa-tool:pleaseFocusOnTheOriginalTextPublicKey",
+                        "rsa-tool:checkTheMessagePublicKeySignatureEncoding",
                         "请重点检查原文、公钥、签名编码格式和 PSS saltLength。",
                       )}
                 </AlertDescription>
@@ -134,7 +132,7 @@ const ResultPanel: FC = () => {
             {result.warnings.length > 0 && (
               <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-sm">
                 <div className="font-medium text-amber-700">
-                  {t("rsa-tool:compatibilityHints", "兼容性提示")}
+                  {t("rsa-tool:compatibilityNotes", "兼容性提示")}
                 </div>
                 <ul className="mt-2 space-y-1 text-xs text-amber-700">
                   {result.warnings.map((warning) => (
@@ -147,12 +145,12 @@ const ResultPanel: FC = () => {
             {result.keyInfo && (
               <div className="rounded-xl border p-4">
                 <div className="text-sm font-medium">
-                  {t("rsa-tool:keySummary", "密钥摘要")}
+                  {t("rsa-tool:keyDetails", "密钥摘要")}
                 </div>
                 <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
                   <div>
                     <div className="text-muted-foreground">
-                      {t("rsa-tool:operatingMode", "操作模式")}
+                      {t("rsa-tool:operation", "操作模式")}
                     </div>
                     <div>{getModeLabel(result.mode)}</div>
                   </div>
@@ -168,20 +166,20 @@ const ResultPanel: FC = () => {
                     </div>
                     <div>
                       {result.keyInfo.kind === "public"
-                        ? t("rsa-tool:publicKeys", "公钥")
+                        ? t("rsa-tool:publicKey", "公钥")
                         : t("rsa-tool:privateKey", "私钥")}
                     </div>
                   </div>
                   <div>
                     <div className="text-muted-foreground">
-                      {t("rsa-tool:identificationAlgorithm", "识别算法")}
+                      {t("rsa-tool:detectedAlgorithm2", "识别算法")}
                     </div>
                     <div>{result.keyInfo.algorithmLabel}</div>
                   </div>
                   {typeof result.keyInfo.modulusLength === "number" && (
                     <div>
                       <div className="text-muted-foreground">
-                        {t("rsa-tool:rsaDigits", "RSA 位数")}
+                        {t("rsa-tool:rsaKeySizeBits", "RSA 位数")}
                       </div>
                       <div>{result.keyInfo.modulusLength}</div>
                     </div>
@@ -196,14 +194,14 @@ const ResultPanel: FC = () => {
                   )}
                   <div>
                     <div className="text-muted-foreground">
-                      {t("rsa-tool:availableUses", "可用用途")}
+                      {t("rsa-tool:keyUsages", "可用用途")}
                     </div>
                     <div>{result.keyInfo.usages.join(" / ")}</div>
                   </div>
                   {typeof result.inputLength === "number" && (
                     <div>
                       <div className="text-muted-foreground">
-                        {t("rsa-tool:enterBytes", "输入字节数")}
+                        {t("rsa-tool:inputBytes", "输入字节数")}
                       </div>
                       <div>{result.inputLength}</div>
                     </div>
@@ -212,7 +210,7 @@ const ResultPanel: FC = () => {
                     <div>
                       <div className="text-muted-foreground">
                         {t(
-                          "rsa-tool:maximumNumberOfExplicitTextSectionsAtPresent",
+                          "rsa-tool:maximumPlaintextBytes",
                           "当前最大明文字节数",
                         )}
                       </div>

@@ -226,7 +226,7 @@ function useRsaTool() {
       setResult(nextResult);
       toast.success(
         t(
-          "rsa-tool:generatedTheResultIsHeldInThisPage",
+          "rsa-tool:generatedTheResultIsHeldInThis",
           "{{value0}}结果已生成，当前仅保留在页面内存中。",
           { value0: getModeLabel(configSnapshot.mode) },
         ),
@@ -239,10 +239,7 @@ function useRsaTool() {
       const nextError =
         executionError instanceof Error
           ? executionError.message
-          : t(
-              "rsa-tool:rsaOperationFailedPleaseTryAgain",
-              "RSA 操作失败，请重试。",
-            );
+          : t("rsa-tool:rsaOperationFailedTryAgain", "RSA 操作失败，请重试。");
 
       setError(nextError);
       setResult(null);

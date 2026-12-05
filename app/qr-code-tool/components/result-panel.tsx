@@ -61,7 +61,7 @@ function getQrRenderErrorMessage(error: unknown, t: TFunction = sourceT) {
 
   if (/code length overflow/i.test(detail)) {
     return t(
-      "qr-code-tool:pleaseShortenTheContentOrLowerTheTolerance",
+      "qr-code-tool:contentExceedsTheQrCapacityForThis",
       "当前内容超过所选容错等级的二维码容量，请缩短内容或降低容错等级。",
     );
   }
@@ -71,7 +71,7 @@ function getQrRenderErrorMessage(error: unknown, t: TFunction = sourceT) {
         value0: detail,
       })
     : t(
-        "qr-code-tool:twoDimensionalRenderingFailedCheckTheContentAnd",
+        "qr-code-tool:couldNotRenderTheQrCodeCheck",
         "二维码渲染失败，请检查内容和样式配置。",
       );
 }
@@ -172,7 +172,7 @@ const ResultPanel: FC = () => {
       if (!(blob instanceof Blob)) {
         toast.error(
           t(
-            "qr-code-tool:theCurrentBrowserDidNotReturnTheDownloadable",
+            "qr-code-tool:theBrowserDidNotReturnQrImage",
             "当前浏览器未返回可下载的二维码数据。",
           ),
         );
@@ -203,7 +203,7 @@ const ResultPanel: FC = () => {
     if (!("ClipboardItem" in window) || !navigator.clipboard.write) {
       toast.error(
         t(
-          "qr-code-tool:useDownloadToSaveTheImageInThis",
+          "qr-code-tool:useDownloadToSaveTheImageIn",
           "当前浏览器不支持直接复制图片，请改用下载。",
         ),
       );
@@ -219,7 +219,7 @@ const ResultPanel: FC = () => {
       if (!(rawData instanceof Blob)) {
         toast.error(
           t(
-            "qr-code-tool:theCurrentBrowserDidNotReturnAReplicable",
+            "qr-code-tool:theBrowserDidNotReturnAQr",
             "当前浏览器未返回可复制的二维码图片。",
           ),
         );
@@ -239,15 +239,12 @@ const ResultPanel: FC = () => {
         }),
       ]);
       toast.success(
-        t(
-          "qr-code-tool:aTwoDimensionalPictureHasBeenCopiedTo",
-          "二维码图片已复制到剪贴板。",
-        ),
+        t("qr-code-tool:qrImageCopied", "二维码图片已复制到剪贴板。"),
       );
     } catch {
       toast.error(
         t(
-          "qr-code-tool:couldNotCopyTheImageCheckClipboardPermissions",
+          "qr-code-tool:couldNotCopyTheImageCheckClipboard",
           "复制图片失败，请确认浏览器是否允许剪贴板图片写入。",
         ),
       );
@@ -259,17 +256,17 @@ const ResultPanel: FC = () => {
       <CardHeader>
         <CardTitle>
           {config.mode === "generate"
-            ? t("qr-code-tool:label2dPreview", "二维码预览")
+            ? t("qr-code-tool:qrPreview", "二维码预览")
             : t("qr-code-tool:scanResult", "解析结果")}
         </CardTitle>
         <CardDescription>
           {config.mode === "generate"
             ? t(
-                "qr-code-tool:aRealTimePreviewOfThe2dCode",
+                "qr-code-tool:previewTheCodeScanTipsAndStructured",
                 "实时预览二维码、风险提示和结构化内容，并支持下载图片或复制原始值。",
               )
             : t(
-                "qr-code-tool:displaysTwoDimensionalPicturesRecognitionResultsStructuredFields",
+                "qr-code-tool:inspectTheImageDetectedFieldsAndAvailable",
                 "展示二维码图片、识别结果、结构化字段和可直接执行的快捷动作。",
               )}
         </CardDescription>
@@ -301,7 +298,7 @@ const ResultPanel: FC = () => {
                   void copyText(
                     generateResult.payload,
                     t(
-                      "qr-code-tool:theOriginal2DimensionalContentHasBeenCopied",
+                      "qr-code-tool:qrPayloadCopied",
                       "二维码原始内容已复制到剪贴板。",
                     ),
                   );
@@ -324,7 +321,7 @@ const ResultPanel: FC = () => {
               <ToolErrorState
                 message={displayedGenerateError}
                 title={t(
-                  "qr-code-tool:unableToGenerate2dCodeForTheTime",
+                  "qr-code-tool:couldNotGenerateQrCode",
                   "暂时无法生成二维码",
                 )}
               />
@@ -333,11 +330,11 @@ const ResultPanel: FC = () => {
             {!displayedGenerateError && !generateResult && (
               <ToolEmptyState
                 description={t(
-                  "qr-code-tool:afterTheLeftHandContentConfigurationTheTwo",
+                  "qr-code-tool:completeTheContentSettingsToSeeThe",
                   "左侧补全内容配置后，二维码会自动生成在这里。",
                 )}
                 title={t(
-                  "qr-code-tool:noTwoDimensionalCodeToPreview",
+                  "qr-code-tool:noQrCodeToPreview",
                   "还没有可预览的二维码",
                 )}
               />
@@ -349,7 +346,7 @@ const ResultPanel: FC = () => {
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <div className="font-medium">
-                        {t("qr-code-tool:current2dCode", "当前二维码")}
+                        {t("qr-code-tool:currentQrCode", "当前二维码")}
                       </div>
                       <Badge variant="secondary">
                         {getContentTypeLabel(config.contentType)}
@@ -379,7 +376,7 @@ const ResultPanel: FC = () => {
                 <div className="mt-4 grid gap-4">
                   <div className="rounded-lg border bg-muted/20 p-4">
                     <div className="text-sm font-medium">
-                      {t("qr-code-tool:label2dPreview", "二维码预览")}
+                      {t("qr-code-tool:qrPreview", "二维码预览")}
                     </div>
                     <div
                       className={cn(
@@ -442,12 +439,12 @@ const ResultPanel: FC = () => {
                         </div>
                         <div>
                           <div className="text-muted-foreground">
-                            {t("qr-code-tool:logoStatus", "Logo 状态")}
+                            {t("qr-code-tool:logo", "Logo 状态")}
                           </div>
                           <div>
                             {logoState
                               ? logoState.name
-                              : t("qr-code-tool:notAdded", "未添加")}
+                              : t("qr-code-tool:none", "未添加")}
                           </div>
                         </div>
                       </div>
@@ -473,17 +470,14 @@ const ResultPanel: FC = () => {
             {parseError && (
               <ToolErrorState
                 message={parseError}
-                title={t(
-                  "qr-code-tool:label2dDecodingFailed",
-                  "二维码解析失败",
-                )}
+                title={t("qr-code-tool:qrScanFailed", "二维码解析失败")}
               />
             )}
 
             {!parseResult && !parseLoading && !parseError && (
               <ToolEmptyState
                 description={t(
-                  "qr-code-tool:thisDisplaysTheRecognisedContentWhenTwoDimensional",
+                  "qr-code-tool:uploadOrPasteAnImageToSee",
                   "左侧上传或粘贴二维码图片后，这里会展示识别出的内容。",
                 )}
                 title={t("qr-code-tool:noScanResultYet", "还没有解析结果")}
@@ -493,7 +487,7 @@ const ResultPanel: FC = () => {
             {parseLoading && (
               <ToolLoadingState
                 message={t(
-                  "qr-code-tool:readingPicturesAndTryingToIdentifyTwoDimensional",
+                  "qr-code-tool:readingQrImage",
                   "正在读取图片并尝试识别二维码，请稍候。",
                 )}
               />
@@ -537,10 +531,7 @@ const ResultPanel: FC = () => {
                     </div>
                     <div className="mt-3 rounded-2xl border bg-muted/20 p-3">
                       <Image
-                        alt={t(
-                          "qr-code-tool:label2DParsingPreview",
-                          "二维码解析预览",
-                        )}
+                        alt={t("qr-code-tool:scannedQrImage", "二维码解析预览")}
                         className="w-full rounded-xl object-contain"
                         height={parseResult.height}
                         src={parseResult.imageDataUrl}
@@ -593,7 +584,7 @@ const ResultPanel: FC = () => {
                             void copyText(
                               parseResult.rawValue,
                               t(
-                                "qr-code-tool:theOriginal2DimensionalContentHasBeenCopied",
+                                "qr-code-tool:qrPayloadCopied",
                                 "二维码原始内容已复制到剪贴板。",
                               ),
                             );

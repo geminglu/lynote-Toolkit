@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { useT } from "next-i18next/client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 /**
  * 工具列表卡片的序列化数据。
@@ -66,34 +66,21 @@ export default function HomeToolCatalog({
   locale,
 }: HomeToolCatalogProps) {
   const { t } = useT();
-  const [activeCategory, setActiveCategory] = useState(
-    t("catalog:all", "全部"),
-  );
-
-  const categories = useMemo(
-    () => [
-      t("catalog:all", "全部"),
-      ...new Set(items.map((item) => item.category)),
-    ],
-    [items, t],
-  );
-
-  const visibleItems = useMemo(() => {
-    if (activeCategory === t("catalog:all", "全部")) {
-      return items;
-    }
-
-    return items.filter((item) => item.category === activeCategory);
-  }, [activeCategory, items, t]);
-
-  const getCount = (category: string) => {
-    if (category === t("catalog:all", "全部")) {
-      return items.length;
-    }
-
-    return items.filter((item) => item.category === category).length;
-  };
-
+  const [activeCategory, setActiveCategory] = useState<
+    ToolRouteConfig["categoryId"] | "all"
+  >("all");
+  const categories = new Map<ToolRouteConfig["categoryId"] | "all", string>([
+    ["all", t("catalog:all", "全部")],
+  ]);
+  for (const item of items) categories.set(item.categoryId, item.category);
+  const visibleItems =
+    activeCategory === "all"
+      ? items
+      : items.filter((item) => item.categoryId === activeCategory);
+  const getCount = (category: typeof activeCategory) =>
+    category === "all"
+      ? items.length
+      : items.filter((item) => item.categoryId === category).length;
   const handlePointerMove = (event: React.PointerEvent<HTMLAnchorElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - rect.left;
@@ -106,7 +93,7 @@ export default function HomeToolCatalog({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
-        {categories.map((category) => {
+        {Array.from(categories).map(([category, label]) => {
           const active = category === activeCategory;
 
           return (
@@ -123,7 +110,7 @@ export default function HomeToolCatalog({
               }}
               type="button"
             >
-              <span>{category}</span>
+              <span>{label}</span>
               <span
                 className={cn(
                   "rounded-full px-2 py-0.5 text-xs",
@@ -142,12 +129,12 @@ export default function HomeToolCatalog({
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card/70 px-4 py-3 text-sm text-muted-foreground backdrop-blur">
         <span>
           {t("catalog:category", "当前分组：{{activeCategory}}", {
-            activeCategory,
+            activeCategory: categories.get(activeCategory),
           })}
         </span>
         <span>
-          {t("catalog:showingTools", "展示 {{length}} 个工具入口", {
-            length: visibleItems.length,
+          {t("catalog:showingTools", "展示 {{count}} 个工具入口", {
+            count: visibleItems.length,
           })}
         </span>
       </div>

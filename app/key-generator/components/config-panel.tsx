@@ -63,11 +63,11 @@ const ConfigPanel: FC = () => {
     <Card className="">
       <CardHeader>
         <CardTitle>
-          {t("key-generator:generateConfiguration", "生成配置")}
+          {t("key-generator:generatorSettings", "生成配置")}
         </CardTitle>
         <CardDescription>
           {t(
-            "key-generator:selectTheKeyTypeLengthAndExportMethod",
+            "key-generator:selectAKeyTypeLengthAndExport",
             "选择密钥类型、长度和导出方式。页面刷新后会恢复到默认配置。",
           )}
         </CardDescription>
@@ -217,7 +217,7 @@ const ConfigPanel: FC = () => {
         {config.type === "rsa-key-pair" && (
           <div className="space-y-2">
             <Label htmlFor="rsa-modulus">
-              {t("key-generator:rsaDigits", "RSA 位数")}
+              {t("key-generator:rsaKeySizeBits", "RSA 位数")}
             </Label>
             <NativeSelect
               id="rsa-modulus"
@@ -237,24 +237,24 @@ const ConfigPanel: FC = () => {
 
         <div className="rounded-lg border border-dashed p-3 text-sm">
           <div className="font-medium">
-            {t("key-generator:securityRules", "安全规则")}
+            {t("key-generator:privacy", "安全规则")}
           </div>
           <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
             <li>
               {t(
-                "key-generator:generatesOnlyTheResultsInTheCurrentPage",
+                "key-generator:generatedValuesAreHeldInThisPage",
                 "生成结果仅存在当前页面内存中。",
               )}
             </li>
             <li>
               {t(
-                "key-generator:doNotUploadTheServerOrWriteIt",
+                "key-generator:keysAreNeitherUploadedNorWrittenTo",
                 "不会上传服务器，也不会写入本地存储。",
               )}
             </li>
             <li>
               {t(
-                "key-generator:duplicatedOrDownloadedDataAreTakenOverBy",
+                "key-generator:theBrowserAndOperatingSystemManageCopied",
                 "复制或下载后的数据由浏览器和操作系统接管。",
               )}
             </li>
@@ -272,14 +272,14 @@ const ConfigPanel: FC = () => {
           {loading
             ? t("key-generator:generating", "生成中...")
             : result
-              ? t("key-generator:regenerate", "重新生成")
+              ? t("key-generator:generateAgain", "重新生成")
               : t("key-generator:generate", "生成")}
         </Button>
         <Button disabled={loading} onClick={resetToDefaults} variant="outline">
           {t("key-generator:resetSettings", "恢复默认配置")}
         </Button>
         <Button disabled={loading} onClick={clearResult} variant="ghost">
-          {t("key-generator:clearResults", "清空结果")}
+          {t("key-generator:clearResult", "清空结果")}
         </Button>
       </CardFooter>
     </Card>

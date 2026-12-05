@@ -59,7 +59,7 @@ function useQrCodeTool() {
           error instanceof Error
             ? error.message
             : t(
-                "qr-code-tool:twoDimensionalContentGenerationFailedCheckTheInput",
+                "qr-code-tool:couldNotGenerateTheQrPayloadCheck",
                 "二维码内容生成失败，请检查输入。",
               ),
       };
@@ -145,7 +145,7 @@ function useQrCodeTool() {
 
     toast.success(
       t(
-        "qr-code-tool:isFilledInAsAnExampleConfigurationOf",
+        "qr-code-tool:loadedExampleSettingsForThisContentType",
         "已填充当前内容类型的示例配置。",
       ),
     );
@@ -166,7 +166,7 @@ function useQrCodeTool() {
     setParseError("");
     toast.success(
       t(
-        "qr-code-tool:theDefaultConfigurationOfThe2DTool",
+        "qr-code-tool:restoredTheDefaultQrSettings",
         "已恢复二维码工具默认配置。",
       ),
     );
@@ -206,7 +206,7 @@ function useQrCodeTool() {
         });
         toast.success(
           t(
-            "qr-code-tool:logoImagesHaveBeenImportedAndThe2",
+            "qr-code-tool:logoImportedThePreviewWillRefreshAutomatically",
             "Logo 图片已导入，二维码预览会自动刷新。",
           ),
         );
@@ -218,7 +218,7 @@ function useQrCodeTool() {
         toast.error(
           error instanceof Error
             ? error.message
-            : t("qr-code-tool:logoImageReadingFailed", "Logo 图片读取失败。"),
+            : t("qr-code-tool:couldNotReadTheLogoImage", "Logo 图片读取失败。"),
         );
       }
     },
@@ -254,12 +254,7 @@ function useQrCodeTool() {
           mode: "parse",
         }));
         setParseResult(nextResult);
-        toast.success(
-          t(
-            "qr-code-tool:twoDimensionalDecodingSuccessful",
-            "二维码解析成功。",
-          ),
-        );
+        toast.success(t("qr-code-tool:qrCodeDecoded", "二维码解析成功。"));
       } catch (error) {
         if (!parseRequestVersion.isCurrent(version)) {
           return;
@@ -269,7 +264,7 @@ function useQrCodeTool() {
           error instanceof Error
             ? error.message
             : t(
-                "qr-code-tool:label2DDecodingFailedPleaseTryAgainLater",
+                "qr-code-tool:couldNotDecodeTheQrImageTry",
                 "二维码解析失败，请稍后重试。",
               );
 
@@ -292,7 +287,7 @@ function useQrCodeTool() {
       if (!file) {
         toast.message(
           t(
-            "qr-code-tool:noPicturesHaveBeenDetectedInTheClipboard",
+            "qr-code-tool:noImageOnTheClipboardCopyA",
             "剪贴板里没有检测到图片，请先复制二维码截图。",
           ),
         );

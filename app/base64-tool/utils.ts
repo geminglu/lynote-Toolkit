@@ -210,7 +210,7 @@ export function createExampleInput(inputMode: Base64ToolInputMode) {
 
 export function createBase64ToolMessages(t: TFunction) {
   const EMPTY_TEXT_PREVIEW = t(
-    "base64-tool:theCurrentByteContentIsNotSuitableFor",
+    "base64-tool:theseBytesCannotBeDisplayedAsText",
     "当前字节内容不适合按所选字符集展示为文本。",
   );
 
@@ -219,7 +219,7 @@ export function createBase64ToolMessages(t: TFunction) {
       label: t("base64-tool:text", "文本"),
       value: "text",
       description: t(
-        "base64-tool:pressTheUtf8TextToConvertIt",
+        "base64-tool:convertUtf8TextToBase64Base64url",
         "按 UTF-8 文本转成字节后再输出 Base64、Base64URL、Hex 或 Data URL。",
       ),
     },
@@ -227,7 +227,7 @@ export function createBase64ToolMessages(t: TFunction) {
       label: "Base64",
       value: "base64",
       description: t(
-        "base64-tool:fitsToStandardBase64StringSupportsNeglectOf",
+        "base64-tool:decodeStandardBase64WithOptionalWhitespaceRemoval",
         "适合处理标准 Base64 字符串，支持忽略空白和自动补齐补位。",
       ),
     },
@@ -235,15 +235,15 @@ export function createBase64ToolMessages(t: TFunction) {
       label: "Base64URL",
       value: "base64url",
       description: t(
-        "base64-tool:fitsJwtUrlParametersAndFileNameScenes",
+        "base64-tool:decodeUrlSafeBase64WithAndAs",
         "适合 JWT、URL 参数和文件名场景，会把 `-`、`_` 还原为标准 Base64。",
       ),
     },
     {
-      label: t("base64-tool:jwtSession", "JWT 片段"),
+      label: t("base64-tool:jwtSegment", "JWT 片段"),
       value: "jwt-segment",
       description: t(
-        "base64-tool:treatsThemInBase64urlSnippetsThatAreSuitable",
+        "base64-tool:inspectASingleBase64urlEncodedJwtHeader",
         "按 Base64URL 片段处理，适合单独检查 JWT 的 header、payload 或 signature。",
       ),
     },
@@ -251,15 +251,15 @@ export function createBase64ToolMessages(t: TFunction) {
       label: "Data URL",
       value: "data-url",
       description: t(
-        "base64-tool:supportDecompositionDataImagePngBase64ThisType",
+        "base64-tool:readADataUrlSuchAsData",
         "支持拆解 `data:image/png;base64,...` 这类输入，并继续做字节转换。",
       ),
     },
     {
-      label: t("base64-tool:documentation", "文件"),
+      label: t("base64-tool:file", "文件"),
       value: "file",
       description: t(
-        "base64-tool:readsTheOriginalBytesOfASingleFile",
+        "base64-tool:readTheRawBytesOfASingle",
         "读取单文件原始字节并输出 Base64、Base64URL、Hex 或 Data URL，适合资源内联和调试。",
       ),
     },
@@ -270,7 +270,7 @@ export function createBase64ToolMessages(t: TFunction) {
       label: "Base64",
       value: "base64",
       description: t(
-        "base64-tool:outputStandardBase64StringWithAndPlacesReserved",
+        "base64-tool:standardBase64WithAndPadding",
         "输出标准 Base64 字符串，保留 `+`、`/` 和 `=` 补位。",
       ),
     },
@@ -278,7 +278,7 @@ export function createBase64ToolMessages(t: TFunction) {
       label: "Base64URL",
       value: "base64url",
       description: t(
-        "base64-tool:outputsTheUrlSecurityVariantSuitableForJwt",
+        "base64-tool:urlSafeBase64ForJwtsParametersAnd",
         "输出 URL 安全变体，适合 JWT、URL 参数和文件名。",
       ),
     },
@@ -286,7 +286,7 @@ export function createBase64ToolMessages(t: TFunction) {
       label: t("base64-tool:text", "文本"),
       value: "text",
       description: t(
-        "base64-tool:tryToDecodeBytesIntoTextUsingThe",
+        "base64-tool:decodeBytesAsTextUsingTheSelected",
         "按当前字符集尝试把字节解码为文本，适合 JSON、日志和配置内容。",
       ),
     },
@@ -294,7 +294,7 @@ export function createBase64ToolMessages(t: TFunction) {
       label: "Hex",
       value: "hex",
       description: t(
-        "base64-tool:outputOfHexadecimalByteStringsSuitableForManual",
+        "base64-tool:displayBytesInHexadecimalForComparisonAnd",
         "输出十六进制字节串，适合人工比对和二进制排查。",
       ),
     },
@@ -302,7 +302,7 @@ export function createBase64ToolMessages(t: TFunction) {
       label: "Data URL",
       value: "data-url",
       description: t(
-        "base64-tool:outputStandardDataBase64FormsSuitableForImage",
+        "base64-tool:outputADataBase64UrlForPreviews",
         "输出标准 `data:*;base64,...` 形式，适合图片预览和前端资源内联。",
       ),
     },
@@ -313,7 +313,7 @@ export function createBase64ToolMessages(t: TFunction) {
       label: "UTF-8",
       value: "utf-8",
       description: t(
-        "base64-tool:defaultCharacterSetThatIsBestSuitedFor",
+        "base64-tool:defaultEncodingForJsonApiTextAnd",
         "默认字符集，最适合 JSON、接口文本和现代 Web 内容。",
       ),
     },
@@ -321,7 +321,7 @@ export function createBase64ToolMessages(t: TFunction) {
       label: "UTF-16LE",
       value: "utf-16le",
       description: t(
-        "base64-tool:fitsToTheUtf16SmallEndText",
+        "base64-tool:littleEndianUtf16UsedBySome",
         "适合部分 Windows 或二进制协议中的 UTF-16 小端文本。",
       ),
     },
@@ -329,7 +329,7 @@ export function createBase64ToolMessages(t: TFunction) {
       label: "Windows-1252",
       value: "windows-1252",
       description: t(
-        "base64-tool:fitsForSomeOldPagesAndEuropeanRegion",
+        "base64-tool:usedOnOlderWebPagesAndIn",
         "适合部分旧网页和欧洲地区遗留文本。",
       ),
     },
@@ -337,7 +337,7 @@ export function createBase64ToolMessages(t: TFunction) {
       label: "GBK",
       value: "gbk",
       description: t(
-        "base64-tool:fitsToACommonChineseLegacyOrHistorical",
+        "base64-tool:usedInLegacyChineseTextAndApi",
         "适合常见中文遗留内容或历史接口文本排查。",
       ),
     },
@@ -345,7 +345,7 @@ export function createBase64ToolMessages(t: TFunction) {
       label: "Shift_JIS",
       value: "shift_jis",
       description: t(
-        "base64-tool:fitsForSelectedJapaneseLanguageOldSystemText",
+        "base64-tool:usedInLegacyJapaneseText",
         "适合部分日文旧系统文本排查。",
       ),
     },
@@ -363,7 +363,7 @@ export function createBase64ToolMessages(t: TFunction) {
     if (!trimmed) {
       throw new Error(
         t(
-          "base64-tool:enterTheTextBase64DataUrlOrFile",
+          "base64-tool:enterTextBase64OrADataUrl",
           "请输入需要处理的文本、Base64、Data URL 或文件内容。",
         ),
       );
@@ -382,11 +382,11 @@ export function createBase64ToolMessages(t: TFunction) {
       throw new Error(
         inputMode === "base64"
           ? t(
-              "base64-tool:base64InputIsInvalidCheckIfIllegalCharacters",
+              "base64-tool:invalidBase64Characters",
               "Base64 输入不合法，请检查是否存在非法字符。",
             )
           : t(
-              "base64-tool:base64urlInputIsInvalidCheckIfOrOther",
+              "base64-tool:invalidBase64urlCheckForOrOtherInvalid",
               "Base64URL 输入不合法，请检查是否误用了 `+`、`/` 或其他非法字符。",
             ),
       );
@@ -396,11 +396,11 @@ export function createBase64ToolMessages(t: TFunction) {
       throw new Error(
         inputMode === "base64"
           ? t(
-              "base64-tool:base64LengthIsNotLegalAndItIs",
+              "base64-tool:invalidBase64LengthTryAutomaticPadding",
               "Base64 长度不合法，建议开启自动补齐补位后重试。",
             )
           : t(
-              "base64-tool:base64urlLengthIsNotLegalAndItIs",
+              "base64-tool:invalidBase64urlLengthTryAutomaticPadding",
               "Base64URL 长度不合法，建议开启自动补齐补位后重试。",
             ),
       );
@@ -415,7 +415,7 @@ export function createBase64ToolMessages(t: TFunction) {
     } catch {
       throw new Error(
         t(
-          "base64-tool:cannotDecodeTheseBytesAsSelectAnotherCharacter",
+          "base64-tool:cannotDecodeTheseBytesAsSelectAnother",
           "当前字节内容无法按 {{value0}} 正常解码，请切换字符集或改看 Hex 视图。",
           { value0: getTextDecodingLabel(encoding) },
         ),
@@ -430,9 +430,7 @@ export function createBase64ToolMessages(t: TFunction) {
     const trimmed = input.trim();
 
     if (!trimmed) {
-      throw new Error(
-        t("base64-tool:pleaseEnterTheDataUrlContent", "请输入 Data URL 内容。"),
-      );
+      throw new Error(t("base64-tool:enterADataUrl", "请输入 Data URL 内容。"));
     }
 
     const matched = /^data:([^,]*),([\s\S]*)$/.exec(trimmed);
@@ -440,7 +438,7 @@ export function createBase64ToolMessages(t: TFunction) {
     if (!matched) {
       throw new Error(
         t(
-          "base64-tool:dataUrlStructureIsNotValidCheckIf",
+          "base64-tool:expectedADataPrefixAndCommaSeparator",
           "Data URL 结构不合法，请检查是否包含 `data:` 头部以及逗号分隔符。",
         ),
       );
@@ -480,7 +478,7 @@ export function createBase64ToolMessages(t: TFunction) {
     } catch {
       throw new Error(
         t(
-          "base64-tool:theCurrentDataUrlIsNotAValid",
+          "base64-tool:invalidPercentEncodingAfterTheCommaIn",
           "当前 Data URL 不是合法的百分号编码文本，请检查逗号后的内容是否完整。",
         ),
       );
@@ -497,7 +495,7 @@ export function createBase64ToolMessages(t: TFunction) {
       sourceMimeType: mimeType,
       warnings: [
         t(
-          "base64-tool:theCurrentInputIsNotBase64SData",
+          "base64-tool:decodedTheNonBase64DataUrlAs",
           "当前输入是非 Base64 的 Data URL，工具已按文本负载解码为 UTF-8 字节。",
         ),
       ],
@@ -515,7 +513,7 @@ export function createBase64ToolMessages(t: TFunction) {
       if (!fileState?.file || !fileState.bytes) {
         throw new Error(
           t(
-            "base64-tool:selectAFileBeforeLookingAtTheResults",
+            "base64-tool:chooseAFileToSeeTheResult",
             "请先选择一个文件后再查看结果。",
           ),
         );
@@ -538,7 +536,7 @@ export function createBase64ToolMessages(t: TFunction) {
     if (!config.input.trim()) {
       throw new Error(
         t(
-          "base64-tool:enterTheTextBase64DataUrlOrFile",
+          "base64-tool:enterTextBase64OrADataUrl",
           "请输入需要处理的文本、Base64、Data URL 或文件内容。",
         ),
       );
@@ -575,7 +573,7 @@ export function createBase64ToolMessages(t: TFunction) {
       config.inputMode === "jwt-segment"
         ? [
             t(
-              "base64-tool:jwtSnippetModeIsBasedOnBase64urlRules",
+              "base64-tool:jwtSegmentModeDecodesOneHeaderPayload",
               "JWT 片段模式按 Base64URL 规则处理，适合单独排查 header、payload 或 signature 段。",
             ),
           ]
@@ -593,11 +591,11 @@ export function createBase64ToolMessages(t: TFunction) {
       throw new Error(
         config.inputMode === "base64"
           ? t(
-              "base64-tool:base64DecodingFailedCheckTheCharacterPositionAnd",
+              "base64-tool:couldNotDecodeBase64CheckCharactersPadding",
               "Base64 解码失败，请检查字符、补位和空白处理选项。",
             )
           : t(
-              "base64-tool:base64urlDecodingFailedCheckThatTheCharacterSet",
+              "base64-tool:couldNotDecodeBase64urlCheckTheAlphabet",
               "Base64URL 解码失败，请检查字符集是否正确，或尝试开启自动补齐补位。",
             ),
       );
@@ -637,7 +635,7 @@ export function createBase64ToolMessages(t: TFunction) {
       bytes[2] === 0x44 &&
       bytes[3] === 0x46
     ) {
-      return t("base64-tool:pdfDocuments", "PDF 文档");
+      return t("base64-tool:pdfDocument", "PDF 文档");
     }
 
     if (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03) {
@@ -645,7 +643,7 @@ export function createBase64ToolMessages(t: TFunction) {
     }
 
     if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
-      return t("base64-tool:gzipCompressedContents", "GZIP 压缩内容");
+      return t("base64-tool:gzipData", "GZIP 压缩内容");
     }
 
     if (decodedText) {
@@ -661,7 +659,7 @@ export function createBase64ToolMessages(t: TFunction) {
       return t("base64-tool:readableText", "可读文本");
     }
 
-    return t("base64-tool:binaryContents", "二进制内容");
+    return t("base64-tool:binaryData", "二进制内容");
   }
 
   function renderOutputByMode(
@@ -676,9 +674,9 @@ export function createBase64ToolMessages(t: TFunction) {
     if (outputMode === "base64") {
       return {
         id: "output-base64",
-        title: t("base64-tool:base64", "标准 Base64"),
+        title: t("base64-tool:standardBase64", "标准 Base64"),
         description: t(
-          "base64-tool:retainAndPlacesToFitFileAndTraditional",
+          "base64-tool:usesAndPaddingForStandardBase64Consumers",
           "保留 `+`、`/` 和 `=` 补位，适合配置文件和传统接口字段。",
         ),
         value: bytesToBase64(bytes),
@@ -690,7 +688,7 @@ export function createBase64ToolMessages(t: TFunction) {
         id: "output-base64url",
         title: "Base64URL",
         description: t(
-          "base64-tool:urlSecurityVariantsSuitableForJwtUrlParameters",
+          "base64-tool:urlSafeVariantForJwtsUrlParameters",
           "URL 安全变体，适合 JWT、URL 参数和文件名。可按开关决定是否保留补位。",
         ),
         value: base64ToBase64Url(
@@ -705,7 +703,7 @@ export function createBase64ToolMessages(t: TFunction) {
         id: "output-hex",
         title: "Hex",
         description: t(
-          "base64-tool:hexadecimalByteStringSuitableForMatchingTheOriginal",
+          "base64-tool:hexadecimalBytesForComparingDataAndInspecting",
           "十六进制字节串，适合比对原始字节和排查乱码问题。",
         ),
         value: bytesToHex(bytes),
@@ -717,7 +715,7 @@ export function createBase64ToolMessages(t: TFunction) {
         id: "output-data-url",
         title: "Data URL",
         description: t(
-          "base64-tool:outputInDataBase64WhichCanBeUsed",
+          "base64-tool:inlineDataUrlInDataBase64Format",
           "以 `data:*;base64,...` 形式输出，可直接用于前端资源内联或预览。",
         ),
         value: createDataUrl(bytes, sourceMimeType || config.dataUrlMimeType),
@@ -726,9 +724,9 @@ export function createBase64ToolMessages(t: TFunction) {
 
     return {
       id: "output-text",
-      title: t("base64-tool:textResults", "文本结果"),
+      title: t("base64-tool:textOutput", "文本结果"),
       description: t(
-        "base64-tool:decodesBytesIntoTextWithTheCurrentCharacter",
+        "base64-tool:decodeTheBytesIntoTextForInspecting",
         "按当前字符集把字节解码为文本，适合查看 JSON、日志、配置或 JWT 片段。",
       ),
       value: decodeText(bytes, config.textDecoding),
@@ -770,7 +768,7 @@ export function createBase64ToolMessages(t: TFunction) {
           error instanceof Error
             ? error.message
             : t(
-                "base64-tool:partialAttachmentOutputGenerationFailedPleaseAdjustThe",
+                "base64-tool:someAdditionalOutputsFailedTryAnotherCharacter",
                 "部分附加输出生成失败，请调整字符集后重试。",
               ),
         );
@@ -794,7 +792,7 @@ export function createBase64ToolMessages(t: TFunction) {
     if (config.inputMode === "file" || config.inputMode === "data-url") {
       throw new Error(
         t(
-          "base64-tool:lineByLineHandlesTheCurrentTextBase64",
+          "base64-tool:lineByLineProcessingSupportsTextBase64",
           "逐行处理当前仅支持文本、Base64、Base64URL 与 JWT 片段模式。",
         ),
       );
@@ -812,7 +810,7 @@ export function createBase64ToolMessages(t: TFunction) {
     const failedOutputModes = new Set<Base64ToolOutputMode>();
     const warnings = [
       t(
-        "base64-tool:theResultsAreCurrentlyDerivedFromLineBy",
+        "base64-tool:bytePreviewsAreAvailableInSingleInput",
         "当前结果来自逐行处理模式，字节预览仅针对单段模式提供。",
       ),
     ];
@@ -859,7 +857,7 @@ export function createBase64ToolMessages(t: TFunction) {
             error instanceof Error
               ? error.message
               : t(
-                  "base64-tool:failedToGenerateTheCurrentOutputMode",
+                  "base64-tool:couldNotGenerateTheSelectedOutput",
                   "当前输出模式生成失败。",
                 );
 
@@ -911,7 +909,7 @@ export function createBase64ToolMessages(t: TFunction) {
     return {
       generatedAt: timestamp,
       summary: t(
-        "base64-tool:processedLinesBytesResultsAreHeldInThis",
+        "base64-tool:processedLinesBytesResultsAreHeldIn",
         "已按逐行模式处理 {{value0}} 行输入，累计 {{value1}} bytes，结果仅保留在当前页面内存中",
         { value0: lines.length, value1: totalBytes },
       ),
@@ -927,7 +925,7 @@ export function createBase64ToolMessages(t: TFunction) {
           .find((item) => item.id === "output-base64")
           ?.value.includes("=") ?? false,
       canDecodeText: !failedOutputModes.has("text"),
-      detectedBinaryKind: t("base64-tool:lineByLine", "逐行处理结果"),
+      detectedBinaryKind: t("base64-tool:lineByLineOutput", "逐行处理结果"),
       normalizedBase64:
         outputs.find((item) => item.id === "output-base64")?.value ?? "",
       normalizedBase64Url:
@@ -993,7 +991,7 @@ export function createBase64ToolMessages(t: TFunction) {
         ...renderedOutputs.warnings,
         !textPreviewAttempt.ok
           ? t(
-              "base64-tool:cannotReliablyDecodeTheBytesAsTryHex",
+              "base64-tool:cannotReliablyDecodeTheBytesAsTry",
               "当前字节无法按 {{value0}} 稳定解码为文本，建议改看 Hex 或切换字符集。",
               { value0: getTextDecodingLabel(config.textDecoding) },
             )

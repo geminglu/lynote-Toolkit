@@ -52,40 +52,40 @@ function getKeyPlaceholder(
   if (keyFormat === "pem") {
     if (expectedKeyRole === "public") {
       return t(
-        "rsa-tool:pasteRsaPemPublicKeyForExampleBegin",
+        "rsa-tool:pasteAnRsaPublicKeyStartingWith",
         "粘贴 RSA PEM 公钥，例如 -----BEGIN PUBLIC KEY-----",
       );
     }
 
     if (expectedKeyRole === "private") {
       return t(
-        "rsa-tool:pasteRsaPemPrivateKeysEGBegin",
+        "rsa-tool:pasteAnRsaPemPrivateKeyStarting",
         "粘贴 RSA PEM 私钥，例如 -----BEGIN PRIVATE KEY-----",
       );
     }
 
     return t(
-      "rsa-tool:pasteRsaPemPublicOrPrivateKeysSuch",
+      "rsa-tool:pasteAPemPublicOrPrivateKey",
       "粘贴 RSA PEM 公钥或私钥，例如 -----BEGIN PUBLIC KEY-----",
     );
   }
 
   if (expectedKeyRole === "public") {
     return t(
-      "rsa-tool:pasteRsaJwkPublicKeyForExampleKty",
+      "rsa-tool:pasteAnRsaPublicJwkEG",
       '粘贴 RSA JWK 公钥，例如 {"kty":"RSA","n":"...","e":"AQAB"}',
     );
   }
 
   if (expectedKeyRole === "private") {
     return t(
-      "rsa-tool:pasteRsaJwkPrivateKeysForExampleKty",
+      "rsa-tool:pasteAPrivateRsaJwkWithKty",
       '粘贴 RSA JWK 私钥，例如 {"kty":"RSA","n":"...","e":"AQAB","d":"..."}',
     );
   }
 
   return t(
-    "rsa-tool:pasteRsaJwkPublicOrPrivateKeysSuch",
+    "rsa-tool:pasteAPublicOrPrivateRsaJwk",
     '粘贴 RSA JWK 公钥或私钥，例如 {"kty":"RSA","n":"...","e":"AQAB"}',
   );
 }
@@ -130,12 +130,10 @@ const ConfigPanel: FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
-          {t("rsa-tool:operationConfiguration", "操作配置")}
-        </CardTitle>
+        <CardTitle>{t("rsa-tool:operationSettings", "操作配置")}</CardTitle>
         <CardDescription>
           {t(
-            "rsa-tool:supportsRsaEncryptionDecryptionSignatureSignatureAndKey",
+            "rsa-tool:encryptDecryptSignVerifyAndInspectRsa",
             "支持 RSA 加密、解密、签名、验签与密钥检查。所有操作均在当前浏览器内完成。",
           )}
         </CardDescription>
@@ -144,7 +142,7 @@ const ConfigPanel: FC = () => {
       <CardContent className="space-y-5">
         <div className="space-y-2">
           <Label htmlFor="rsa-mode">
-            {t("rsa-tool:operatingMode", "操作模式")}
+            {t("rsa-tool:operation", "操作模式")}
           </Label>
           <NativeSelect
             id="rsa-mode"
@@ -213,7 +211,7 @@ const ConfigPanel: FC = () => {
             </NativeSelect>
             <p className="text-xs text-muted-foreground">
               {t(
-                "rsa-tool:rsaEncryptionCurrentlyUsesRsaOaepToSwitch",
+                "rsa-tool:encryptionUsesRsaOaepSelectTheHash",
                 "RSA 加密当前使用 `RSA-OAEP`，可切换摘要算法以匹配目标系统。",
               )}
             </p>
@@ -252,7 +250,7 @@ const ConfigPanel: FC = () => {
 
             <div className="space-y-2">
               <Label htmlFor="rsa-signature-hash">
-                {t("rsa-tool:abstractAlgorithm", "摘要算法")}
+                {t("rsa-tool:digestAlgorithm", "摘要算法")}
               </Label>
               <NativeSelect
                 id="rsa-signature-hash"
@@ -285,7 +283,7 @@ const ConfigPanel: FC = () => {
                 />
                 <p className="text-xs text-muted-foreground">
                   {t(
-                    "rsa-tool:inTheRsaPssScenarioBothPartiesTo",
+                    "rsa-tool:rsaPssSigningAndVerificationMustUse",
                     "`RSA-PSS` 场景下，签名和验签双方必须使用同一个 `saltLength`。",
                   )}
                 </p>
@@ -318,7 +316,7 @@ const ConfigPanel: FC = () => {
         {config.mode === "decrypt" && (
           <div className="space-y-2">
             <Label htmlFor="rsa-ciphertext-encoding">
-              {t("rsa-tool:cLoseEncoding", "密文编码")}
+              {t("rsa-tool:ciphertextEncoding", "密文编码")}
             </Label>
             <NativeSelect
               id="rsa-ciphertext-encoding"
@@ -341,7 +339,7 @@ const ConfigPanel: FC = () => {
         {config.mode === "verify" && (
           <div className="space-y-2">
             <Label htmlFor="rsa-signature-encoding">
-              {t("rsa-tool:signEncoding", "签名编码")}
+              {t("rsa-tool:signatureEncoding", "签名编码")}
             </Label>
             <NativeSelect
               id="rsa-signature-encoding"
@@ -391,7 +389,7 @@ const ConfigPanel: FC = () => {
                 updatePlaintext(event.target.value);
               }}
               placeholder={t(
-                "rsa-tool:enterTheShortTextContentThatYouWant",
+                "rsa-tool:enterAShortMessageToEncrypt",
                 "输入需要加密的短文本内容。",
               )}
               value={config.plaintext}
@@ -414,7 +412,7 @@ const ConfigPanel: FC = () => {
                 updateCiphertext(event.target.value);
               }}
               placeholder={t(
-                "rsa-tool:enterTheSecretTextThatYouWantTo",
+                "rsa-tool:enterCiphertextToDecrypt",
                 "输入需要解密的密文内容。",
               )}
               value={config.ciphertext}
@@ -437,7 +435,7 @@ const ConfigPanel: FC = () => {
                 updateMessage(event.target.value);
               }}
               placeholder={t(
-                "rsa-tool:enterTheOriginalContentThatYouWantTo2",
+                "rsa-tool:enterTheOriginalMessageToSign",
                 "输入需要签名的原文内容。",
               )}
               value={config.message}
@@ -461,7 +459,7 @@ const ConfigPanel: FC = () => {
                   updateMessage(event.target.value);
                 }}
                 placeholder={t(
-                  "rsa-tool:enterTheOriginalContentThatYouWantTo3",
+                  "rsa-tool:enterTheOriginalMessageToVerify",
                   "输入需要验签的原文内容。",
                 )}
                 value={config.message}
@@ -470,7 +468,7 @@ const ConfigPanel: FC = () => {
 
             <div className="space-y-2">
               <Label htmlFor="rsa-signature-input">
-                {t("rsa-tool:signValue", "签名值")}
+                {t("rsa-tool:signature3", "签名值")}
               </Label>
               <Textarea
                 className="min-h-[140px] font-mono text-xs"
@@ -479,7 +477,7 @@ const ConfigPanel: FC = () => {
                   updateSignature(event.target.value);
                 }}
                 placeholder={t(
-                  "rsa-tool:enterTheSignatureValueToBeVerified",
+                  "rsa-tool:enterTheSignatureToVerify",
                   "输入待校验的签名值。",
                 )}
                 value={config.signature}
@@ -492,25 +490,23 @@ const ConfigPanel: FC = () => {
         )}
 
         <div className="rounded-lg border border-dashed p-3 text-sm">
-          <div className="font-medium">
-            {t("rsa-tool:securityRules", "安全规则")}
-          </div>
+          <div className="font-medium">{t("rsa-tool:privacy", "安全规则")}</div>
           <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
             <li>
               {t(
-                "rsa-tool:allRsaOperationsAreCompletedOnTheCurrent",
+                "rsa-tool:allRsaOperationsRunInThisBrowser",
                 "所有 RSA 操作都在当前浏览器页面内完成。",
               )}
             </li>
             <li>
               {t(
-                "rsa-tool:doNotUploadTheServerNorDoYou",
+                "rsa-tool:plaintextKeysCiphertextAndSignaturesStayIn",
                 "不会上传服务器，也不会自动保存明文、密钥、密文与签名。",
               )}
             </li>
             <li>
               {t(
-                "rsa-tool:duplicatedOrDownloadedDataWillBeTakenOver",
+                "rsa-tool:theBrowserAndOperatingSystemManageCopied",
                 "复制或下载后的数据将由浏览器和操作系统接管。",
               )}
             </li>
@@ -528,14 +524,14 @@ const ConfigPanel: FC = () => {
           {loading
             ? t("rsa-tool:processing", "处理中...")
             : result
-              ? t("rsa-tool:reexecut", "重新执行")
-              : t("rsa-tool:implementation", "执行")}
+              ? t("rsa-tool:runAgain", "重新执行")
+              : t("rsa-tool:run", "执行")}
         </Button>
         <Button disabled={loading} onClick={resetToDefaults} variant="outline">
           {t("rsa-tool:resetSettings", "恢复默认配置")}
         </Button>
         <Button disabled={loading} onClick={clearResult} variant="ghost">
-          {t("rsa-tool:clearResults", "清空结果")}
+          {t("rsa-tool:clearResult", "清空结果")}
         </Button>
       </CardFooter>
     </Card>

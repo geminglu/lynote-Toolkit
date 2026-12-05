@@ -11,6 +11,7 @@
     "type-check": "tsc --noEmit",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,md,mdx}\"",
     "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,json,css,md,mdx}\"",
+    "i18n:check": "i18next-cli extract --ci --dry-run && i18next-cli status && i18next-cli lint",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:static": "node tests/static-output.mjs",
@@ -79,7 +80,7 @@
   },
   "packageManager": "pnpm@10.4.1",
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22"
   },
   "lint-staged": {
     "**/*.{json,css,md,mdx}": [

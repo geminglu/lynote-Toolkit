@@ -220,18 +220,18 @@ export function downloadBlob(blob: Blob, filename: string) {
 export function createQrCodeToolMessages(t: TFunction) {
   const QR_MODE_OPTIONS: Array<SelectOption<"generate" | "parse">> = [
     {
-      label: t("qr-code-tool:generate2dCode", "生成二维码"),
+      label: t("qr-code-tool:generateQrCode", "生成二维码"),
       value: "generate",
       description: t(
-        "qr-code-tool:createsTwoDimensionalCodeForTextWebSites",
+        "qr-code-tool:encodeTextLinksWiFiSettingsAnd",
         "把文本、网址、Wi-Fi 等结构化内容生成二维码。",
       ),
     },
     {
-      label: t("qr-code-tool:parsing2dCode", "解析二维码"),
+      label: t("qr-code-tool:readQrCode", "解析二维码"),
       value: "parse",
       description: t(
-        "qr-code-tool:uploadsDragsOrPastesTwoDimensionalImagesAnd",
+        "qr-code-tool:uploadDropOrPasteAnImageTo",
         "上传、拖拽或粘贴二维码图片，并做结构化识别。",
       ),
     },
@@ -242,15 +242,15 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: t("qr-code-tool:text", "文本"),
       value: "text",
       description: t(
-        "qr-code-tool:appropriateForOrdinaryDescriptionCommentCodeSegmentOr",
+        "qr-code-tool:notesInstructionsCodeSnippetsOrOtherText",
         "适合普通说明、备注、代码片段或任意文本内容。",
       ),
     },
     {
-      label: t("qr-code-tool:website", "网址"),
+      label: t("qr-code-tool:url", "网址"),
       value: "url",
       description: t(
-        "qr-code-tool:fitsForWebLinksActiveLandingPagesDocument",
+        "qr-code-tool:webPagesEventPagesDocumentationAndDownloads",
         "适合网页链接、活动落地页、文档地址和下载地址。",
       ),
     },
@@ -258,31 +258,31 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "Wi-Fi",
       value: "wifi",
       description: t(
-        "qr-code-tool:aNetworkSuitableForVisitorsAPortalNetwork",
+        "qr-code-tool:connectGuestsOrDevicesToAWireless",
         "适合访客联网、门店网络或家庭设备快速配网。",
       ),
     },
     {
-      label: t("qr-code-tool:telephone", "电话"),
+      label: t("qr-code-tool:phone", "电话"),
       value: "phone",
       description: t(
-        "qr-code-tool:theDialUpCanThenBeDirectlyInitiated",
+        "qr-code-tool:openTheDialerWithAContactNumber",
         "扫码后可直接发起拨号，适合客服和商务联系方式。",
       ),
     },
     {
-      label: t("qr-code-tool:text2", "短信"),
+      label: t("qr-code-tool:sms", "短信"),
       value: "sms",
       description: t(
-        "qr-code-tool:theNumberAndTextMessageCanBeAutomatically",
+        "qr-code-tool:openATextMessageWithARecipient",
         "扫码后可自动带出手机号和短信内容。",
       ),
     },
     {
-      label: t("qr-code-tool:mailbox", "邮箱"),
+      label: t("qr-code-tool:email", "邮箱"),
       value: "email",
       description: t(
-        "qr-code-tool:generatesTwoDimensionalMailCodesWithRecipientsThemes",
+        "qr-code-tool:composeAMessageWithARecipientSubject",
         "生成带收件人、主题和正文的邮件二维码。",
       ),
     },
@@ -293,7 +293,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "WPA / WPA2",
       value: "WPA",
       description: t(
-        "qr-code-tool:theMostCommonWirelessNetworkEncryptionMethodAvailable",
+        "qr-code-tool:commonWirelessNetworkSecuritySetting",
         "当前最常见的无线网络加密方式。",
       ),
     },
@@ -301,7 +301,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "WEP",
       value: "WEP",
       description: t(
-        "qr-code-tool:onlyForSomeOldEquipmentAndNotRecommended",
+        "qr-code-tool:forLegacyDevicesOnly",
         "仅适用于部分旧设备，不建议新环境继续使用。",
       ),
     },
@@ -309,7 +309,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: t("qr-code-tool:noPassword", "无密码"),
       value: "nopass",
       description: t(
-        "qr-code-tool:opensTheNetworkWithoutAWiFiPassword",
+        "qr-code-tool:openNetworkNoPasswordIsIncluded",
         "开放网络，不会携带 Wi-Fi 密码字段。",
       ),
     },
@@ -322,7 +322,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: t("qr-code-tool:squares", "方块"),
       value: "square",
       description: t(
-        "qr-code-tool:theMostConservativeStandardStyleIsSuitableFor",
+        "qr-code-tool:standardStyleForPrintingAndScanningAt",
         "最稳妥的标准样式，适合打印与远距离扫码。",
       ),
     },
@@ -330,15 +330,15 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: t("qr-code-tool:dots", "圆点"),
       value: "dots",
       description: t(
-        "qr-code-tool:theVisionIsLighterAndSuitableForPosters",
+        "qr-code-tool:aLighterStyleForPostersAndSocial",
         "视觉更轻，适合海报和社交分享图。",
       ),
     },
     {
-      label: t("qr-code-tool:roundCorner", "圆角"),
+      label: t("qr-code-tool:rounded", "圆角"),
       value: "rounded",
       description: t(
-        "qr-code-tool:compatibilityOfBeautyAndReadabilityIsTheDefault",
+        "qr-code-tool:balancedReadabilityAndAppearance",
         "兼顾美观与可读性，是首版默认推荐样式。",
       ),
     },
@@ -346,7 +346,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "Classy",
       value: "classy",
       description: t(
-        "qr-code-tool:itSAMoreDynamicStyleSuitableFor",
+        "qr-code-tool:aDecorativeStyleForBrandedMaterials",
         "风格更活跃，适合品牌物料。",
       ),
     },
@@ -354,7 +354,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "Classy Rounded",
       value: "classy-rounded",
       description: t(
-        "qr-code-tool:makeACompromiseBetweenTheArtisticSenseAnd",
+        "qr-code-tool:balancesStylingAndScanReliability",
         "在艺术感和识别率之间做折中。",
       ),
     },
@@ -362,7 +362,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "Extra Rounded",
       value: "extra-rounded",
       description: t(
-        "qr-code-tool:softerButSuggestedAHigherToleranceError",
+        "qr-code-tool:softerShapeUseHigherErrorCorrection",
         "更柔和，但建议搭配较高容错等级。",
       ),
     },
@@ -372,42 +372,39 @@ export function createQrCodeToolMessages(t: TFunction) {
     SelectOption<QrCodeToolConfig["cornerSquareStyle"]>
   > = [
     {
-      label: t("qr-code-tool:angle", "方角"),
+      label: t("qr-code-tool:squareCorners", "方角"),
       value: "square",
       description: t(
-        "qr-code-tool:defaultRecognitionStabilityIsBest",
+        "qr-code-tool:standardFinderOutlineForReliableScanning",
         "默认识别稳定性最好。",
       ),
     },
     {
-      label: t("qr-code-tool:roundCorner", "圆角"),
+      label: t("qr-code-tool:rounded", "圆角"),
       value: "rounded",
       description: t(
-        "qr-code-tool:softerSuitableForBrandStyle",
+        "qr-code-tool:roundedOutlineForASofterAppearance",
         "更柔和，适合品牌风格统一。",
       ),
     },
     {
-      label: t("qr-code-tool:point", "点状"),
+      label: t("qr-code-tool:dotted", "点状"),
       value: "dot",
       description: t(
-        "qr-code-tool:fitsForLighterVisualPerformance",
+        "qr-code-tool:aLighterVisualStyle",
         "适合更轻的视觉表现。",
       ),
     },
     {
       label: "Extra Rounded",
       value: "extra-rounded",
-      description: t(
-        "qr-code-tool:aMoreVisibleRoundedContour",
-        "更明显的圆角轮廓。",
-      ),
+      description: t("qr-code-tool:aMoreRoundedOutline", "更明显的圆角轮廓。"),
     },
     {
       label: "Classy",
       value: "classy",
       description: t(
-        "qr-code-tool:prefiguredPositioningAngleStyles",
+        "qr-code-tool:decorativeFinderOutline",
         "偏装饰性的定位角样式。",
       ),
     },
@@ -415,7 +412,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "Classy Rounded",
       value: "classy-rounded",
       description: t(
-        "qr-code-tool:betterSuitedToPosterTypeVisualScripts",
+        "qr-code-tool:designedForPosterArtwork",
         "更适合海报类视觉稿。",
       ),
     },
@@ -427,21 +424,18 @@ export function createQrCodeToolMessages(t: TFunction) {
     {
       label: t("qr-code-tool:squares", "方块"),
       value: "square",
-      description: t("qr-code-tool:defaultIsMostSecure", "默认最稳妥。"),
+      description: t("qr-code-tool:standardReliableShape", "默认最稳妥。"),
     },
     {
       label: t("qr-code-tool:dots", "圆点"),
       value: "dot",
-      description: t(
-        "qr-code-tool:moreConsistentWithTheDotBody",
-        "与圆点主体更统一。",
-      ),
+      description: t("qr-code-tool:matchesDottedModules", "与圆点主体更统一。"),
     },
     {
-      label: t("qr-code-tool:roundCorner", "圆角"),
+      label: t("qr-code-tool:rounded", "圆角"),
       value: "rounded",
       description: t(
-        "qr-code-tool:aSofterBrandVision",
+        "qr-code-tool:softShapeForBrandedDesigns",
         "适合更柔和的品牌视觉。",
       ),
     },
@@ -449,7 +443,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "Extra Rounded",
       value: "extra-rounded",
       description: t(
-        "qr-code-tool:theStyleIsMoreObviousAndItIs",
+        "qr-code-tool:distinctiveShapeTestTheResultWithA",
         "风格更明显，建议注意识别率。",
       ),
     },
@@ -457,7 +451,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "Classy",
       value: "classy",
       description: t(
-        "qr-code-tool:anAdornableAngleStyle",
+        "qr-code-tool:decorativeFinderDot",
         "偏装饰性的角点样式。",
       ),
     },
@@ -465,7 +459,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "Classy Rounded",
       value: "classy-rounded",
       description: t(
-        "qr-code-tool:fitsForAStrongerStyleOfBeauty",
+        "qr-code-tool:aMoreStylizedAppearance",
         "适合更强的美化风格。",
       ),
     },
@@ -478,7 +472,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "L",
       value: "L",
       description: t(
-        "qr-code-tool:theLowestToleranceForErrorTheCodeIs",
+        "qr-code-tool:lowestRedundancyAndDensityBestForSimple",
         "容错最低，码点更简洁，适合无 Logo 的简单场景。",
       ),
     },
@@ -486,7 +480,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "M",
       value: "M",
       description: t(
-        "qr-code-tool:generalDefaultLevelWithRecognitionRatesAndDensity",
+        "qr-code-tool:balancesScanningReliabilityAndDensity",
         "常规默认级别，兼顾识别率和密度。",
       ),
     },
@@ -494,7 +488,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "Q",
       value: "Q",
       description: t(
-        "qr-code-tool:itSMoreAppropriateToAddALogo",
+        "qr-code-tool:suitableForASmallLogoOrLight",
         "更适合加 Logo 或轻度美化场景。",
       ),
     },
@@ -502,7 +496,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "H",
       value: "H",
       description: t(
-        "qr-code-tool:theHighestToleranceForErrorIsMoreAppropriate",
+        "qr-code-tool:highestRedundancySuitableForLargerLogosOr",
         "容错最高，更适合较大 Logo 或复杂样式。",
       ),
     },
@@ -515,7 +509,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "PNG",
       value: "png",
       description: t(
-        "qr-code-tool:suitableForMostSharingPosterAndOfficeUse",
+        "qr-code-tool:suitableForSharingPostersAndDocuments",
         "适合大多数分享、海报和办公使用。",
       ),
     },
@@ -523,7 +517,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "SVG",
       value: "svg",
       description: t(
-        "qr-code-tool:fitsForContinuedDesignEditingAndVectorOutput",
+        "qr-code-tool:scalableVectorFormatForFurtherEditing",
         "适合继续设计编辑和矢量输出。",
       ),
     },
@@ -531,7 +525,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "JPEG",
       value: "jpeg",
       description: t(
-        "qr-code-tool:fitsToAccommodateSomeOfTheSettingsThat",
+        "qr-code-tool:forDestinationsThatRequireJpg",
         "适合兼容某些仅接受 JPG 的场景。",
       ),
     },
@@ -539,7 +533,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       label: "WebP",
       value: "webp",
       description: t(
-        "qr-code-tool:smallerSizeSuitableForModernWebResources",
+        "qr-code-tool:compactImageFormatForModernBrowsers",
         "体积更小，适合现代 Web 资源。",
       ),
     },
@@ -549,7 +543,7 @@ export function createQrCodeToolMessages(t: TFunction) {
     mode: "generate",
     contentType: "url",
     textValue: t(
-      "qr-code-tool:welcomeToLynoteToolkitS2dTool",
+      "qr-code-tool:welcomeToTheLynoteToolkitQrTool",
       "欢迎使用 Lynote Toolkit 二维码工具",
     ),
     urlValue: "https://lynote.dev",
@@ -561,13 +555,13 @@ export function createQrCodeToolMessages(t: TFunction) {
     phoneNumber: "+86 13800138000",
     smsNumber: "+86 13800138000",
     smsMessage: t(
-      "qr-code-tool:helloIDLikeToConsultOnThe",
+      "qr-code-tool:helloHowDoIUseTheQr",
       "你好，我想咨询一下二维码工具的用法。",
     ),
     emailTo: "hello@example.com",
-    emailSubject: t("qr-code-tool:label2dToolAdvice", "二维码工具咨询"),
+    emailSubject: t("qr-code-tool:qrToolInquiry", "二维码工具咨询"),
     emailBody: t(
-      "qr-code-tool:helloIDLikeToKnowMoreAbout",
+      "qr-code-tool:helloIWouldLikeToLearnMore",
       "你好，我想进一步了解这个工具的使用方式。",
     ),
     size: 320,
@@ -588,9 +582,7 @@ export function createQrCodeToolMessages(t: TFunction) {
     const trimmed = value.trim();
 
     if (!trimmed) {
-      throw new Error(
-        t("qr-code-tool:pleaseEnterTheContentOfTheSite", "请输入网址内容。"),
-      );
+      throw new Error(t("qr-code-tool:enterAUrl", "请输入网址内容。"));
     }
 
     const normalized = autoPrependProtocol
@@ -606,7 +598,7 @@ export function createQrCodeToolMessages(t: TFunction) {
     } catch {
       throw new Error(
         t(
-          "qr-code-tool:cannotInitialiseEvolutionSMailComponent",
+          "qr-code-tool:enterAFullUrlOrEnableAutomatic",
           "网址格式不合法，请输入完整链接或开启自动补全协议。",
         ),
       );
@@ -620,7 +612,7 @@ export function createQrCodeToolMessages(t: TFunction) {
 
     if (!emailTo) {
       throw new Error(
-        t("qr-code-tool:enterTheAddressOfTheInBox", "请输入收件邮箱地址。"),
+        t("qr-code-tool:enterARecipientEmailAddress", "请输入收件邮箱地址。"),
       );
     }
 
@@ -640,14 +632,17 @@ export function createQrCodeToolMessages(t: TFunction) {
   function buildWifiPayload(config: QrCodeToolConfig) {
     if (!config.wifiSsid.trim()) {
       throw new Error(
-        t("qr-code-tool:enterTheWiFiName", "请输入 Wi-Fi 名称（SSID）。"),
+        t(
+          "qr-code-tool:enterTheWiFiNetworkNameSsid",
+          "请输入 Wi-Fi 名称（SSID）。",
+        ),
       );
     }
 
     if (config.wifiEncryption !== "nopass" && !config.wifiPassword.trim()) {
       throw new Error(
         t(
-          "qr-code-tool:theCurrentWiFiEncryptionRequiresAPassword",
+          "qr-code-tool:enterThePasswordForThisWiFi",
           "当前 Wi-Fi 加密方式需要填写密码。",
         ),
       );
@@ -693,26 +688,26 @@ export function createQrCodeToolMessages(t: TFunction) {
 
     return createParsedContent({
       type: "wifi",
-      title: t("qr-code-tool:wiFi2dCode", "Wi-Fi 二维码"),
+      title: t("qr-code-tool:wiFiQrCode", "Wi-Fi 二维码"),
       description: t(
-        "qr-code-tool:wirelessNetworkConfigurationsHaveBeenIdentifiedAndCan",
+        "qr-code-tool:wirelessSettingsDetectedUseThemToConnect",
         "已识别出无线网络配置，可用于访客联网或设备配网。",
       ),
       fields: [
         {
           label: "SSID",
-          value: ssid || t("qr-code-tool:notRecognized", "未识别"),
+          value: ssid || t("qr-code-tool:unknown", "未识别"),
         },
-        { label: t("qr-code-tool:encryption", "加密方式"), value: encryption },
+        { label: t("qr-code-tool:security", "加密方式"), value: encryption },
         {
           label: t("qr-code-tool:password", "密码"),
           value: password || t("qr-code-tool:noPassword", "无密码"),
         },
         {
-          label: t("qr-code-tool:hideNetwork", "隐藏网络"),
+          label: t("qr-code-tool:hiddenNetwork", "隐藏网络"),
           value: hidden
             ? t("qr-code-tool:yes", "是")
-            : t("qr-code-tool:yes2", "否"),
+            : t("qr-code-tool:no", "否"),
         },
       ],
       actions: [],
@@ -725,32 +720,32 @@ export function createQrCodeToolMessages(t: TFunction) {
 
       return createParsedContent({
         type: "email",
-        title: t("qr-code-tool:mail2dCode", "邮件二维码"),
+        title: t("qr-code-tool:emailQrCode", "邮件二维码"),
         description: t(
-          "qr-code-tool:theMailClientCanBeOpenedDirectlyAfter",
+          "qr-code-tool:opensAnEmailClientWithTheEncoded",
           "扫码后可直接打开邮件客户端并填充基础内容。",
         ),
         fields: [
           {
             label: t("qr-code-tool:recipient", "收件人"),
-            value: parsed.pathname || t("qr-code-tool:notCompleted", "未填写"),
+            value: parsed.pathname || t("qr-code-tool:notSpecified", "未填写"),
           },
           {
-            label: t("qr-code-tool:theme", "主题"),
+            label: t("qr-code-tool:subject", "主题"),
             value:
               parsed.searchParams.get("subject") ||
-              t("qr-code-tool:notCompleted", "未填写"),
+              t("qr-code-tool:notSpecified", "未填写"),
           },
           {
-            label: t("qr-code-tool:text3", "正文"),
+            label: t("qr-code-tool:body", "正文"),
             value:
               parsed.searchParams.get("body") ||
-              t("qr-code-tool:notCompleted", "未填写"),
+              t("qr-code-tool:notSpecified", "未填写"),
           },
         ],
         actions: [
           {
-            label: t("qr-code-tool:openMailClient", "打开邮件客户端"),
+            label: t("qr-code-tool:openEmailClient", "打开邮件客户端"),
             href: rawValue,
           },
         ],
@@ -766,24 +761,24 @@ export function createQrCodeToolMessages(t: TFunction) {
     if (smsToMatched) {
       return createParsedContent({
         type: "sms",
-        title: t("qr-code-tool:text2d", "短信二维码"),
+        title: t("qr-code-tool:smsQrCode", "短信二维码"),
         description: t(
-          "qr-code-tool:theNumberAndTextMessageCanBeTaken",
+          "qr-code-tool:opensATextMessageWithTheRecipient",
           "扫码后可直接带出手机号和短信内容。",
         ),
         fields: [
           {
-            label: t("qr-code-tool:cellPhoneNumber", "手机号"),
-            value: smsToMatched[1] || t("qr-code-tool:notCompleted", "未填写"),
+            label: t("qr-code-tool:mobileNumber", "手机号"),
+            value: smsToMatched[1] || t("qr-code-tool:notSpecified", "未填写"),
           },
           {
-            label: t("qr-code-tool:textMessage", "短信内容"),
-            value: smsToMatched[2] || t("qr-code-tool:notCompleted", "未填写"),
+            label: t("qr-code-tool:message", "短信内容"),
+            value: smsToMatched[2] || t("qr-code-tool:notSpecified", "未填写"),
           },
         ],
         actions: [
           {
-            label: t("qr-code-tool:texting", "发短信"),
+            label: t("qr-code-tool:sendSms", "发短信"),
             href: `sms:${smsToMatched[1]}`,
           },
         ],
@@ -795,25 +790,25 @@ export function createQrCodeToolMessages(t: TFunction) {
 
       return createParsedContent({
         type: "sms",
-        title: t("qr-code-tool:text2d", "短信二维码"),
+        title: t("qr-code-tool:smsQrCode", "短信二维码"),
         description: t(
-          "qr-code-tool:couldNotCloseTemporaryFolderS",
+          "qr-code-tool:smsLinkDetected",
           "已识别出短信协议链接。",
         ),
         fields: [
           {
-            label: t("qr-code-tool:cellPhoneNumber", "手机号"),
-            value: parsed.pathname || t("qr-code-tool:notCompleted", "未填写"),
+            label: t("qr-code-tool:mobileNumber", "手机号"),
+            value: parsed.pathname || t("qr-code-tool:notSpecified", "未填写"),
           },
           {
-            label: t("qr-code-tool:textMessage", "短信内容"),
+            label: t("qr-code-tool:message", "短信内容"),
             value:
               parsed.searchParams.get("body") ||
-              t("qr-code-tool:notCompleted", "未填写"),
+              t("qr-code-tool:notSpecified", "未填写"),
           },
         ],
         actions: [
-          { label: t("qr-code-tool:texting", "发短信"), href: rawValue },
+          { label: t("qr-code-tool:sendSms", "发短信"), href: rawValue },
         ],
       });
     } catch {
@@ -824,14 +819,14 @@ export function createQrCodeToolMessages(t: TFunction) {
   function createTextContent(rawValue: string) {
     return createParsedContent({
       type: "text",
-      title: t("qr-code-tool:text2dCode", "文本二维码"),
+      title: t("qr-code-tool:textQrCode", "文本二维码"),
       description: t(
-        "qr-code-tool:theCurrentContentIsNotACommonStructured",
+        "qr-code-tool:noStructuredFormatDetectedDisplayingThePayload",
         "当前内容不属于常见结构化协议，按普通文本展示。",
       ),
       fields: [
         {
-          label: t("qr-code-tool:textContents", "文本内容"),
+          label: t("qr-code-tool:textContent", "文本内容"),
           value: rawValue,
         },
       ],
@@ -852,10 +847,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       return t("qr-code-tool:high", "高");
     }
 
-    return t(
-      "qr-code-tool:higherTwoDimensionalCodesWillBeMoreDense",
-      "较高，二维码会更密集",
-    );
+    return t("qr-code-tool:highProducesADenserCode", "较高，二维码会更密集");
   }
 
   function getContentTypeLabel(value: QrContentType) {
@@ -877,9 +869,7 @@ export function createQrCodeToolMessages(t: TFunction) {
         const textValue = config.textValue.trim();
 
         if (!textValue) {
-          throw new Error(
-            t("qr-code-tool:enterTheTextContent", "请输入文本内容。"),
-          );
+          throw new Error(t("qr-code-tool:enterText", "请输入文本内容。"));
         }
 
         return textValue;
@@ -893,7 +883,7 @@ export function createQrCodeToolMessages(t: TFunction) {
 
         if (!phoneNumber) {
           throw new Error(
-            t("qr-code-tool:pleaseEnterTheTelephoneNumber", "请输入电话号码。"),
+            t("qr-code-tool:enterAPhoneNumber", "请输入电话号码。"),
           );
         }
 
@@ -905,7 +895,7 @@ export function createQrCodeToolMessages(t: TFunction) {
         if (!smsNumber) {
           throw new Error(
             t(
-              "qr-code-tool:pleaseEnterTheNumberOfTheTextMessage",
+              "qr-code-tool:enterTheSmsRecipientSNumber",
               "请输入短信接收手机号。",
             ),
           );
@@ -944,15 +934,15 @@ export function createQrCodeToolMessages(t: TFunction) {
 
       return createParsedContent({
         type: "phone",
-        title: t("qr-code-tool:phone2d", "电话二维码"),
+        title: t("qr-code-tool:phoneQrCode", "电话二维码"),
         description: t(
-          "qr-code-tool:theDialUpIsDirectlyInitiatedAfterThe",
+          "qr-code-tool:scanToOpenTheDialer",
           "扫码后可直接发起拨号。",
         ),
         fields: [
           {
-            label: t("qr-code-tool:telephoneNumber", "电话号码"),
-            value: numberValue || t("qr-code-tool:notCompleted", "未填写"),
+            label: t("qr-code-tool:phoneNumber", "电话号码"),
+            value: numberValue || t("qr-code-tool:notSpecified", "未填写"),
           },
         ],
         actions: [{ label: t("qr-code-tool:call", "拨打电话"), href: trimmed }],
@@ -965,14 +955,14 @@ export function createQrCodeToolMessages(t: TFunction) {
       if (parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:") {
         return createParsedContent({
           type: "url",
-          title: t("qr-code-tool:website2dCode", "网址二维码"),
+          title: t("qr-code-tool:urlQrCode", "网址二维码"),
           description: t(
-            "qr-code-tool:webLinksHaveBeenIdentifiedAndAreSuitable",
+            "qr-code-tool:webLinkDetected",
             "已识别出网页链接，适合跳转官网、文档或活动页。",
           ),
           fields: [
             {
-              label: t("qr-code-tool:agreement", "协议"),
+              label: t("qr-code-tool:scheme", "协议"),
               value: parsedUrl.protocol.replace(":", "").toUpperCase(),
             },
             { label: t("qr-code-tool:host", "主机"), value: parsedUrl.host },
@@ -981,7 +971,7 @@ export function createQrCodeToolMessages(t: TFunction) {
               value: parsedUrl.pathname || "/",
             },
             {
-              label: t("qr-code-tool:fullLink", "完整链接"),
+              label: t("qr-code-tool:fullUrl", "完整链接"),
               value: parsedUrl.toString(),
             },
           ],
@@ -1010,7 +1000,7 @@ export function createQrCodeToolMessages(t: TFunction) {
     if (config.transparentBackground) {
       warnings.push(
         t(
-          "qr-code-tool:aTransparentBackgroundIsCurrentlyInPlaceAnd",
+          "qr-code-tool:placeTransparentCodesOnASolidLight",
           "当前启用了透明背景，建议放在纯色浅底上使用，避免扫码区域丢失。",
         ),
       );
@@ -1025,7 +1015,7 @@ export function createQrCodeToolMessages(t: TFunction) {
       if (contrastRatio < 2.5) {
         warnings.push(
           t(
-            "qr-code-tool:foregroundColoursAreLowRelativeToBackgroundColours",
+            "qr-code-tool:lowContrastCanMakeTheQrCode",
             "前景色与背景色对比度偏低，可能会影响扫码识别率。",
           ),
         );
@@ -1035,7 +1025,7 @@ export function createQrCodeToolMessages(t: TFunction) {
     if (logoState && config.logoScale > 0.3) {
       warnings.push(
         t(
-          "qr-code-tool:theRatioOfLogoIsLargerAndIt",
+          "qr-code-tool:keepTheLogoBelow30AndUse",
           "Logo 占比偏大，建议控制在 30% 以内并使用更高容错等级。",
         ),
       );
@@ -1048,7 +1038,7 @@ export function createQrCodeToolMessages(t: TFunction) {
     ) {
       warnings.push(
         t(
-          "qr-code-tool:logoIsCurrentlyAddedSuggestingThatTheTolerance",
+          "qr-code-tool:withALogoUseErrorCorrectionLevel",
           "当前已添加 Logo，建议把容错等级提升到 Q 或 H。",
         ),
       );
@@ -1057,7 +1047,7 @@ export function createQrCodeToolMessages(t: TFunction) {
     if (payload.length > 200) {
       warnings.push(
         t(
-          "qr-code-tool:theTwoDimensionalCodeIsMoreIntensiveWhen",
+          "qr-code-tool:longerContentProducesADenserCodeCheck",
           "当前内容较长，二维码会更密集，建议优先控制扫码尺寸和打印清晰度。",
         ),
       );
@@ -1066,7 +1056,7 @@ export function createQrCodeToolMessages(t: TFunction) {
     if (config.contentType === "url" && /^http:\/\//i.test(payload)) {
       warnings.push(
         t(
-          "qr-code-tool:theCurrentLinkIsHttpNonEncryptedAnd",
+          "qr-code-tool:thisLinkUsesHttpConsiderHttpsWhen",
           "当前链接为 HTTP 非加密地址，公开传播时建议改为 HTTPS。",
         ),
       );
@@ -1093,7 +1083,10 @@ export function createQrCodeToolMessages(t: TFunction) {
 
         reject(
           new Error(
-            t("qr-code-tool:canNotGetMessageSS", "图片读取失败，请重试。"),
+            t(
+              "qr-code-tool:couldNotReadTheImageTryAgain",
+              "图片读取失败，请重试。",
+            ),
           ),
         );
       };
@@ -1101,7 +1094,10 @@ export function createQrCodeToolMessages(t: TFunction) {
       reader.onerror = () => {
         reject(
           new Error(
-            t("qr-code-tool:canNotGetMessageSS", "图片读取失败，请重试。"),
+            t(
+              "qr-code-tool:couldNotReadTheImageTryAgain",
+              "图片读取失败，请重试。",
+            ),
           ),
         );
       };
@@ -1122,7 +1118,7 @@ export function createQrCodeToolMessages(t: TFunction) {
         reject(
           new Error(
             t(
-              "qr-code-tool:couldNotCloseTemporaryFolderS2",
+              "qr-code-tool:couldNotLoadTheImageCheckIts",
               "图片无法正常加载，请确认文件格式是否正确。",
             ),
           ),
@@ -1148,7 +1144,7 @@ export function createQrCodeToolMessages(t: TFunction) {
     if (!context) {
       throw new Error(
         t(
-          "qr-code-tool:theCurrentBrowserCannotCreateAnImageTo",
+          "qr-code-tool:theBrowserCouldNotInitializeImageDecoding",
           "当前浏览器无法创建图像解析上下文。",
         ),
       );
@@ -1170,7 +1166,7 @@ export function createQrCodeToolMessages(t: TFunction) {
     if (file.size > MAX_PARSE_FILE_SIZE) {
       throw new Error(
         t(
-          "qr-code-tool:thisImageExceedsCompressItAndTryAgain",
+          "qr-code-tool:thisImageExceedsCompressItAndTry",
           "当前图片超过 {{value0}}，请压缩后再试。",
           { value0: formatFileSize(MAX_PARSE_FILE_SIZE) },
         ),
@@ -1188,7 +1184,7 @@ export function createQrCodeToolMessages(t: TFunction) {
     if (!qrCode) {
       throw new Error(
         t(
-          "qr-code-tool:no2dCodeIsRecognizedInTheCurrent",
+          "qr-code-tool:noQrCodeFoundTryAClearer",
           "未在当前图片中识别到二维码，请尝试更清晰的截图或原图。",
         ),
       );
@@ -1199,7 +1195,7 @@ export function createQrCodeToolMessages(t: TFunction) {
     if (imageData.width < 200 || imageData.height < 200) {
       warnings.push(
         t(
-          "qr-code-tool:theCurrentPhotoResolutionIsLowAndIf",
+          "qr-code-tool:lowResolutionImageTryASharperOriginal",
           "当前图片分辨率较低，如有识别异常，建议上传更清晰的原图。",
         ),
       );

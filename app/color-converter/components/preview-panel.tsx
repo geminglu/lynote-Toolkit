@@ -40,10 +40,10 @@ const PreviewPanel: FC = () => {
   return (
     <Card className="h-fit lg:sticky lg:top-6 lg:col-span-1 lg:row-span-2">
       <CardHeader>
-        <CardTitle>{t("color-converter:currentColour", "当前颜色")}</CardTitle>
+        <CardTitle>{t("color-converter:currentColor", "当前颜色")}</CardTitle>
         <CardDescription>
           {t(
-            "color-converter:keepAUniformPreviewAndQuickActionOn",
+            "color-converter:thePreviewAndAllFormatPanelsShare",
             "左侧保留统一预览与快捷操作，右侧所有格式会围绕这一份颜色状态联动。",
           )}
         </CardDescription>
@@ -64,7 +64,7 @@ const PreviewPanel: FC = () => {
         <div className="space-y-2 rounded-xl border p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="font-medium">
-              {t("color-converter:mainPresentationValue", "主展示值")}
+              {t("color-converter:primaryValue", "主展示值")}
             </div>
             <Badge variant="outline">
               {t("color-converter:oklch", "OKLCH")}
@@ -73,7 +73,7 @@ const PreviewPanel: FC = () => {
           <div className="font-mono text-sm break-all">{previewValue}</div>
           <p className="text-xs text-muted-foreground">
             {t(
-              "color-converter:thePreviewAreaShowsOnlyTheCurrentColour",
+              "color-converter:theCheckerboardShowsTheCurrentColorAnd",
               "预览区只展示当前颜色与透明棋盘格，不额外渲染不透明背景对比。",
             )}
           </p>
@@ -100,7 +100,7 @@ const PreviewPanel: FC = () => {
           </div>
           <div>
             <div className="text-muted-foreground">
-              {t("color-converter:recommendedCopy", "推荐复制")}
+              {t("color-converter:quickCopy", "推荐复制")}
             </div>
             <div className="font-mono">{formatColorByMode("oklch", color)}</div>
           </div>
@@ -125,7 +125,7 @@ const PreviewPanel: FC = () => {
           {t("color-converter:copyOklch", "复制 OKLCH")}
         </Button>
         <Button onClick={resetToDefault} variant="ghost">
-          {t("color-converter:restoreDefaultColour", "恢复默认颜色")}
+          {t("color-converter:resetColor", "恢复默认颜色")}
         </Button>
       </CardFooter>
     </Card>

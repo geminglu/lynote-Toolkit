@@ -295,7 +295,7 @@ export function createHashGeneratorMessages(t: TFunction) {
       label: "Hash",
       value: "hash",
       description: t(
-        "hash-generator:generatesASummaryDirectlyToTheInputContent",
+        "hash-generator:hashTheInputWithoutASecret",
         "直接对输入内容生成摘要，不需要额外 Secret。",
       ),
     },
@@ -303,7 +303,7 @@ export function createHashGeneratorMessages(t: TFunction) {
       label: "HMAC",
       value: "hmac",
       description: t(
-        "hash-generator:messageAuthenticationCodeGeneratedOnTheBasisOf",
+        "hash-generator:computeAMessageAuthenticationCodeUsingA",
         "基于 Secret 和摘要算法生成消息认证码，适合签名与验签。",
       ),
     },
@@ -314,7 +314,7 @@ export function createHashGeneratorMessages(t: TFunction) {
       label: t("hash-generator:text", "文本"),
       value: "text",
       description: t(
-        "hash-generator:suitsForRequestingSignaturesJsonClipsConfigurationText",
+        "hash-generator:forRequestSigningJsonSnippetsOrConfiguration",
         "适合请求签名、JSON 片段、配置文本等内容。",
       ),
     },
@@ -322,7 +322,7 @@ export function createHashGeneratorMessages(t: TFunction) {
       label: t("hash-generator:singleFile", "单文件"),
       value: "file",
       description: t(
-        "hash-generator:fitsForInstallationOfPackagesPicturesCompressedPackages",
+        "hash-generator:checkAnInstallerImageArchiveOrBuild",
         "适合安装包、图片、压缩包或构建产物校验。",
       ),
     },
@@ -333,7 +333,7 @@ export function createHashGeneratorMessages(t: TFunction) {
       label: "SHA-256",
       value: "sha-256",
       description: t(
-        "hash-generator:universalityIsTheBestAndSuitableForMost",
+        "hash-generator:aWidelySupportedChoiceForModernIntegrity",
         "通用性最好，适合大多数现代校验场景。",
       ),
     },
@@ -341,7 +341,7 @@ export function createHashGeneratorMessages(t: TFunction) {
       label: "SHA-384",
       value: "sha-384",
       description: t(
-        "hash-generator:outputIsLongerAndSuitableForScenariosRequiring",
+        "hash-generator:aLongerDigestForHigherStrengthRequirements",
         "输出更长，适合需要更高摘要强度的场景。",
       ),
     },
@@ -349,7 +349,7 @@ export function createHashGeneratorMessages(t: TFunction) {
       label: "SHA-512",
       value: "sha-512",
       description: t(
-        "hash-generator:theOutputIsTheLongestAndSuitableFor",
+        "hash-generator:theLongestDigestAmongTheseSha2",
         "输出最长，适合偏保守的校验策略。",
       ),
     },
@@ -357,7 +357,7 @@ export function createHashGeneratorMessages(t: TFunction) {
       label: "MD5",
       value: "md5",
       description: t(
-        "hash-generator:onlyRecommendedForOldSystemCompatibilityOrCommon",
+        "hash-generator:forLegacyCompatibilityAndCommonFileChecksums",
         "仅推荐用于旧系统兼容或常见文件校验。",
       ),
       compatibility: true,
@@ -366,7 +366,7 @@ export function createHashGeneratorMessages(t: TFunction) {
       label: "SHA-1",
       value: "sha-1",
       description: t(
-        "hash-generator:onlyRecommendedForCompatibilityWithOldSystemsAnd",
+        "hash-generator:forLegacyCompatibilityOnlyAvoidNewSecurity",
         "仅推荐用于旧系统兼容，不建议新安全场景继续使用。",
       ),
       compatibility: true,
@@ -378,7 +378,7 @@ export function createHashGeneratorMessages(t: TFunction) {
       label: "HMAC-SHA256",
       value: "hmac-sha-256",
       description: t(
-        "hash-generator:theMostCommonHmacAlgorithmForModernScenes",
+        "hash-generator:commonHmacAlgorithmForWebhooksAndApi",
         "现代场景最常见的 HMAC 算法，适合 Webhook 与接口签名。",
       ),
     },
@@ -386,7 +386,7 @@ export function createHashGeneratorMessages(t: TFunction) {
       label: "HMAC-SHA384",
       value: "hmac-sha-384",
       description: t(
-        "hash-generator:theLongerSummaryIsSuitableForTheSystem",
+        "hash-generator:longerDigestForSystemsRequiringThisAlgorithm",
         "摘要长度更长，适合对接指定算法的系统。",
       ),
     },
@@ -394,7 +394,7 @@ export function createHashGeneratorMessages(t: TFunction) {
       label: "HMAC-SHA512",
       value: "hmac-sha-512",
       description: t(
-        "hash-generator:outputIsLongerAndSuitableForAConservative",
+        "hash-generator:longerOutputForSignaturePoliciesRequiringThis",
         "输出更长，适合偏保守的签名策略。",
       ),
     },
@@ -402,7 +402,7 @@ export function createHashGeneratorMessages(t: TFunction) {
       label: "HMAC-MD5",
       value: "hmac-md5",
       description: t(
-        "hash-generator:onlyRecommendedForOldSystemCompatibility",
+        "hash-generator:forLegacyCompatibilityOnly",
         "仅推荐用于旧系统兼容场景。",
       ),
       compatibility: true,
@@ -411,7 +411,7 @@ export function createHashGeneratorMessages(t: TFunction) {
       label: "HMAC-SHA1",
       value: "hmac-sha-1",
       description: t(
-        "hash-generator:onlyRecommendedForOldSystemCompatibilityOrLegacy",
+        "hash-generator:forCompatibilityWithLegacySignatureChecks",
         "仅推荐用于旧系统兼容或遗留验签流程。",
       ),
       compatibility: true,
@@ -439,7 +439,7 @@ export function createHashGeneratorMessages(t: TFunction) {
             "模式 HMAC，Secret {{value0}} 个字符",
             { value0: config.secret.length },
           )
-        : t("hash-generator:modeHash", "模式 Hash");
+        : t("hash-generator:hashMode", "模式 Hash");
 
     return t(
       "hash-generator:outputAlgorithms",
@@ -472,17 +472,14 @@ export function createHashGeneratorMessages(t: TFunction) {
   function validateHashConfig(config: HashGeneratorConfig) {
     if (config.algorithms.length === 0) {
       throw new Error(
-        t(
-          "hash-generator:pleaseChooseAtLeastOneAlgorithm",
-          "请至少选择一种算法。",
-        ),
+        t("hash-generator:selectAtLeastOneAlgorithm", "请至少选择一种算法。"),
       );
     }
 
     if (config.mode === "hmac" && config.secret.length === 0) {
       throw new Error(
         t(
-          "hash-generator:pleaseEnterSecretInHmacMode",
+          "hash-generator:enterASecretForHmacMode",
           "HMAC 模式下请先输入 Secret。",
         ),
       );
@@ -491,7 +488,7 @@ export function createHashGeneratorMessages(t: TFunction) {
     if (config.inputType === "file") {
       if (!config.file) {
         throw new Error(
-          t("hash-generator:pleaseSelectAFileFirst", "请先选择一个文件。"),
+          t("hash-generator:chooseAFileFirst", "请先选择一个文件。"),
         );
       }
 
@@ -573,7 +570,7 @@ export function createHashGeneratorMessages(t: TFunction) {
 
     if (!selectedFile) {
       throw new Error(
-        t("hash-generator:pleaseSelectAFileFirst", "请先选择一个文件。"),
+        t("hash-generator:chooseAFileFirst", "请先选择一个文件。"),
       );
     }
 

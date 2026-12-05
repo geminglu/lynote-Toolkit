@@ -95,7 +95,7 @@ const ResultPanel: FC = () => {
     if (!("ClipboardItem" in window) || !navigator.clipboard.write) {
       toast.error(
         t(
-          "barcode-tool:useDownloadToSaveTheImageInThis",
+          "barcode-tool:useDownloadToSaveTheImageIn",
           "当前浏览器不支持直接复制图片，请改用下载。",
         ),
       );
@@ -114,7 +114,7 @@ const ResultPanel: FC = () => {
     } catch {
       toast.error(
         t(
-          "barcode-tool:couldNotCopyTheImageCheckClipboardPermissions",
+          "barcode-tool:couldNotCopyTheImageCheckClipboard",
           "复制图片失败，请确认浏览器是否允许剪贴板图片写入。",
         ),
       );
@@ -132,11 +132,11 @@ const ResultPanel: FC = () => {
         <CardDescription>
           {config.mode === "generate"
             ? t(
-                "barcode-tool:previewTheSelectedFormatDownloadAnImageOr",
+                "barcode-tool:previewTheSelectedFormatDownloadAnImage",
                 "实时预览所选码制的渲染效果与提示，并支持下载图片或复制原始值。",
               )
             : t(
-                "barcode-tool:inspectTheSourceImageDetectedFormatAndDecoded",
+                "barcode-tool:inspectTheSourceImageDetectedFormatAnd",
                 "展示条形码图片、识别出的码制和原始字符串，便于复核或继续处理。",
               )}
         </CardDescription>
@@ -158,7 +158,7 @@ const ResultPanel: FC = () => {
             {!generateError && !generateResult && (
               <ToolEmptyState
                 description={t(
-                  "barcode-tool:selectAFormatAndEnterContentToGenerate",
+                  "barcode-tool:selectAFormatAndEnterContentTo",
                   "左侧选择码制并输入内容后，条形码会自动生成在这里。",
                 )}
                 title={t(
@@ -353,7 +353,7 @@ const ResultPanel: FC = () => {
             {!parseResult && !parseLoading && !parseError && (
               <ToolEmptyState
                 description={t(
-                  "barcode-tool:uploadOrPasteABarcodeImageToSee",
+                  "barcode-tool:uploadOrPasteABarcodeImageTo",
                   "左侧上传或粘贴条形码图片后，这里会展示识别出的码制和内容。",
                 )}
                 title={t("barcode-tool:noScanResultYet", "还没有解析结果")}
@@ -363,7 +363,7 @@ const ResultPanel: FC = () => {
             {parseLoading && (
               <ToolLoadingState
                 message={t(
-                  "barcode-tool:readingTheImageAndLookingForABarcode",
+                  "barcode-tool:readingTheImageAndLookingForA",
                   "正在读取图片并尝试识别条形码，请稍候。",
                 )}
               />

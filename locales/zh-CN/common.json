@@ -1,0 +1,23 @@
+{
+  "browseTools": "按分类浏览全部开发者工具。",
+  "dark": "深色",
+  "expectedAColonAfterTheKey": "对象 key 后缺少冒号",
+  "expectedACommaBetweenArrayElements": "数组元素之间缺少逗号",
+  "expectedACommaBetweenObjectMembers": "对象成员之间缺少逗号",
+  "invalidNumber": "数字格式无效",
+  "invalidStringEscape": "字符串转义无效",
+  "languageCode": "zh-CN",
+  "light": "浅色",
+  "missingClosing": "数组缺少结束符 ]",
+  "missingClosing2": "对象缺少结束符 }",
+  "missingClosingQuote": "字符串缺少结束引号",
+  "objectKeysMustBeDoubleQuotedStrings": "对象 key 必须是双引号字符串",
+  "parserErrorPosition": "{{message}}（位置 {{position}}）",
+  "system": "跟随系统",
+  "toggleTheme": "切换主题",
+  "toolDirectory": "工具目录",
+  "unescapedControlCharacterInString": "字符串包含未转义的控制字符",
+  "unexpectedTrailingContent": "存在多余内容",
+  "unrecognizedJsonValue": "无法识别的 JSON 值",
+  "unrecognizedValue": "无法识别的值"
+}

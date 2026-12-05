@@ -59,7 +59,7 @@ Next.js 16 static-site web app deployed to GitHub Pages. The site exports static
 
 ## Non-Obvious Gotchas
 
-- **CI uses Node 20**; the package requires Node `>=20.9.0`
+- **CI uses Node 22**; the i18next toolchain requires Node `>=22`
 - **The pre-commit hook runs only `pnpm lint-staged`**. CI runs type checking via `pnpm check`
 - **Hoisted node_modules**: `.npmrc` sets `node-linker=hoisted`, which differs from default pnpm isolation and may affect tool behavior
 

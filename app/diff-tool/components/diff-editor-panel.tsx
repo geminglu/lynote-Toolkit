@@ -1,3 +1,5 @@
+"use client";
+import { useT } from "next-i18next/client";
 import { useTheme } from "next-themes";
 import dynamic from "next/dynamic";
 import { useState, type FC } from "react";
@@ -13,11 +15,14 @@ import DiffToolbar from "./diff-toolbar";
 const MonacoDiffEditor = dynamic(
   () => import("./monaco-diff-editor-client").then((module) => module.default),
   {
-    loading: () => (
-      <div className="flex h-full min-h-[520px] items-center justify-center rounded-2xl border border-border/60 bg-muted/20 text-sm text-muted-foreground">
-        正在加载 Monaco DiffEditor...
-      </div>
-    ),
+    loading: function Loading() {
+      const { t } = useT();
+      return (
+        <div className="flex h-full min-h-[520px] items-center justify-center rounded-2xl border border-border/60 bg-muted/20 text-sm text-muted-foreground">
+          {t("diff-tool:loadingEditor", "正在加载 Monaco DiffEditor...")}
+        </div>
+      );
+    },
     ssr: false,
   },
 );

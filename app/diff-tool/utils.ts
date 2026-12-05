@@ -311,7 +311,7 @@ export function createDiffToolMessages(t: TFunction) {
     } catch {
       throw new Error(
         t(
-          "diff-tool:onlyTextFilesThatSupportUtf8Encoding",
+          "diff-tool:onlyUtf8TextFilesAreSupported",
           "仅支持 UTF-8 编码的文本文件。",
         ),
       );

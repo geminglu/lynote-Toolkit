@@ -138,7 +138,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
     ) {
       throw new Error(
         t(
-          "subnet-calculator:pleaseEnterAValidIpv4AddressOrPoint",
+          "subnet-calculator:enterAValidIpv4AddressOrDotted",
           "请输入有效的 IPv4 地址或点分掩码。",
         ),
       );
@@ -151,7 +151,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
 
   function parseIPv6(text: string): bigint {
     const invalid = t(
-      "subnet-calculator:pleaseEnterAValidIpv6Address",
+      "subnet-calculator:enterAValidIpv6Address",
       "请输入有效的 IPv6 地址。",
     );
     if (text.includes(".")) {
@@ -192,7 +192,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
     if (!/^\d{1,3}$/.test(normalized) || Number(normalized) > max) {
       throw new Error(
         t(
-          "subnet-calculator:ipvPrefixLengthMustBeAnIntegerFrom",
+          "subnet-calculator:ipvPrefixLengthMustBeAnInteger",
           "IPv{{value0}} 前缀长度须为 0 到 {{value1}} 的整数。",
           { value0: family, value1: max },
         ),
@@ -208,11 +208,11 @@ export function createSubnetCalculatorMessages(t: TFunction) {
       throw new Error(
         wildcard
           ? t(
-              "subnet-calculator:label1OfTheWildcardMaskMustBeArranged",
+              "subnet-calculator:aWildcardMaskMustHaveContiguousOnes",
               "通配符掩码的 1 须从右侧连续排列。",
             )
           : t(
-              "subnet-calculator:subnetMask1MustBeArrangedContinuouslyFrom",
+              "subnet-calculator:aSubnetMaskMustHaveContiguousOnes",
               "子网掩码的 1 须从左侧连续排列。",
             ),
       );
@@ -225,7 +225,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
     if (parts.length !== 2 || !parts[0] || !parts[1]) {
       throw new Error(
         t(
-          "subnet-calculator:pleaseEnterIpAndPrefixesEG192",
+          "subnet-calculator:enterAnIpWithAPrefixE",
           "请输入 IP 和前缀，例如 192.168.1.130/26。",
         ),
       );
@@ -282,7 +282,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
       ) {
         throw new Error(
           t(
-            "subnet-calculator:pleaseSupplementThePrefixLengthEG24",
+            "subnet-calculator:addAPrefixSuchAs24Or",
             "请补充前缀长度，例如 /24，或粘贴完整的 IP/CIDR。",
           ),
         );
@@ -307,7 +307,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
     if (expected !== actual) {
       throw new Error(
         t(
-          "subnet-calculator:pleaseUseTheSameIpProtocolIpv4And",
+          "subnet-calculator:useTheSameIpVersionThroughout",
           "请使用同一 IP 协议，IPv4 和 IPv6 不能混用。",
         ),
       );
@@ -335,7 +335,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
     if (text.length > MAX_BATCH_LENGTH)
       throw new Error(
         t(
-          "subnet-calculator:enterATextThatIsTooLongPlease",
+          "subnet-calculator:inputTooLongSplitItIntoBatches",
           "输入文本过长，请分批计算。",
         ),
       );
@@ -365,10 +365,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
     }
     if (!values.length)
       throw new Error(
-        t(
-          "subnet-calculator:pleaseEnterAtLeastOneDataEntry",
-          "请至少输入一条数据。",
-        ),
+        t("subnet-calculator:enterAtLeastOneItem", "请至少输入一条数据。"),
       );
     return values;
   }
@@ -381,7 +378,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
       if (first.value > last.value)
         throw new Error(
           t(
-            "subnet-calculator:theInitialIpMustBeLessThanOr",
+            "subnet-calculator:theStartAddressMustBeAtMost",
             "起始 IP 须小于或等于结束 IP。",
           ),
         );
@@ -408,9 +405,9 @@ export function createSubnetCalculatorMessages(t: TFunction) {
     if (input.mode === "overlap") {
       const other = parseSubnet(input.other);
       requireSameFamily(parent.family, other.family);
-      let relation = t("subnet-calculator:weReNotTogether", "互不相交");
+      let relation = t("subnet-calculator:disjoint", "互不相交");
       if (parent.start === other.start && parent.end === other.end) {
-        relation = t("subnet-calculator:theTwoLinksAreTheSame", "两个网段相同");
+        relation = t("subnet-calculator:identicalNetworks", "两个网段相同");
       } else if (parent.start <= other.start && parent.end >= other.end) {
         relation = t(
           "subnet-calculator:networkAContainsNetworkB",
@@ -418,7 +415,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
         );
       } else if (parent.start >= other.start && parent.end <= other.end) {
         relation = t(
-          "subnet-calculator:netAByNetworkB",
+          "subnet-calculator:networkBContainsNetworkA",
           "网段 A 被网段 B 包含",
         );
       }
@@ -440,7 +437,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
     if (parent.family !== 4)
       throw new Error(
         t(
-          "subnet-calculator:theVlsmHostPlanningRequiresAnIpv4Home",
+          "subnet-calculator:vlsmPlanningRequiresAnIpv4ParentNetwork",
           "VLSM 主机规划需要 IPv4 母网段。",
         ),
       );
@@ -449,7 +446,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
       if (!match)
         throw new Error(
           t(
-            "subnet-calculator:pleaseEnterANameAndHostNumberE",
+            "subnet-calculator:enterANameAndHostCountE",
             "请输入名称和主机数，例如 办公 100 或 上联 /31。",
           ),
         );
@@ -457,13 +454,13 @@ export function createSubnetCalculatorMessages(t: TFunction) {
       const pointToPoint = demand === "/31";
       const hosts = pointToPoint
         ? TWO
-        : positiveInteger(demand, t("subnet-calculator:hosts", "主机数"));
+        : positiveInteger(demand, t("subnet-calculator:hostCount", "主机数"));
       const needed = pointToPoint ? TWO : hosts + TWO;
       const bits = (needed - ONE).toString(2).length;
       if (bits > 32)
         throw new Error(
           t(
-            "subnet-calculator:theRequirementExceedsTheIpv4AllocationCapacity",
+            "subnet-calculator:requestedCapacityExceedsTheIpv4AddressSpace",
             "需求超出 IPv4 可分配容量。",
           ),
         );
@@ -484,7 +481,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
       if (end > parent.end) {
         throw new Error(
           t(
-            "subnet-calculator:theParentNetworkIsTooSmallToAllocate",
+            "subnet-calculator:theParentNetworkIsTooSmallTo",
             "母网段容量不足，第 {{value0}} 行「{{value1}}」无法分配。",
             { value0: request.line, value1: request.name },
           ),
@@ -511,7 +508,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
       input.mode === "count"
         ? positiveInteger(
             input.count,
-            t("subnet-calculator:numberOfSubnets", "子网数量"),
+            t("subnet-calculator:subnetCount", "子网数量"),
           )
         : null;
     const prefix =
@@ -522,7 +519,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
     if (prefix < parent.prefix || prefix > addressBits(parent.family)) {
       throw new Error(
         t(
-          "subnet-calculator:theTargetPrefixMustBeBetweenAndCheck",
+          "subnet-calculator:theTargetPrefixMustBeBetweenAnd",
           "目标前缀须介于 /{{value0}} 与 /{{value1}}，请检查子网数量或前缀。",
           { value0: parent.prefix, value1: addressBits(parent.family) },
         ),
@@ -548,7 +545,7 @@ export function createSubnetCalculatorMessages(t: TFunction) {
     return error instanceof Error
       ? error.message
       : t(
-          "subnet-calculator:couldNotCloseTemporaryFolderS",
+          "subnet-calculator:calculationFailedCheckYourInput",
           "计算失败，请检查输入。",
         );
   }

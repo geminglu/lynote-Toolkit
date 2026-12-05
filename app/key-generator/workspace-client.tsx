@@ -23,7 +23,7 @@ function KeyGeneratorWorkspaceContent({
       header={{
         title: t("key-generator:keyGenerator", "密钥生成工具"),
         description: t(
-          "key-generator:supportLocalGenerationOfApiKeyJwtSecret",
+          "key-generator:generateApiKeysJwtSecretsAes256",
           "支持 API Key、JWT Secret、AES-256、HMAC-SHA256 和 RSA Key Pair 的本地生成。",
         ),
       }}

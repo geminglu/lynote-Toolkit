@@ -23,7 +23,7 @@ function RsaToolWorkspaceContent({
       header={{
         title: t("rsa-tool:rsaToolkit", "RSA 工具箱"),
         description: t(
-          "rsa-tool:supportsRsaOaepEncryptionDecryptionRsssaRsaPss",
+          "rsa-tool:encryptAndDecryptWithRsaOaepSign",
           "支持 RSA-OAEP 加密解密、RSASSA / RSA-PSS 签名验签与密钥检查，全部在浏览器本地完成。",
         ),
       }}

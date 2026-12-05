@@ -256,7 +256,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
       label: "Secret",
       value: "secret",
       description: t(
-        "jwt-debugger:hs256Hs384AndHs512ForSharedKeySignature",
+        "jwt-debugger:sharedSecretForHs256Hs384AndHs512",
         "适用于 `HS256`、`HS384`、`HS512` 等共享密钥签名场景。",
       ),
     },
@@ -264,7 +264,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
       label: "PEM Public Key",
       value: "pem",
       description: t(
-        "jwt-debugger:forRs256Rs384Rs512SupportPublicKeyAnd",
+        "jwt-debugger:pemPublicKeyForRs256Rs384And",
         "适用于 `RS256`、`RS384`、`RS512`，支持 `PUBLIC KEY` 与 `RSA PUBLIC KEY`。",
       ),
     },
@@ -272,7 +272,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
       label: "JWK",
       value: "jwk",
       description: t(
-        "jwt-debugger:forRsaPublicKeyJwkInTheJose",
+        "jwt-debugger:rsaPublicKeyInJsonWebKey",
         "适用于 JOSE 生态中的 RSA 公钥 `JWK`。",
       ),
     },
@@ -282,7 +282,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
     if (!value) {
       throw new Error(
         t(
-          "jwt-debugger:theJwtIsEmptyCheckTheTokenStructure",
+          "jwt-debugger:theJwtIsEmptyCheckTheToken",
           "JWT {{value0}} 不能为空，请确认 token 结构是否完整。",
           { value0: label },
         ),
@@ -321,7 +321,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
     } catch {
       throw new Error(
         t(
-          "jwt-debugger:theJwtIsNotAValidJsonObject",
+          "jwt-debugger:theJwtIsNotAValidJson",
           "JWT {{value0}} 不是合法 JSON 对象，请检查编码后的内容。",
           { value0: label },
         ),
@@ -338,7 +338,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
     if (!matched) {
       throw new Error(
         t(
-          "jwt-debugger:thePemFormatIsNotValidPleaseConfirm",
+          "jwt-debugger:invalidPemCheckTheOpeningAndClosing",
           "PEM 格式不合法，请确认头尾标记是否完整。",
         ),
       );
@@ -361,7 +361,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
       if (keyType !== "secret") {
         throw new Error(
           t(
-            "jwt-debugger:theCurrentTokenIsAHsSeriesAlgorithm",
+            "jwt-debugger:thisTokenUsesHmacEnterTheShared",
             "当前 Token 使用的是 HS 系列算法，请输入 Secret，而不是 PEM 或 JWK 公钥。",
           ),
         );
@@ -370,7 +370,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
       if (!keyText.trim()) {
         throw new Error(
           t(
-            "jwt-debugger:pleaseEnterTheSecretUsedToVerifyThe",
+            "jwt-debugger:enterTheHmacVerificationSecret",
             "请输入用于 HS 系列验签的 Secret。",
           ),
         );
@@ -392,7 +392,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
       if (keyType === "secret") {
         throw new Error(
           t(
-            "jwt-debugger:theCurrentTokenIsARsSeriesAlgorithm",
+            "jwt-debugger:thisTokenUsesRsaEnterAPublic",
             "当前 Token 使用的是 RS 系列算法，请输入公钥或 RSA JWK，而不是共享 Secret。",
           ),
         );
@@ -401,7 +401,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
       if (!keyText.trim()) {
         throw new Error(
           t(
-            "jwt-debugger:enterThePublicKeyContentForTheRs",
+            "jwt-debugger:enterTheRsaVerificationPublicKey",
             "请输入用于 RS 系列验签的公钥内容。",
           ),
         );
@@ -414,7 +414,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
         if (!pemKind) {
           throw new Error(
             t(
-              "jwt-debugger:theCurrentPemIsNotASupportedRsa",
+              "jwt-debugger:useAPublicKeyOrRsaPublic",
               "当前 PEM 不是受支持的 RSA 公钥，请使用 `PUBLIC KEY` 或 `RSA PUBLIC KEY`。",
             ),
           );
@@ -441,7 +441,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
       } catch {
         throw new Error(
           t(
-            "jwt-debugger:jwkParsingFailedPleaseConfirmThatTheInput",
+            "jwt-debugger:invalidJwkCheckTheJsonSyntax",
             "JWK 解析失败，请确认输入的是合法 JSON。",
           ),
         );
@@ -450,7 +450,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
       if (jwk.kty !== "RSA") {
         throw new Error(
           t(
-            "jwt-debugger:theCurrentJwkIsNotAnRsaKey",
+            "jwt-debugger:expectedAnRsaJwkWithKtySet",
             "当前 JWK 不是 RSA 密钥，请检查 `kty` 是否为 `RSA`。",
           ),
         );
@@ -459,7 +459,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
       if (jwk.d) {
         throw new Error(
           t(
-            "jwt-debugger:theCurrentOperationRequiresAPublicKeyPlease",
+            "jwt-debugger:enterAPublicJwkWithoutPrivateKey",
             "当前操作需要公钥，请确认输入的 JWK 不包含私钥字段。",
           ),
         );
@@ -476,7 +476,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
 
     throw new Error(
       t(
-        "jwt-debugger:theSignatureAuthenticationIsNotSupportedByThe",
+        "jwt-debugger:signatureVerificationIsUnavailableForThisAlgorithm",
         "当前算法暂不支持签名验证。",
       ),
     );
@@ -496,11 +496,11 @@ export function createJwtDebuggerMessages(t: TFunction) {
   function getTimeClaimLabel(claim: JwtTimeClaimName) {
     switch (claim) {
       case "exp":
-        return t("jwt-debugger:expirationTime", "过期时间 exp");
+        return t("jwt-debugger:expirationExp", "过期时间 exp");
       case "nbf":
-        return t("jwt-debugger:entryIntoForceNbf", "生效时间 nbf");
+        return t("jwt-debugger:notBeforeNbf", "生效时间 nbf");
       case "iat":
-        return t("jwt-debugger:issuanceTime", "签发时间 iat");
+        return t("jwt-debugger:issuedAtIat", "签发时间 iat");
     }
   }
 
@@ -580,7 +580,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
         isoTime,
         status: "valid",
         description: t(
-          "jwt-debugger:theTokenIsValidForAboutMoreSeconds",
+          "jwt-debugger:theTokenIsValidForAboutMore",
           "Token 当前仍在有效期内，剩余约 {{value0}} 秒。",
           { value0: remainingSeconds },
         ),
@@ -614,7 +614,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
         isoTime,
         status: "valid",
         description: t(
-          "jwt-debugger:tokenHasReachedTheEntryIntoForceDate",
+          "jwt-debugger:theTokenIsNowValid",
           "Token 已达到生效时间。",
         ),
       };
@@ -631,7 +631,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
         isoTime,
         status: "future",
         description: t(
-          "jwt-debugger:theIssueTimeIsAboutSecondsAheadOf",
+          "jwt-debugger:theIssueTimeIsAboutSecondsAhead",
           "签发时间晚于当前本地时间，可能存在约 {{value0}} 秒时钟偏移。",
           { value0: driftSeconds },
         ),
@@ -646,7 +646,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
       isoTime,
       status: "valid",
       description: t(
-        "jwt-debugger:theTimeOfIssuanceSeemsNormal",
+        "jwt-debugger:theIssueTimeIsConsistentWithThe",
         "签发时间看起来正常。",
       ),
     };
@@ -662,9 +662,9 @@ export function createJwtDebuggerMessages(t: TFunction) {
     if (!algorithm) {
       return {
         status: "warning",
-        title: t("jwt-debugger:notExecuted", "未执行验签"),
+        title: t("jwt-debugger:signatureUnchecked", "未执行验签"),
         message: t(
-          "jwt-debugger:theCurrentHeaderLacksAAlgFieldTo",
+          "jwt-debugger:theHeaderHasNoAlgFieldCannot",
           "当前 Header 缺少 `alg` 字段，无法确定应使用的签名算法。",
         ),
       };
@@ -673,9 +673,9 @@ export function createJwtDebuggerMessages(t: TFunction) {
     if (algorithm === "none") {
       return {
         status: "warning",
-        title: t("jwt-debugger:notExecuted", "未执行验签"),
+        title: t("jwt-debugger:signatureUnchecked", "未执行验签"),
         message: t(
-          "jwt-debugger:algNoneTheTokenHasNoSignatureProtection",
+          "jwt-debugger:theHeaderDeclaresAlgNoneThisToken",
           "检测到 `alg = none`，该 Token 没有签名保护，请确认这是否符合你的系统设计。",
         ),
       };
@@ -686,10 +686,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
     ) {
       return {
         status: "warning",
-        title: t(
-          "jwt-debugger:notSupportingTheCurrentAlgorithm",
-          "暂不支持当前算法",
-        ),
+        title: t("jwt-debugger:unsupportedAlgorithm", "暂不支持当前算法"),
         message: t(
           "jwt-debugger:verificationSupports",
           "当前仅支持 {{value0}} 的验签。",
@@ -705,7 +702,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
     } catch {
       throw new Error(
         t(
-          "jwt-debugger:jwtSignatureIsNotAValidBase64urlEncoding",
+          "jwt-debugger:invalidBase64urlInTheSignatureSegment",
           "JWT Signature 不是合法的 Base64URL 编码，请检查 token 内容。",
         ),
       );
@@ -731,17 +728,17 @@ export function createJwtDebuggerMessages(t: TFunction) {
     return verified
       ? {
           status: "success",
-          title: t("jwt-debugger:signingAuthenticatedThrough", "签名验证通过"),
+          title: t("jwt-debugger:signatureValid", "签名验证通过"),
           message: t(
-            "jwt-debugger:theCurrentTokenAlgorithmAndKeyMaterialsMatch",
+            "jwt-debugger:theSignatureMatchesTheTokenAlgorithmAnd",
             "当前 token、算法与密钥材料匹配，签名校验成功。",
           ),
         }
       : {
           status: "error",
-          title: t("jwt-debugger:signingFailed", "签名验证失败"),
+          title: t("jwt-debugger:signatureInvalid", "签名验证失败"),
           message: t(
-            "jwt-debugger:checkThatTheTokenContentHasBeenModified",
+            "jwt-debugger:checkTheTokenTheAlgHeaderAnd",
             "请检查 token 内容是否被改动、Header 中的 `alg` 是否正确，以及当前 Secret / 公钥是否与签发方完全一致。",
           ),
         };
@@ -752,10 +749,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
 
     if (!normalizedToken) {
       throw new Error(
-        t(
-          "jwt-debugger:enterTheJwtTokenThatYouWantTo",
-          "请输入需要解析的 JWT Token。",
-        ),
+        t("jwt-debugger:enterAJwt", "请输入需要解析的 JWT Token。"),
       );
     }
 
@@ -764,7 +758,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
     if (segments.length !== 3) {
       throw new Error(
         t(
-          "jwt-debugger:theCurrentInputIsNotAValidJwt",
+          "jwt-debugger:expectedThreeJwtSegmentsHeaderPayloadSignature",
           "当前输入不是合法的 JWT 三段式结构，请确认包含 `header.payload.signature`。",
         ),
       );
@@ -804,14 +798,14 @@ export function createJwtDebuggerMessages(t: TFunction) {
     if (!algorithm) {
       warnings.push(
         t(
-          "jwt-debugger:theCurrentHeaderLacksAAlgFieldTo2",
+          "jwt-debugger:missingAlgHeaderCannotDetermineTheSigning",
           "当前 Header 缺少 `alg` 字段，无法自动判断签名算法。",
         ),
       );
     } else if (algorithm === "none") {
       warnings.push(
         t(
-          "jwt-debugger:algNoneDetectedWhichUsuallyMeansThatThe",
+          "jwt-debugger:theHeaderDeclaresAlgNoneTheToken",
           "检测到 `alg = none`，这通常意味着当前 Token 没有签名保护，应谨慎使用。",
         ),
       );
@@ -830,7 +824,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
     if (!signature && algorithm !== "none") {
       warnings.push(
         t(
-          "jwt-debugger:theCurrentTokenSignatureIsEmptyWhichIs",
+          "jwt-debugger:theSignatureIsEmptySystemsRequiringA",
           "当前 Token 的 Signature 为空，若目标系统要求签名，这通常是不合法的。",
         ),
       );
@@ -839,7 +833,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
     if (typeof header.kid === "string" && header.kid.trim()) {
       warnings.push(
         t(
-          "jwt-debugger:headerContainsKidAndIfTheTargetSystem",
+          "jwt-debugger:theHeaderIncludesAKidSelectThe",
           "Header 中包含 `kid`，如果目标系统依赖多个公钥，后续可以考虑补充 `JWKS / kid` 自动匹配能力。",
         ),
       );
@@ -861,12 +855,12 @@ export function createJwtDebuggerMessages(t: TFunction) {
     verificationEnabled: boolean,
   ) {
     return [
-      t("jwt-debugger:resolvedCurrentJwt", "已解析当前 JWT"),
+      t("jwt-debugger:jwtDecoded", "已解析当前 JWT"),
       algorithm
         ? t("jwt-debugger:detectedAlgorithm", "识别算法 {{value0}}", {
             value0: algorithm,
           })
-        : t("jwt-debugger:noSignatureAlgorithmRecognized", "未识别到签名算法"),
+        : t("jwt-debugger:signingAlgorithmNotIdentified", "未识别到签名算法"),
       t("jwt-debugger:headerFields", "Header {{value0}} 个字段", {
         value0: Object.keys(header).length,
       }),
@@ -874,8 +868,8 @@ export function createJwtDebuggerMessages(t: TFunction) {
         value0: Object.keys(payload).length,
       }),
       verificationEnabled
-        ? t("jwt-debugger:signingAuthenticationPerformed", "已执行签名验证")
-        : t("jwt-debugger:signingAuthenticationNotPerformed", "未执行签名验证"),
+        ? t("jwt-debugger:signatureChecked", "已执行签名验证")
+        : t("jwt-debugger:signatureUnchecked2", "未执行签名验证"),
     ].join("，");
   }
 
@@ -894,11 +888,11 @@ export function createJwtDebuggerMessages(t: TFunction) {
     if (keyType === "secret") {
       return algorithmHint?.startsWith("RS")
         ? t(
-            "jwt-debugger:theCurrentTokenSeemsToBeARs",
+            "jwt-debugger:thisAppearsToBeAnRsaToken",
             "当前 token 看起来是 RS 系列算法，请改填 PEM Public Key 或 JWK。",
           )
         : t(
-            "jwt-debugger:enterTheSecretForHs256Hs384Hs512",
+            "jwt-debugger:enterTheSharedSecretForHs256Hs384",
             "输入用于 HS256 / HS384 / HS512 验签的 Secret。",
           );
     }
@@ -906,22 +900,22 @@ export function createJwtDebuggerMessages(t: TFunction) {
     if (keyType === "pem") {
       return algorithmHint?.startsWith("HS")
         ? t(
-            "jwt-debugger:theCurrentTokenAppearsToBeAHs",
+            "jwt-debugger:thisAppearsToBeAnHmacToken",
             "当前 token 看起来是 HS 系列算法，请改填 Secret。",
           )
         : t(
-            "jwt-debugger:pasteRsaPemPublicKeyForExampleBegin",
+            "jwt-debugger:pasteAnRsaPublicKeyStartingWith",
             "粘贴 RSA PEM 公钥，例如 -----BEGIN PUBLIC KEY-----",
           );
     }
 
     return algorithmHint?.startsWith("HS")
       ? t(
-          "jwt-debugger:theCurrentTokenAppearsToBeAHs",
+          "jwt-debugger:thisAppearsToBeAnHmacToken",
           "当前 token 看起来是 HS 系列算法，请改填 Secret。",
         )
       : t(
-          "jwt-debugger:pasteRsaJwkPublicKeyForExampleKty",
+          "jwt-debugger:pasteAnRsaPublicJwkEG",
           '粘贴 RSA JWK 公钥，例如 {"kty":"RSA","n":"...","e":"AQAB"}',
         );
   }
@@ -929,17 +923,17 @@ export function createJwtDebuggerMessages(t: TFunction) {
   function getTimeClaimStatusLabel(status: JwtTimeClaimStatus) {
     switch (status) {
       case "valid":
-        return t("jwt-debugger:normal", "正常");
+        return t("jwt-debugger:valid", "正常");
       case "expired":
         return t("jwt-debugger:expired", "已过期");
       case "not-yet-valid":
-        return t("jwt-debugger:notYetInForce", "尚未生效");
+        return t("jwt-debugger:notYetValid", "尚未生效");
       case "future":
-        return t("jwt-debugger:timeOffset", "时间偏移");
+        return t("jwt-debugger:clockSkew", "时间偏移");
       case "missing":
         return t("jwt-debugger:notProvided", "未提供");
       case "invalid":
-        return t("jwt-debugger:malformed", "格式异常");
+        return t("jwt-debugger:invalidFormat", "格式异常");
     }
   }
 
@@ -992,9 +986,9 @@ export function createJwtDebuggerMessages(t: TFunction) {
         )
       : {
           status: "skipped",
-          title: t("jwt-debugger:notExecuted", "未执行验签"),
+          title: t("jwt-debugger:signatureUnchecked", "未执行验签"),
           message: t(
-            "jwt-debugger:onlyJwtStructuresAreCurrentlyParsedWithClaim",
+            "jwt-debugger:decodedTheClaimsWithoutVerifyingTheSignature",
             "当前仅解析 JWT 结构与 claim，没有进行签名验证。",
           ),
         };
@@ -1027,7 +1021,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
           "header",
           "Header JSON",
           t(
-            "jwt-debugger:theCurrentJwtHeaderFormattingJsonCanBe",
+            "jwt-debugger:formattedJwtHeaderAsJson",
             "当前 JWT Header 的格式化 JSON，可直接复制到接口调试或文档中。",
           ),
           parsed.headerText,
@@ -1036,7 +1030,7 @@ export function createJwtDebuggerMessages(t: TFunction) {
           "payload",
           "Payload JSON",
           t(
-            "jwt-debugger:theCurrentJwtPayloadFormattingJsonWhichAllows",
+            "jwt-debugger:formattedJwtPayloadWithClaimsAndApplication",
             "当前 JWT Payload 的格式化 JSON，便于查看 claim 与业务字段。",
           ),
           parsed.payloadText,
@@ -1045,16 +1039,16 @@ export function createJwtDebuggerMessages(t: TFunction) {
           "signature",
           "Signature",
           t(
-            "jwt-debugger:originalSignatureParagraphToKeepBase64UrlDisplay",
+            "jwt-debugger:originalBase64urlSignatureSegment",
             "原始 Signature 段，保持 Base64URL 形式展示。",
           ),
           parsed.signature,
         ),
         createOutput(
           "signing-input",
-          t("jwt-debugger:checkingInputString", "验签输入串"),
+          t("jwt-debugger:signingInput", "验签输入串"),
           t(
-            "jwt-debugger:theSignatureValidationWasCalculatedAsTheResult",
+            "jwt-debugger:signatureVerificationUsesTheOriginalHeaderPayload",
             "签名验证实际参与计算的是 `header.payload` 两段拼接结果。",
           ),
           parsed.signingInput,

@@ -120,7 +120,7 @@ function useUrlTool() {
       setResult(nextResult);
       toast.success(
         t(
-          "url-encoder:urlCompleteTheResultIsHeldInThis",
+          "url-encoder:urlCompleteTheResultIsHeldIn",
           "URL {{value0}}已完成，当前结果仅保留在本页面内存中。",
           {
             value0:

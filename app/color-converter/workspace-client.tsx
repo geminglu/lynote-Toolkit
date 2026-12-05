@@ -24,7 +24,7 @@ const ColorConverterWorkspaceContent: FC<
       header={{
         title: t("color-converter:cssColorConverter", "CSS 颜色转换工具"),
         description: t(
-          "color-converter:supportsConnectionConversionsSlideTickingAndLocalReplication",
+          "color-converter:convertHexaRgbaHslaHwbLabLch",
           "支持 HEXA、RGBA、HSLA、HWB、Lab、LCH 和 OKLCH 的联动转换、滑块调色与本地复制。",
         ),
       }}

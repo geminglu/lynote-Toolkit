@@ -239,13 +239,13 @@ function useHashGenerator() {
       setResult(nextResult);
       toast.success(
         t(
-          "hash-generator:generatedTheResultIsHeldInThisPage",
+          "hash-generator:generatedTheResultIsHeldInThis",
           "{{value0}} 结果已生成，当前结果仅保留在本页面内存中。",
           {
             value0:
               configSnapshot.mode === "hmac"
                 ? "HMAC"
-                : t("hash-generator:hashi", "哈希"),
+                : t("hash-generator:hash", "哈希"),
           },
         ),
       );
@@ -264,7 +264,7 @@ function useHashGenerator() {
                 value0:
                   configSnapshot.mode === "hmac"
                     ? "HMAC"
-                    : t("hash-generator:hashi", "哈希"),
+                    : t("hash-generator:hash", "哈希"),
               },
             );
 

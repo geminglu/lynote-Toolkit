@@ -181,10 +181,7 @@ function useColorConverter() {
     });
     setErrors({});
     toast.success(
-      t(
-        "color-converter:coloursHaveBeenRestoredToTheDefaultValue",
-        "颜色已恢复为默认值。",
-      ),
+      t("color-converter:defaultColorRestored", "颜色已恢复为默认值。"),
     );
   }, [t, toInternalRgbColor]);
 

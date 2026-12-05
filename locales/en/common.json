@@ -1,0 +1,23 @@
+{
+  "browseTools": "Browse developer tools by category.",
+  "dark": "Dark",
+  "expectedAColonAfterTheKey": "Expected a colon after the key",
+  "expectedACommaBetweenArrayElements": "Expected a comma between array elements",
+  "expectedACommaBetweenObjectMembers": "Expected a comma between object members",
+  "invalidNumber": "Invalid number",
+  "invalidStringEscape": "Invalid string escape",
+  "languageCode": "en",
+  "light": "Light",
+  "missingClosing": "Missing closing ]",
+  "missingClosing2": "Missing closing }",
+  "missingClosingQuote": "Missing closing quote",
+  "objectKeysMustBeDoubleQuotedStrings": "Object keys must be double-quoted strings",
+  "parserErrorPosition": "{{message}} (position {{position}})",
+  "system": "System",
+  "toggleTheme": "Toggle theme",
+  "toolDirectory": "Tool directory",
+  "unescapedControlCharacterInString": "Unescaped control character in string",
+  "unexpectedTrailingContent": "Unexpected trailing content",
+  "unrecognizedJsonValue": "Unrecognized JSON value",
+  "unrecognizedValue": "Unrecognized value"
+}

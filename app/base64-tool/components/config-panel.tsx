@@ -61,12 +61,10 @@ const ConfigPanel: FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
-          {t("base64-tool:processConfiguration", "处理配置")}
-        </CardTitle>
+        <CardTitle>{t("base64-tool:settings", "处理配置")}</CardTitle>
         <CardDescription>
           {t(
-            "base64-tool:supportsTextBase64Base64urlJwtSnippetsDataUrl",
+            "base64-tool:convertTextBase64Base64urlJwtSegmentsData2",
             "支持文本、Base64、Base64URL、JWT 片段、Data URL 与文件输入，所有处理都在浏览器本地完成。",
           )}
         </CardDescription>
@@ -102,7 +100,7 @@ const ConfigPanel: FC = () => {
 
           <div className="space-y-2">
             <Label htmlFor="base64-output-mode">
-              {t("base64-tool:mainOutputMode", "主输出模式")}
+              {t("base64-tool:primaryOutputMode", "主输出模式")}
             </Label>
             <NativeSelect
               id="base64-output-mode"
@@ -130,7 +128,7 @@ const ConfigPanel: FC = () => {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="base64-text-decoding">
-              {t("base64-tool:textPreviewCharacterset", "文本预览字符集")}
+              {t("base64-tool:textPreviewEncoding", "文本预览字符集")}
             </Label>
             <NativeSelect
               id="base64-text-decoding"
@@ -147,7 +145,7 @@ const ConfigPanel: FC = () => {
             </NativeSelect>
             <p className="text-xs text-muted-foreground">
               {t(
-                "base64-tool:textInputIsCurrentlyEncodedByUtf8",
+                "base64-tool:textInputIsAlwaysUtf8This",
                 "文本输入当前始终按 `UTF-8` 编码；这里用于控制字节解码后的文本视图。",
               )}
             </p>
@@ -163,14 +161,14 @@ const ConfigPanel: FC = () => {
                 updateDataUrlMimeType(event.target.value);
               }}
               placeholder={t(
-                "base64-tool:forExampleTextPlanApplicationJsonImagePng",
+                "base64-tool:forExampleTextPlainApplicationJsonImage",
                 "例如 text/plain、application/json、image/png",
               )}
               value={config.dataUrlMimeType}
             />
             <p className="text-xs text-muted-foreground">
               {t(
-                "base64-tool:theCurrentMimetypeIsPreferredWhenTheMain",
+                "base64-tool:thisMimeTypeTakesPriorityWhenGenerating",
                 "当主输出或附加输出包含 `Data URL` 时，会优先使用当前 MIME 类型。",
               )}
             </p>
@@ -181,11 +179,11 @@ const ConfigPanel: FC = () => {
           <div className="flex items-center justify-between rounded-xl border p-3">
             <div className="space-y-1">
               <div className="text-sm font-medium">
-                {t("base64-tool:ignoreWhitespaceCharacters", "忽略空白字符")}
+                {t("base64-tool:ignoreWhitespace", "忽略空白字符")}
               </div>
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "base64-tool:automaticallyRemovesSpacesAndLinesWhenDecodingBase64",
+                  "base64-tool:removeSpacesAndLineBreaksWhenDecoding",
                   "解码 Base64、Base64URL 和 JWT 片段时自动移除空格与换行。",
                 )}
               </p>
@@ -199,11 +197,11 @@ const ConfigPanel: FC = () => {
           <div className="flex items-center justify-between rounded-xl border p-3">
             <div className="space-y-1">
               <div className="text-sm font-medium">
-                {t("base64-tool:automaticallyFillToFillPlaces", "自动补齐补位")}
+                {t("base64-tool:addMissingPadding", "自动补齐补位")}
               </div>
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "base64-tool:automaticallyCompletesTheMissingBase64OrBase64Url",
+                  "base64-tool:padIncompleteBase64AndBase64urlInputWith",
                   "对缺少 `=` 的 Base64 或 Base64URL 输入自动补齐长度。",
                 )}
               </p>
@@ -214,11 +212,11 @@ const ConfigPanel: FC = () => {
           <div className="flex items-center justify-between rounded-xl border p-3">
             <div className="space-y-1">
               <div className="text-sm font-medium">
-                {t("base64-tool:base64urlReservePlaces", "Base64URL 保留补位")}
+                {t("base64-tool:keepBase64urlPadding", "Base64URL 保留补位")}
               </div>
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "base64-tool:base64urlOutputWillStillBeAfterItHas",
+                  "base64-tool:retainInBase64urlOutputForCompatibility",
                   "开启后 Base64URL 输出仍会带 `=`，更适合兼容部分旧系统。",
                 )}
               </p>
@@ -232,11 +230,11 @@ const ConfigPanel: FC = () => {
           <div className="flex items-center justify-between rounded-xl border p-3">
             <div className="space-y-1">
               <div className="text-sm font-medium">
-                {t("base64-tool:lineByLine2", "逐行处理")}
+                {t("base64-tool:processLineByLine", "逐行处理")}
               </div>
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "base64-tool:fitsForABatchToConvertAValue",
+                  "base64-tool:convertOneValuePerLineUnavailableFor",
                   "适合批量转换一行一个值；文件与 Data URL 模式会自动禁用。",
                 )}
               </p>
@@ -254,7 +252,7 @@ const ConfigPanel: FC = () => {
         {config.inputMode === "file" ? (
           <div className="space-y-3">
             <div className="space-y-2">
-              <Label>{t("base64-tool:fileContents", "文件内容")}</Label>
+              <Label>{t("base64-tool:fileInput", "文件内容")}</Label>
               <input
                 className="hidden"
                 onChange={(event) => {
@@ -293,9 +291,9 @@ const ConfigPanel: FC = () => {
               >
                 <div className="font-medium">
                   {fileState.file
-                    ? t("base64-tool:replacementOfDocuments", "更换文件")
+                    ? t("base64-tool:replaceFile", "更换文件")
                     : t(
-                        "base64-tool:clickOrDragFilesHere",
+                        "base64-tool:clickOrDropAFileHere",
                         "点击或拖拽文件到这里",
                       )}
                 </div>
@@ -321,7 +319,7 @@ const ConfigPanel: FC = () => {
                       })}
                     </div>
                     <div>
-                      {t("base64-tool:fileType", "文件类型：")}
+                      {t("base64-tool:fileType", "文件类型：")}{" "}
                       {fileState.file.type || t("base64-tool:unknown", "未知")}
                     </div>
                   </div>
@@ -335,14 +333,14 @@ const ConfigPanel: FC = () => {
                 type="button"
                 variant="outline"
               >
-                {t("base64-tool:removeTheCurrentFile", "移除当前文件")}
+                {t("base64-tool:removeFile", "移除当前文件")}
               </Button>
             )}
           </div>
         ) : (
           <div className="space-y-2">
             <Label htmlFor="base64-input-text">
-              {t("base64-tool:enterContents", "输入内容")}
+              {t("base64-tool:input", "输入内容")}
             </Label>
             <Textarea
               className="min-h-[260px] font-mono text-xs"
@@ -353,12 +351,12 @@ const ConfigPanel: FC = () => {
               placeholder={
                 config.inputMode === "text"
                   ? t(
-                      "base64-tool:enterTheNormalTextAndPressUtf8",
+                      "base64-tool:enterTextToEncodeAsUtf8",
                       "输入普通文本，将按 UTF-8 转成字节。",
                     )
                   : config.inputMode === "base64"
                     ? t(
-                        "base64-tool:base64EGSgvsbg8gv29ybgq",
+                        "base64-tool:enterStandardBase64EGSgvsbg8gv29ybgq",
                         "输入标准 Base64，例如 SGVsbG8gV29ybGQ=",
                       )
                     : config.inputMode === "base64url"
@@ -368,11 +366,11 @@ const ConfigPanel: FC = () => {
                         )
                       : config.inputMode === "jwt-segment"
                         ? t(
-                            "base64-tool:enterASingleJwtSnippetEGEyjhbgcioijiuzi1",
+                            "base64-tool:enterOneJwtSegmentEGEyjhbgcioijiuzi1niisinr5cci6ikpxvcj9",
                             "输入单个 JWT 片段，例如 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
                           )
                         : t(
-                            "base64-tool:enterDataUrlEGDataTextPlan",
+                            "base64-tool:enterADataUrlEGData",
                             "输入 Data URL，例如 data:text/plain;base64,SGVsbG8=",
                           )
               }
@@ -381,11 +379,11 @@ const ConfigPanel: FC = () => {
             <p className="text-xs text-muted-foreground">
               {config.lineByLine
                 ? t(
-                    "base64-tool:lineByLineTreatmentModeHasBeenInitiated",
+                    "base64-tool:eachLineIsProcessedIndependently",
                     "已开启逐行处理模式：每一行会独立解析并输出对应结果。",
                   )
                 : t(
-                    "base64-tool:theRightSideIsAutomaticallyUpdatedAfterThe",
+                    "base64-tool:outputUpdatesAsYouTypeAndStays",
                     "输入变化后右侧会自动更新；当前结果只保留在本页面会话中。",
                   )}
             </p>
@@ -394,24 +392,24 @@ const ConfigPanel: FC = () => {
 
         <div className="rounded-lg border border-dashed p-3 text-sm">
           <div className="font-medium">
-            {t("base64-tool:securityRules", "安全规则")}
+            {t("base64-tool:privacy", "安全规则")}
           </div>
           <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
             <li>
               {t(
-                "base64-tool:allEncodingDecodingAndFileReadingsOnlyOccur",
+                "base64-tool:encodingDecodingAndFileReadsTakePlace",
                 "所有编码、解码和文件读取都仅发生在当前浏览器页面内。",
               )}
             </li>
             <li>
               {t(
-                "base64-tool:youDoNotAutomaticallyUploadTheInputOr",
+                "base64-tool:inputIsNeitherUploadedNorSavedAutomatically",
                 "不会主动上传输入内容，也不会自动写入本地存储。",
               )}
             </li>
             <li>
               {t(
-                "base64-tool:ifYouCopyOrDownloadTheSubsequentData",
+                "base64-tool:theBrowserAndOperatingSystemManageCopied",
                 "如果你主动复制或下载，后续数据将由浏览器和操作系统接管。",
               )}
             </li>
@@ -424,7 +422,7 @@ const ConfigPanel: FC = () => {
           {t("base64-tool:loadExample", "填充示例")}
         </Button>
         <Button onClick={clearInput} type="button" variant="outline">
-          {t("base64-tool:emptyInput", "清空输入")}
+          {t("base64-tool:clearInput", "清空输入")}
         </Button>
         <Button onClick={resetToDefaults} type="button" variant="ghost">
           {t("base64-tool:resetSettings", "恢复默认配置")}

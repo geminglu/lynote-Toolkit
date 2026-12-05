@@ -117,7 +117,7 @@ export function createColorConverterMessages(t: TFunction) {
     if (!color) {
       throw new Error(
         t(
-          "color-converter:colourInitialisationFailedCheckTheDefaultColourConfiguration",
+          "color-converter:couldNotInitializeTheDefaultColor",
           "颜色初始化失败，请检查默认颜色配置。",
         ),
       );
@@ -137,7 +137,7 @@ export function createColorConverterMessages(t: TFunction) {
     if (!rgbColor) {
       throw new Error(
         t(
-          "color-converter:theCurrentColourCannotBeConvertedToRgb",
+          "color-converter:cannotConvertThisColorToRgb",
           "当前颜色无法转换为 RGB。",
         ),
       );
@@ -339,7 +339,7 @@ export function createColorConverterMessages(t: TFunction) {
         mode: "hex",
         title: "HEXA",
         description: t(
-          "color-converter:fitsToCssVariablesDesignLabelsAndShort",
+          "color-converter:forCssVariablesDesignSpecsAndCompact",
           "适合 CSS 变量、设计标注和短文本复制。",
         ),
         placeholder: "#7C3AEDCC",
@@ -384,7 +384,7 @@ export function createColorConverterMessages(t: TFunction) {
         mode: "rgba",
         title: "RGBA",
         description: t(
-          "color-converter:fitsToFrontEndStyleDebuggingAndBrowser",
+          "color-converter:forCssDebuggingAndBrowserDeveloperTools",
           "适合前端样式调试和浏览器开发者工具联调。",
         ),
         placeholder: "rgba(124, 58, 237, 0.82)",
@@ -429,7 +429,7 @@ export function createColorConverterMessages(t: TFunction) {
         mode: "hsla",
         title: "HSLA",
         description: t(
-          "color-converter:fitsForVisualFineTuningAroundColourSaturation",
+          "color-converter:adjustHueSaturationAndLightness",
           "适合围绕色相、饱和度和明度做视觉微调。",
         ),
         placeholder: "hsl(270 83.9% 58.8% / 0.82)",
@@ -476,7 +476,7 @@ export function createColorConverterMessages(t: TFunction) {
         mode: "hwb",
         title: "HWB",
         description: t(
-          "color-converter:fitsForFastTrackingTargetColoursBasedOn",
+          "color-converter:adjustWhitenessAndBlackness",
           "适合基于白度和黑度快速拉近目标颜色。",
         ),
         placeholder: "hwb(270 22.7% 7.1% / 0.82)",
@@ -523,7 +523,7 @@ export function createColorConverterMessages(t: TFunction) {
         mode: "lab",
         title: "Lab",
         description: t(
-          "color-converter:itSSuitableToMakeAnAxietiesAnd",
+          "color-converter:adjustPerceptualLightnessAndColorAxes",
           "适合做接近人眼感知的明度与色轴调整。",
         ),
         placeholder: "lab(41.8% 59.3 -74.1 / 0.82)",
@@ -569,7 +569,7 @@ export function createColorConverterMessages(t: TFunction) {
         mode: "lch",
         title: "LCH",
         description: t(
-          "color-converter:fitsToUseColorToColourToneBased",
+          "color-converter:adjustChromaAndHueAtAGiven",
           "适合在感知亮度基础上使用色度与色相调色。",
         ),
         placeholder: "lch(41.8% 95.4 308.7 / 0.82)",
@@ -615,7 +615,7 @@ export function createColorConverterMessages(t: TFunction) {
         mode: "oklch",
         title: "OKLCH",
         description: t(
-          "color-converter:fitToModernDesignSystemsAndCrossTheme",
+          "color-converter:forModernDesignSystemsAndCrossTheme",
           "适合现代设计系统和跨主题颜色调优。",
         ),
         placeholder: "oklch(68% 0.22 285 / 0.82)",
@@ -667,37 +667,37 @@ export function createColorConverterMessages(t: TFunction) {
     switch (mode) {
       case "hex":
         return t(
-          "color-converter:pleaseEnterAValidHexaEG7c3aeddcc",
+          "color-converter:enterValidHexaEG7c3aedcc",
           "请输入合法的 HEXA，例如 #7C3AEDCC。",
         );
       case "rgba":
         return t(
-          "color-converter:enterAValidRgbaEGRgba124",
+          "color-converter:enterValidRgbaEGRgba124",
           "请输入合法的 RGBA，例如 rgba(124, 58, 237, 0.82)。",
         );
       case "hsla":
         return t(
-          "color-converter:enterAValidHslaEGHsl270",
+          "color-converter:enterValidHslaEGHsl270",
           "请输入合法的 HSLA，例如 hsl(270 83.9% 58.8% / 0.82)。",
         );
       case "hwb":
         return t(
-          "color-converter:enterAValidHwbEGHwb270",
+          "color-converter:enterValidHwbEGHwb270",
           "请输入合法的 HWB，例如 hwb(270 22.7% 7.1% / 0.82)。",
         );
       case "lab":
         return t(
-          "color-converter:pleaseEnterAValidLabEGAlab",
+          "color-converter:enterAValidLabValueEG",
           "请输入合法的 lab()，例如 lab(41.8% 59.3 -74.1 / 0.82)。",
         );
       case "lch":
         return t(
-          "color-converter:enterAValidLchEGLch41",
+          "color-converter:enterAValidLchValueEG",
           "请输入合法的 lch()，例如 lch(41.8% 95.4 308.7 / 0.82)。",
         );
       case "oklch":
         return t(
-          "color-converter:pleaseEnterAValidKlchEGKlch",
+          "color-converter:enterAValidOklchValueEG",
           "请输入合法的 oklch()，例如 oklch(68% 0.22 285 / 0.82)。",
         );
     }

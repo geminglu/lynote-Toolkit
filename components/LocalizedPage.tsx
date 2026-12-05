@@ -1,4 +1,4 @@
-import { getResources, getT } from "@/lib/i18n-server";
+import { loadNamespace } from "@/lib/i18n-server";
 import type { Locale } from "@/lib/locale";
 import { I18nProvider } from "next-i18next/client";
 import type { ReactNode } from "react";
@@ -11,14 +11,14 @@ export default async function LocalizedPage({
   namespace: string;
   children: ReactNode;
 }) {
-  const namespaces = ["common", namespace];
-  const { i18n } = await getT(namespaces, { lng: locale });
+  const resources = {
+    [locale]: {
+      common: await loadNamespace(locale, "common"),
+      [namespace]: await loadNamespace(locale, namespace),
+    },
+  };
   return (
-    <I18nProvider
-      language={locale}
-      defaultNS={namespace}
-      resources={getResources(i18n, namespaces, [locale])}
-    >
+    <I18nProvider language={locale} defaultNS={namespace} resources={resources}>
       {children}
     </I18nProvider>
   );

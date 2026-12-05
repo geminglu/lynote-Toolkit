@@ -87,8 +87,8 @@ const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground">
                 {side === "left"
-                  ? t("data-converter:typeOfInput", "输入类型")
-                  : t("data-converter:outputType", "输出类型")}
+                  ? t("data-converter:inputFormat", "输入类型")
+                  : t("data-converter:outputFormat", "输出类型")}
               </p>
               {side === "left" ? (
                 <NativeSelect
@@ -142,7 +142,7 @@ const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
             <div className="grid gap-3 rounded-lg border bg-muted/20 p-3 md:grid-cols-3">
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">
-                  {t("data-converter:xmlPropertiesPrefix", "XML 属性前缀")}
+                  {t("data-converter:xmlAttributePrefix", "XML 属性前缀")}
                 </p>
                 <Input
                   onChange={(event) => {
@@ -173,11 +173,11 @@ const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
               <div className="flex items-center justify-between rounded-md border bg-background px-3 py-2">
                 <div className="space-y-1">
                   <Label>
-                    {t("data-converter:singleNodeForceArray", "单节点强制数组")}
+                    {t("data-converter:alwaysUseArrays", "单节点强制数组")}
                   </Label>
                   <p className="text-xs text-muted-foreground">
                     {t(
-                      "data-converter:alignNodesToArrayWhenParsingXml",
+                      "data-converter:wrapIndividualXmlNodesInArrays",
                       "解析 XML 时把节点统一转为数组",
                     )}
                   </p>
@@ -201,7 +201,7 @@ const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">
                     {t(
-                      "data-converter:typescriptStatementStyle",
+                      "data-converter:typescriptDeclarationStyle",
                       "TypeScript 声明风格",
                     )}
                   </p>
@@ -231,11 +231,14 @@ const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
                 <div className="flex items-center justify-between rounded-md border bg-background px-3 py-2">
                   <div className="space-y-1">
                     <Label>
-                      {t("data-converter:attachInferType", "附带 infer 类型")}
+                      {t(
+                        "data-converter:includeInferredType",
+                        "附带 infer 类型",
+                      )}
                     </Label>
                     <p className="text-xs text-muted-foreground">
                       {t(
-                        "data-converter:generateTypescriptTypeAliasesAtTheSameTime",
+                        "data-converter:generateATypescriptTypeAliasBelowThe",
                         "在 Schema 下方同时生成 TypeScript 类型别名",
                       )}
                     </p>
@@ -259,11 +262,11 @@ const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
                 <div className="flex items-center justify-between rounded-md border bg-background px-3 py-2">
                   <div className="space-y-1">
                     <Label>
-                      {t("data-converter:generateJsonTag", "生成 JSON Tag")}
+                      {t("data-converter:generateJsonTags", "生成 JSON Tag")}
                     </Label>
                     <p className="text-xs text-muted-foreground">
                       {t(
-                        "data-converter:attachJsonSTagToTheGoField",
+                        "data-converter:addJsonTagsToGoStructFields",
                         "为 Go struct 字段附带 `json` 标签",
                       )}
                     </p>

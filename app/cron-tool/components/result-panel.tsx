@@ -29,9 +29,9 @@ function getBadgeVariant(severity: CronIssueSeverity) {
 
 function getSeverityLabel(severity: CronIssueSeverity, t: TFunction = sourceT) {
   if (severity === "danger") return t("cron-tool:error", "错误");
-  if (severity === "warning") return t("cron-tool:synchronisingFolder", "提醒");
+  if (severity === "warning") return t("cron-tool:warning", "提醒");
 
-  return t("cron-tool:information", "信息");
+  return t("cron-tool:info", "信息");
 }
 
 const ResultPanel: FC = () => {
@@ -51,11 +51,11 @@ const ResultPanel: FC = () => {
     <Card className="h-full">
       <CardHeader>
         <CardTitle>
-          {t("cron-tool:expressionDescription", "表达式与描述")}
+          {t("cron-tool:expressionAndDescription", "表达式与描述")}
         </CardTitle>
         <CardDescription>
           {t(
-            "cron-tool:generatesTheFrontOrParsesAnExistingFront",
+            "cron-tool:buildACronExpressionOrParseAn",
             "生成 cron，或解析已有 cron 并回显到左侧界面。",
           )}
         </CardDescription>
@@ -65,7 +65,7 @@ const ResultPanel: FC = () => {
         <section className="space-y-3 rounded-lg border p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-sm font-medium">
-              {t("cron-tool:currentGenerateExpression", "当前生成表达式")}
+              {t("cron-tool:generatedExpression", "当前生成表达式")}
             </div>
             <Button
               disabled={hasDanger}
@@ -85,13 +85,13 @@ const ResultPanel: FC = () => {
 
         <section className="space-y-3 rounded-lg border p-4">
           <div className="text-sm font-medium">
-            {t("cron-tool:chineseDescription", "中文描述")}
+            {t("cron-tool:scheduleDescription", "中文描述")}
           </div>
           <Alert variant={hasDanger ? "destructive" : "default"}>
             <AlertTitle>
               {hasDanger
-                ? t("cron-tool:requiredFixes", "需要修正")
-                : t("cron-tool:readableDescription", "可读描述")}
+                ? t("cron-tool:changesNeeded", "需要修正")
+                : t("cron-tool:plainLanguageSchedule", "可读描述")}
             </AlertTitle>
             <AlertDescription>{description}</AlertDescription>
           </Alert>
@@ -100,11 +100,11 @@ const ResultPanel: FC = () => {
         <section className="space-y-3 rounded-lg border p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-sm font-medium">
-              {t("cron-tool:parsingExpression", "解析表达式")}
+              {t("cron-tool:parseExpression", "解析表达式")}
             </div>
             <Button onClick={parseExpression} size="sm" type="button">
               <RefreshCw className="h-4 w-4" />
-              {t("cron-tool:resolveToInterface", "解析到界面")}
+              {t("cron-tool:loadIntoEditor", "解析到界面")}
             </Button>
           </div>
           <Textarea
@@ -120,7 +120,7 @@ const ResultPanel: FC = () => {
         {issues.length > 0 && (
           <section className="space-y-2 rounded-lg border p-4">
             <div className="text-sm font-medium">
-              {t("cron-tool:verifyResults", "校验结果")}
+              {t("cron-tool:validation", "校验结果")}
             </div>
             {issues.map((issue) => (
               <div

@@ -51,3 +51,50 @@ if (failures.length > 0) {
 } else {
   console.log(`静态产物检查通过：${files.length} 个文件`);
 }
+
+// 每种语言都必须能在关闭 JavaScript 时直接读取正文和 SEO 信息。
+const localeDirectory = "locales/zh-CN";
+const toolSlugs = (await readdir(localeDirectory))
+  .filter(
+    (name) =>
+      name.endsWith(".json") &&
+      !["common.json", "home.json", "catalog.json"].includes(name),
+  )
+  .map((name) => name.slice(0, -5));
+const basePath = process.env.NEXT_PUBLIC_SITE_BASE_PATH || "";
+for (const locale of ["zh-CN", "en"]) {
+  const prefix = locale === "en" ? "/en" : "";
+  for (const slug of ["", "tool-list", ...toolSlugs]) {
+    const canonicalPath = prefix + (slug ? "/" + slug : "") || "/";
+    const filename =
+      canonicalPath === "/" ? "index.html" : canonicalPath.slice(1) + ".html";
+    const html = await readFile(join(outputDirectory, filename), "utf8");
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    if (
+      !html.includes(`<html lang="${locale}"`) ||
+      !canonical ||
+      new URL(canonical).pathname !==
+        basePath + (canonicalPath === "/" && basePath ? "" : canonicalPath) ||
+      !html.includes('hrefLang="en"') ||
+      !html.includes('hrefLang="zh-CN"')
+    ) {
+      throw new Error(`页面语言或 SEO 链接异常：${filename}`);
+    }
+  }
+}
+for (const [locale, prefix] of [
+  ["en", "/en"],
+  ["zh-CN", ""],
+]) {
+  const filename = prefix ? "en.html" : "index.html";
+  const page = await readFile(join(outputDirectory, filename), "utf8");
+  const manifestPath = prefix + "/manifest.webmanifest";
+  const manifest = JSON.parse(
+    await readFile(join(outputDirectory, manifestPath), "utf8"),
+  );
+  if (
+    !page.includes(`href="${basePath}${manifestPath}"`) ||
+    manifest.lang !== locale
+  )
+    throw new Error(`应用清单语言或路径异常：${filename}`);
+}

@@ -120,11 +120,11 @@ function useJwtDebugger() {
       setResult(nextResult);
       toast.success(
         t(
-          "jwt-debugger:completeTheResultIsHeldInThisPage",
+          "jwt-debugger:completeTheResultIsHeldInThis",
           "{{value0}}已完成，当前结果仅保留在本页面内存中。",
           {
             value0: configSnapshot.verificationEnabled
-              ? t("jwt-debugger:jwtParsingAndChecking", "JWT 解析与验签")
+              ? t("jwt-debugger:jwtDecoderAndVerifier", "JWT 解析与验签")
               : t("jwt-debugger:decodeJwt", "JWT 解析"),
           },
         ),
@@ -138,7 +138,7 @@ function useJwtDebugger() {
         executionError instanceof Error
           ? executionError.message
           : t(
-              "jwt-debugger:jwtParsingFailedPleaseTryAgain",
+              "jwt-debugger:couldNotParseJwtTryAgain",
               "JWT 解析失败，请重试。",
             );
 

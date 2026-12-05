@@ -1,4 +1,5 @@
-export default {
+import { defineConfig } from "i18next-cli";
+export default defineConfig({
   locales: ["zh-CN", "en"],
   extract: {
     defaultNS: "common",
@@ -6,4 +7,4 @@ export default {
     input: "{app,components,lib}/**/*.{js,ts,tsx}",
     output: "locales/{{language}}/{{namespace}}.json",
   },
-};
+});

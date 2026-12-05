@@ -145,10 +145,10 @@ export function createCronToolMessages(t: TFunction) {
     value: Exclude<CronFieldMode, "unspecified">;
     label: string;
   }> = [
-    { value: "every", label: t("cron-tool:everyOne", "每一") },
-    { value: "interval", label: t("cron-tool:cycle", "周期") },
-    { value: "specific", label: t("cron-tool:assign", "指定") },
-    { value: "range", label: t("cron-tool:scope", "范围") },
+    { value: "every", label: t("cron-tool:every2", "每一") },
+    { value: "interval", label: t("cron-tool:interval2", "周期") },
+    { value: "specific", label: t("cron-tool:specificValues", "指定") },
+    { value: "range", label: t("cron-tool:range", "范围") },
   ];
 
   const WEEKDAY_LABELS: Record<number, string> = {
@@ -164,8 +164,8 @@ export function createCronToolMessages(t: TFunction) {
   const CRON_FIELD_META: Record<CronFieldKey, CronFieldMeta> = {
     second: {
       key: "second",
-      label: t("cron-tool:sec", "秒"),
-      unit: t("cron-tool:sec", "秒"),
+      label: t("cron-tool:seconds2", "秒"),
+      unit: t("cron-tool:seconds2", "秒"),
       min: 0,
       max: 59,
       defaultValue: "0",
@@ -175,8 +175,8 @@ export function createCronToolMessages(t: TFunction) {
     },
     minute: {
       key: "minute",
-      label: t("cron-tool:min", "分"),
-      unit: t("cron-tool:min2", "分钟"),
+      label: t("cron-tool:minutes2", "分"),
+      unit: t("cron-tool:minutes3", "分钟"),
       min: 0,
       max: 59,
       defaultValue: "0",
@@ -226,7 +226,7 @@ export function createCronToolMessages(t: TFunction) {
     dayOfWeek: {
       key: "dayOfWeek",
       label: t("cron-tool:week", "周"),
-      unit: t("cron-tool:ohGod", "天"),
+      unit: t("cron-tool:days", "天"),
       min: 1,
       max: 7,
       defaultValue: "2",
@@ -250,7 +250,7 @@ export function createCronToolMessages(t: TFunction) {
   const CRON_PRESET_OPTIONS = [
     {
       id: "daily-9",
-      label: t("cron-tool:label09PerDay", "每天 09:00"),
+      label: t("cron-tool:dailyAt0900", "每天 09:00"),
       expression: "0 0 9 * * ? *",
     },
     {
@@ -260,17 +260,17 @@ export function createCronToolMessages(t: TFunction) {
     },
     {
       id: "weekday-930",
-      label: t("cron-tool:label0930Chile", "工作日 09:30"),
+      label: t("cron-tool:weekdaysAt0930", "工作日 09:30"),
       expression: "0 30 9 ? * 2-6 *",
     },
     {
       id: "monthly-first",
-      label: t("cron-tool:label1Month", "每月 1 日"),
+      label: t("cron-tool:firstDayOfEachMonth", "每月 1 日"),
       expression: "0 0 0 1 * ? *",
     },
     {
       id: "yearly",
-      label: t("cron-tool:label1JanuaryOfEachYear", "每年 1 月 1 日"),
+      label: t("cron-tool:january1EachYear", "每年 1 月 1 日"),
       expression: "0 0 0 1 1 ? *",
     },
   ];
@@ -353,7 +353,7 @@ export function createCronToolMessages(t: TFunction) {
           createIssue(
             "empty",
             "danger",
-            t("cron-tool:pleaseEnterACronExpression", "请输入 cron 表达式。"),
+            t("cron-tool:enterACronExpression", "请输入 cron 表达式。"),
           ),
         ],
       };
@@ -367,7 +367,7 @@ export function createCronToolMessages(t: TFunction) {
             "wrapper-unsupported",
             "danger",
             t(
-              "cron-tool:theCurrentToolOnlySupportsDirectInput6",
+              "cron-tool:enterSixOrSevenFieldsDirectlyCron",
               "当前工具只支持直接输入 6 或 7 字段表达式，不支持 cron(...) 或 rate(...）。",
             ),
           ),
@@ -383,7 +383,7 @@ export function createCronToolMessages(t: TFunction) {
             "advanced-unsupported",
             "danger",
             t(
-              "cron-tool:theCurrentToolDoesNotSupportAdvancedQuartz",
+              "cron-tool:advancedQuartzSymbolsLWAndAre",
               "当前工具暂不支持 L、W、# 等高级 Quartz 符号。",
             ),
           ),
@@ -401,7 +401,7 @@ export function createCronToolMessages(t: TFunction) {
             "field-count",
             "danger",
             t(
-              "cron-tool:theCronExpressionMustBe6FieldsOr",
+              "cron-tool:useSixOrSevenFieldsSecondMinute",
               "cron 表达式必须是 6 字段或 7 字段：秒 分 时 日 月 周 年。",
             ),
           ),
@@ -417,7 +417,7 @@ export function createCronToolMessages(t: TFunction) {
           "year-added",
           "info",
           t(
-            "cron-tool:processedYearRoundAndAutomaticallyCompletedYearRound",
+            "cron-tool:addedForTheYearField",
             "已按全年处理，自动补全年字段 *。",
           ),
         ),
@@ -436,7 +436,7 @@ export function createCronToolMessages(t: TFunction) {
             "day-strategy",
             "danger",
             t(
-              "cron-tool:dateFieldAndWeekFieldMustHaveOnly",
+              "cron-tool:exactlyOneOfDayOfMonthAnd",
               "日期字段和星期字段必须有且只有一个为 ?。例如：0 30 9 ? * 2-6 *。",
             ),
           ),
@@ -494,7 +494,7 @@ export function createCronToolMessages(t: TFunction) {
             `${meta.key}-question`,
             "danger",
             t(
-              "cron-tool:onlyTheDayOfMonthAndDayOf",
+              "cron-tool:onlyTheDayOfMonthAndDay",
               "{{value0}}字段不能使用 ?。只有日和周字段支持 ?。",
               { value0: meta.label },
             ),
@@ -521,7 +521,7 @@ export function createCronToolMessages(t: TFunction) {
             `${meta.key}-interval-format`,
             "danger",
             t(
-              "cron-tool:useStartIntervalForForExample05",
+              "cron-tool:useStartIntervalForForExample0",
               "{{value0}}字段的周期格式应为 起始值/间隔，例如 0/5。",
               { value0: meta.label },
             ),
@@ -550,7 +550,7 @@ export function createCronToolMessages(t: TFunction) {
             `${meta.key}-range-format`,
             "danger",
             t(
-              "cron-tool:useStartEndForForExample15",
+              "cron-tool:useStartEndForForExample1",
               "{{value0}}字段的范围格式应为 起始值-结束值，例如 1-5。",
               { value0: meta.label },
             ),
@@ -585,7 +585,7 @@ export function createCronToolMessages(t: TFunction) {
           `${meta.key}-mixed-format`,
           "danger",
           t(
-            "cron-tool:useEitherAListOrARangeFor",
+            "cron-tool:useEitherAListOrARange",
             "{{value0}}字段暂不支持列表和范围混合，请使用纯列表或纯范围。",
             { value0: meta.label },
           ),
@@ -597,7 +597,7 @@ export function createCronToolMessages(t: TFunction) {
           `${meta.key}-invalid-token`,
           "danger",
           t(
-            "cron-tool:useANumberListRangeOrIntervalFor",
+            "cron-tool:useANumberListRangeOrInterval",
             "{{value0}}字段只能使用数字、*、?、列表、范围或周期。",
             { value0: meta.label },
           ),
@@ -698,7 +698,7 @@ export function createCronToolMessages(t: TFunction) {
           `${meta.key}-range-order`,
           "danger",
           t(
-            "cron-tool:theStartOfTheRangeMustBeAt",
+            "cron-tool:theStartOfTheRangeMustBe",
             "{{value0}}字段的范围起始值不能大于结束值。",
             { value0: meta.label },
           ),
@@ -719,7 +719,7 @@ export function createCronToolMessages(t: TFunction) {
           `${meta.key}-step`,
           "danger",
           t(
-            "cron-tool:theIntervalMustBeAnIntegerFrom1",
+            "cron-tool:theIntervalMustBeAnIntegerFrom",
             "{{value0}}字段的周期必须是 1-{{value1}} 之间的整数。",
             { value0: meta.label, value1: maxStep },
           ),
@@ -758,7 +758,7 @@ export function createCronToolMessages(t: TFunction) {
 
     if (issues.some((issue) => issue.severity === "danger")) {
       return t(
-        "cron-tool:thereIsAnErrorInTheExpressionPlease",
+        "cron-tool:correctTheInvalidFieldsFirst",
         "表达式存在错误，请先修正字段。",
       );
     }
@@ -822,11 +822,11 @@ export function createCronToolMessages(t: TFunction) {
     if (field.mode === "every") {
       if (meta.key === "second") return t("cron-tool:everySecond", "每秒");
       if (meta.key === "minute") return t("cron-tool:everyMinute", "每分钟");
-      if (meta.key === "hour") return t("cron-tool:hours3", "每小时");
-      if (meta.key === "dayOfMonth") return t("cron-tool:daily", "每日");
-      if (meta.key === "month") return t("cron-tool:monthly", "每月");
-      if (meta.key === "dayOfWeek") return t("cron-tool:everyDay", "每天");
-      return t("cron-tool:annual", "每年");
+      if (meta.key === "hour") return t("cron-tool:everyHour", "每小时");
+      if (meta.key === "dayOfMonth") return t("cron-tool:everyDay2", "每日");
+      if (meta.key === "month") return t("cron-tool:everyMonth", "每月");
+      if (meta.key === "dayOfWeek") return t("cron-tool:daily2", "每天");
+      return t("cron-tool:everyYear", "每年");
     }
 
     if (field.mode === "interval") {

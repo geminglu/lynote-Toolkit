@@ -1,3 +1,4 @@
+"use client";
 import {
   Card,
   CardContent,
@@ -6,6 +7,7 @@ import {
   CardTitle,
 } from "lynote-ui/card";
 import type { editor } from "monaco-editor";
+import { useT } from "next-i18next/client";
 import dynamic from "next/dynamic";
 import { useMemo, useRef, type FC } from "react";
 
@@ -17,11 +19,14 @@ import EditorToolbar from "./editor-toolbar";
 const MonacoJsonEditor = dynamic(
   () => import("./monaco-json-editor-client").then((module) => module.default),
   {
-    loading: () => (
-      <div className="flex h-full min-h-[420px] items-center justify-center bg-muted/20">
-        loading...
-      </div>
-    ),
+    loading: function Loading() {
+      const { t } = useT();
+      return (
+        <div className="flex h-full min-h-[420px] items-center justify-center bg-muted/20">
+          {t("json-formatting:loadingEditor", "正在加载编辑器…")}
+        </div>
+      );
+    },
     ssr: false,
   },
 );

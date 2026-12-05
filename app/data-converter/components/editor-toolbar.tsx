@@ -67,7 +67,7 @@ const EditorToolbar: FC<EditorToolbarProps> = ({
   return (
     <div className="flex flex-wrap gap-2">
       <ToolbarIconButton
-        label={t("data-converter:formatting", "格式化")}
+        label={t("data-converter:format", "格式化")}
         onClick={onFormat}
       >
         <PaintbrushVertical />

@@ -64,10 +64,10 @@ const ResultPanel: FC = () => {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>{t("base64-tool:outcomes", "处理结果")}</CardTitle>
+        <CardTitle>{t("base64-tool:result", "处理结果")}</CardTitle>
         <CardDescription>
           {t(
-            "base64-tool:displaysMainOutputAdditionalViewBytePreviewAnd",
+            "base64-tool:inspectAndCopyThePrimaryOutputAlternative",
             "展示主输出、附加视图、字节预览和 Data URL / 文件元信息，支持分项复制与下载。",
           )}
         </CardDescription>
@@ -77,24 +77,24 @@ const ResultPanel: FC = () => {
         {error && (
           <ToolErrorState
             message={error}
-            title={t("base64-tool:processFailed", "处理失败")}
+            title={t("base64-tool:processingFailed", "处理失败")}
           />
         )}
 
         {!result && !loading && !error && (
           <ToolEmptyState
             description={t(
-              "base64-tool:ifYouEnterTextOnTheLeftBase64",
+              "base64-tool:enterTextBase64OrADataUrl2",
               "左侧输入文本、Base64、Data URL 或选择文件后，结果会自动出现在这里。",
             )}
-            title={t("base64-tool:iHavenTGotItWorkedOut", "还没有处理结果")}
+            title={t("base64-tool:noResultYet", "还没有处理结果")}
           />
         )}
 
         {loading && (
           <ToolLoadingState
             message={t(
-              "base64-tool:processingTheCurrentInputPleaseWaitFileMode",
+              "base64-tool:processingInputFilesAreReadLocallyAs",
               "正在处理当前输入，请稍候。文件模式会先在浏览器本地读取原始字节。",
             )}
           />
@@ -105,7 +105,7 @@ const ResultPanel: FC = () => {
             <Alert>
               <AlertTitle>
                 {t(
-                  "base64-tool:currentResultWillNotBeSavedAutomatically",
+                  "base64-tool:resultsAreNotSavedAutomatically",
                   "当前结果不会自动保存",
                 )}
               </AlertTitle>
@@ -124,7 +124,7 @@ const ResultPanel: FC = () => {
             {result.warnings.length > 0 && (
               <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-sm">
                 <div className="font-medium text-amber-700">
-                  {t("base64-tool:debugHints", "调试提示")}
+                  {t("base64-tool:debuggingTips", "调试提示")}
                 </div>
                 <ul className="mt-2 space-y-1 text-xs text-amber-700">
                   {result.warnings.map((warning) => (
@@ -136,7 +136,7 @@ const ResultPanel: FC = () => {
 
             <div className="rounded-xl border p-4">
               <div className="text-sm font-medium">
-                {t("base64-tool:addressingOverview", "处理概览")}
+                {t("base64-tool:summary", "处理概览")}
               </div>
               <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
                 <div>
@@ -147,7 +147,7 @@ const ResultPanel: FC = () => {
                 </div>
                 <div>
                   <div className="text-muted-foreground">
-                    {t("base64-tool:mainOutput", "主输出")}
+                    {t("base64-tool:primaryOutput", "主输出")}
                   </div>
                   <div>{getOutputModeLabel(result.outputMode)}</div>
                 </div>
@@ -170,29 +170,29 @@ const ResultPanel: FC = () => {
                   <div>
                     {result.canDecodeText
                       ? t(
-                          "base64-tool:showableByCurrentCharacterset",
+                          "base64-tool:readableInTheSelectedCharacterSet",
                           "可按当前字符集展示",
                         )
-                      : t("base64-tool:suggestedViewHex", "建议查看 Hex")}
+                      : t("base64-tool:seeHexView", "建议查看 Hex")}
                   </div>
                 </div>
                 <div>
                   <div className="text-muted-foreground">
-                    {t("base64-tool:contentTypeConjecture", "内容类型推测")}
+                    {t("base64-tool:detectedContentType", "内容类型推测")}
                   </div>
                   <div>{result.detectedBinaryKind}</div>
                 </div>
                 <div>
                   <div className="text-muted-foreground">
                     {t(
-                      "base64-tool:whetherBase64ContainsAReplacementPosition",
+                      "base64-tool:standardBase64Padding",
                       "标准 Base64 是否含补位",
                     )}
                   </div>
                   <div>
                     {result.containsPadding
                       ? t("base64-tool:yes", "是")
-                      : t("base64-tool:yes2", "否")}
+                      : t("base64-tool:no", "否")}
                   </div>
                 </div>
               </div>
@@ -201,7 +201,7 @@ const ResultPanel: FC = () => {
             {result.file && (
               <div className="rounded-xl border p-4">
                 <div className="text-sm font-medium">
-                  {t("base64-tool:fileMetainfo", "文件元信息")}
+                  {t("base64-tool:fileDetails", "文件元信息")}
                 </div>
                 <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
                   <div>
@@ -226,7 +226,7 @@ const ResultPanel: FC = () => {
                   </div>
                   <div>
                     <div className="text-muted-foreground">
-                      {t("base64-tool:lastModifiedTime", "最后修改时间")}
+                      {t("base64-tool:lastModified", "最后修改时间")}
                     </div>
                     <div>{formatLastModified(result.file.lastModified, t)}</div>
                   </div>
@@ -237,7 +237,7 @@ const ResultPanel: FC = () => {
             {result.dataUrl && (
               <div className="rounded-xl border p-4">
                 <div className="text-sm font-medium">
-                  {t("base64-tool:dataUrlInformation", "Data URL 信息")}
+                  {t("base64-tool:dataUrlDetails", "Data URL 信息")}
                 </div>
                 <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
                   <div>
@@ -254,12 +254,12 @@ const ResultPanel: FC = () => {
                   </div>
                   <div>
                     <div className="text-muted-foreground">
-                      {t("base64-tool:whetherBase64Loads", "是否 Base64 负载")}
+                      {t("base64-tool:base64Payload", "是否 Base64 负载")}
                     </div>
                     <div>
                       {result.dataUrl.isBase64
                         ? t("base64-tool:yes", "是")
-                        : t("base64-tool:yes2", "否")}
+                        : t("base64-tool:no", "否")}
                     </div>
                   </div>
                   <div>
@@ -278,7 +278,7 @@ const ResultPanel: FC = () => {
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="font-medium">{primaryOutput.title}</div>
                     <Badge variant="secondary">
-                      {t("base64-tool:mainOutput", "主输出")}
+                      {t("base64-tool:primaryOutput", "主输出")}
                     </Badge>
                   </div>
                   <p className="text-sm text-muted-foreground">
@@ -294,7 +294,7 @@ const ResultPanel: FC = () => {
                     type="button"
                     variant="outline"
                   >
-                    {t("base64-tool:copyResults", "复制结果")}
+                    {t("base64-tool:copyResult", "复制结果")}
                   </Button>
                   <Button
                     onClick={() => {
@@ -304,7 +304,7 @@ const ResultPanel: FC = () => {
                     type="button"
                     variant="outline"
                   >
-                    {t("base64-tool:downloadResults", "下载结果")}
+                    {t("base64-tool:downloadResult", "下载结果")}
                   </Button>
                 </div>
               </div>
@@ -317,12 +317,12 @@ const ResultPanel: FC = () => {
 
             <div className="rounded-xl border p-4">
               <div className="text-sm font-medium">
-                {t("base64-tool:bytesPreview", "字节预览")}
+                {t("base64-tool:bytePreview", "字节预览")}
               </div>
               <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
                 <div>
                   <div className="text-muted-foreground">
-                    {t("base64-tool:base64", "标准 Base64")}
+                    {t("base64-tool:standardBase64", "标准 Base64")}
                   </div>
                   <Textarea
                     className="mt-2 min-h-[120px] font-mono text-xs"

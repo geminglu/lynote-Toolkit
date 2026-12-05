@@ -103,7 +103,7 @@ function useBase64Tool() {
           nextError instanceof Error
             ? nextError.message
             : t(
-                "base64-tool:base64ProcessingFailedCheckInput",
+                "base64-tool:couldNotProcessBase64CheckTheInput",
                 "Base64 处理失败，请检查输入内容。",
               ),
         );
@@ -216,7 +216,7 @@ function useBase64Tool() {
     if (config.inputMode === "file") {
       toast.message(
         t(
-          "base64-tool:fileModeSelectsTheLocalFileDirectlyAnd",
+          "base64-tool:chooseALocalFileInFileMode",
           "文件模式请直接选择本地文件，示例不会自动填充。",
         ),
       );
@@ -228,10 +228,7 @@ function useBase64Tool() {
       input: createExampleInput(previousConfig.inputMode),
     }));
     toast.success(
-      t(
-        "base64-tool:anIllustrativeElementOfThePreModuleHas",
-        "已填充当前模式的示例内容。",
-      ),
+      t("base64-tool:loadedAnExampleForThisMode", "已填充当前模式的示例内容。"),
     );
   }, [config.inputMode, t]);
 
@@ -308,7 +305,7 @@ function useBase64Tool() {
         setError("");
         toast.success(
           t(
-            "base64-tool:theFileHasBeenImportedAndTheResults",
+            "base64-tool:fileImportedTheResultWillUpdateIn",
             "文件已导入，结果将在当前页面内存中即时更新。",
           ),
         );
@@ -320,7 +317,7 @@ function useBase64Tool() {
         const message =
           nextError instanceof Error
             ? nextError.message
-            : t("base64-tool:fileReadingFailed", "文件读取失败。");
+            : t("base64-tool:couldNotReadTheFile", "文件读取失败。");
 
         setFileState({
           file: null,

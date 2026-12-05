@@ -58,10 +58,10 @@ const ResultPanel: FC = () => {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>{t("key-generator:generateResults", "生成结果")}</CardTitle>
+        <CardTitle>{t("key-generator:generatedOutput", "生成结果")}</CardTitle>
         <CardDescription>
           {t(
-            "key-generator:hidesSensitiveContentByDefaultPleaseOpenThe",
+            "key-generator:sensitiveValuesAreHiddenUntilYouChoose",
             "默认隐藏敏感内容；需要查看时请手动开启显示。",
           )}
         </CardDescription>
@@ -83,14 +83,14 @@ const ResultPanel: FC = () => {
         {error && (
           <ToolErrorState
             message={error}
-            title={t("key-generator:generatingFailed", "生成失败")}
+            title={t("key-generator:generationFailed", "生成失败")}
           />
         )}
 
         {!result && !loading && !error && (
           <ToolEmptyState
             description={t(
-              "key-generator:clickGeneratesAfterTheLeftConfirmationConfigurationAnd",
+              "key-generator:chooseSettingsAndClickGenerateResultsStay",
               "左侧确认配置后点击“生成”，结果只会保留在当前页面会话中。",
             )}
             title={t("key-generator:noResultsYet", "还没有生成结果")}
@@ -100,7 +100,7 @@ const ResultPanel: FC = () => {
         {loading && (
           <ToolLoadingState
             message={t(
-              "key-generator:callingTheWebCryptoApiBrowserToGenerate",
+              "key-generator:generatingKeysWithWebCrypto",
               "正在调用浏览器的 Web Crypto API 生成密钥，请稍候。",
             )}
           />
@@ -111,7 +111,7 @@ const ResultPanel: FC = () => {
             <Alert>
               <AlertTitle>
                 {t(
-                  "key-generator:currentResultWillNotBeSavedAutomatically",
+                  "key-generator:resultsAreNotSavedAutomatically",
                   "当前结果不会自动保存",
                 )}
               </AlertTitle>
@@ -146,8 +146,8 @@ const ResultPanel: FC = () => {
                           variant={output.sensitive ? "secondary" : "outline"}
                         >
                           {output.sensitive
-                            ? t("key-generator:sensitiveContent", "敏感内容")
-                            : t("key-generator:publicContent", "可公开内容")}
+                            ? t("key-generator:sensitive", "敏感内容")
+                            : t("key-generator:public", "可公开内容")}
                         </Badge>
                       </div>
                       <p className="text-sm text-muted-foreground">
@@ -193,11 +193,11 @@ const ResultPanel: FC = () => {
                       <span>
                         {showSensitiveData
                           ? t(
-                              "key-generator:sensitivityIsCurrentlyShownAndAttentionIsPaid",
+                              "key-generator:sensitiveValuesAreVisibleOnScreen",
                               "当前已显示敏感内容，请注意周围环境与录屏。",
                             )
                           : t(
-                              "key-generator:theOriginalResultIsStillUsedForCopying",
+                              "key-generator:copyAndDownloadUseTheOriginalValue",
                               "当前为隐藏状态，复制和下载仍会使用原始结果。",
                             )}
                       </span>

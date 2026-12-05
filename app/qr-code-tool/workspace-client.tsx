@@ -25,7 +25,7 @@ function QrCodeToolWorkspaceContent({
           "二维码在线生成与解析工具",
         ),
         description: t(
-          "qr-code-tool:supportsLocalGenerationOfTextWebSitesWi",
+          "qr-code-tool:generateAndScanTextUrlWiFi",
           "支持文本、网址、Wi-Fi、电话、短信和邮箱二维码的本地生成、Logo 美化、透明背景导出与图片解析。",
         ),
       }}

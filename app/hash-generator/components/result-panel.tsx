@@ -59,10 +59,10 @@ const ResultPanel: FC = () => {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>{t("hash-generator:generateResults", "生成结果")}</CardTitle>
+        <CardTitle>{t("hash-generator:generatedOutput", "生成结果")}</CardTitle>
         <CardDescription>
           {t(
-            "hash-generator:supportsCopyingDownloadingAndDisplaysItemByItem",
+            "hash-generator:copyOrDownloadTheResultsEnterAn",
             "支持复制、下载，并在提供原哈希值时显示逐项比对结果。",
           )}
         </CardDescription>
@@ -72,14 +72,14 @@ const ResultPanel: FC = () => {
         {error && (
           <ToolErrorState
             message={error}
-            title={t("hash-generator:generatingFailed", "生成失败")}
+            title={t("hash-generator:generationFailed", "生成失败")}
           />
         )}
 
         {!result && !loading && !error && (
           <ToolEmptyState
             description={t(
-              "hash-generator:leftConfirmsInputAndAlgorithmsAndClickGenerates",
+              "hash-generator:chooseAnInputAndAlgorithmThenSelect",
               "左侧确认输入和算法后点击“生成”，结果只会保留在当前页面会话中。",
             )}
             title={t("hash-generator:noResultsYet", "还没有生成结果")}
@@ -94,8 +94,8 @@ const ResultPanel: FC = () => {
               {
                 val:
                   config.mode === "hmac"
-                    ? t("hmac2", "HMAC")
-                    : t("key199", "结果"),
+                    ? "HMAC"
+                    : t("hash-generator:result", "结果"),
               },
             )}
           />
@@ -106,7 +106,7 @@ const ResultPanel: FC = () => {
             <Alert>
               <AlertTitle>
                 {t(
-                  "hash-generator:currentResultWillNotBeSavedAutomatically",
+                  "hash-generator:resultsAreNotSavedAutomatically",
                   "当前结果不会自动保存",
                 )}
               </AlertTitle>
@@ -124,18 +124,18 @@ const ResultPanel: FC = () => {
 
             <div className="rounded-xl border p-4">
               <div className="text-sm font-medium">
-                {t("hash-generator:enterMetaInformation", "输入元信息")}
+                {t("hash-generator:inputDetails", "输入元信息")}
               </div>
               <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
                 <div>
                   <div className="text-muted-foreground">
-                    {t("hash-generator:calculatingMode", "计算模式")}
+                    {t("hash-generator:mode", "计算模式")}
                   </div>
                   <div>{getModeLabel(result.mode)}</div>
                 </div>
                 <div>
                   <div className="text-muted-foreground">
-                    {t("hash-generator:typeOfInput", "输入类型")}
+                    {t("hash-generator:inputFormat", "输入类型")}
                   </div>
                   <div>
                     {result.inputType === "text"
@@ -152,7 +152,7 @@ const ResultPanel: FC = () => {
                 {typeof result.textLength === "number" && (
                   <div>
                     <div className="text-muted-foreground">
-                      {t("hash-generator:textCharacters", "文本字符数")}
+                      {t("hash-generator:textLength", "文本字符数")}
                     </div>
                     <div>{result.textLength}</div>
                   </div>
@@ -182,7 +182,7 @@ const ResultPanel: FC = () => {
                     </div>
                     <div>
                       <div className="text-muted-foreground">
-                        {t("hash-generator:lastModifiedTime", "最后修改时间")}
+                        {t("hash-generator:lastModified", "最后修改时间")}
                       </div>
                       <div>
                         {formatLastModified(result.file.lastModified, t)}
@@ -204,15 +204,12 @@ const ResultPanel: FC = () => {
                       </Badge>
                       {output.compareStatus === "match" && (
                         <span className="text-sm text-emerald-600">
-                          {t("hash-generator:checkingTheSame", "校验一致")}
+                          {t("hash-generator:match", "校验一致")}
                         </span>
                       )}
                       {output.compareStatus === "mismatch" && (
                         <span className="text-sm text-red-600">
-                          {t(
-                            "hash-generator:checksAreInconsistent",
-                            "校验不一致",
-                          )}
+                          {t("hash-generator:mismatch", "校验不一致")}
                         </span>
                       )}
                     </div>
@@ -252,7 +249,7 @@ const ResultPanel: FC = () => {
                 {output.compareTarget && (
                   <div className="space-y-1 rounded-lg bg-muted/50 p-3 text-xs">
                     <div className="text-muted-foreground">
-                      {t("hash-generator:verifyTarget", "校验目标")}
+                      {t("hash-generator:expectedDigest", "校验目标")}
                     </div>
                     <div className="font-mono break-all">
                       {output.compareTarget}

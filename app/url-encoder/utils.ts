@@ -178,7 +178,7 @@ export function createUrlEncoderMessages(t: TFunction) {
       label: t("url-encoder:fullUrl", "完整 URL"),
       value: "full-url",
       description: t(
-        "url-encoder:fitsToHandleCompleteLinksEchoAddressesAnd",
+        "url-encoder:processAnEntireLinkCallbackOrRedirect",
         "适合处理完整链接、回调地址和跳转 URL，可做整段编解码与结构解析。",
       ),
     },
@@ -186,7 +186,7 @@ export function createUrlEncoderMessages(t: TFunction) {
       label: t("url-encoder:parameterValue", "参数值"),
       value: "component",
       description: t(
-        "url-encoder:suitsForIndividualQueryValueRedactUriOr",
+        "url-encoder:encodeOrDecodeASingleQueryValue",
         "适合处理单个 query value、redirect_uri 或 path 片段，对应 `encodeURIComponent` / `decodeURIComponent`。",
       ),
     },
@@ -194,7 +194,7 @@ export function createUrlEncoderMessages(t: TFunction) {
       label: "Query String",
       value: "query-string",
       description: t(
-        "url-encoder:suitsForInterpretingA1B2These",
+        "url-encoder:parseAQuerySuchAsA1",
         "适合解析 `a=1&b=2` 这类参数串，保留重复 key 和空值参数。",
       ),
     },
@@ -205,7 +205,7 @@ export function createUrlEncoderMessages(t: TFunction) {
       label: t("url-encoder:encoding", "编码"),
       value: "encode",
       description: t(
-        "url-encoder:executeTheUrlCodeAccordingToTheCurrent",
+        "url-encoder:encodeTheInputUsingTheSelectedMode",
         "根据当前模式执行 URL 编码，适合回调地址、嵌套参数和跳转链接。",
       ),
     },
@@ -213,7 +213,7 @@ export function createUrlEncoderMessages(t: TFunction) {
       label: t("url-encoder:decoding", "解码"),
       value: "decode",
       description: t(
-        "url-encoder:revertsTheColonCodeContentToReadableText",
+        "url-encoder:decodePercentEncodedTextAndOptionallyTreat",
         "将百分号编码内容还原为可读文本，并根据选项处理 `+` 号。",
       ),
     },
@@ -221,7 +221,7 @@ export function createUrlEncoderMessages(t: TFunction) {
       label: t("url-encoder:parsing", "解析"),
       value: "parse",
       description: t(
-        "url-encoder:disassembleCompleteUrlsOrQueryParametersOutputStructured",
+        "url-encoder:inspectAUrlOrQueryStringAnd",
         "拆解完整 URL 或 Query 参数，输出结构化结果和重组后的内容。",
       ),
     },
@@ -230,20 +230,20 @@ export function createUrlEncoderMessages(t: TFunction) {
   function createDecodeErrorMessage(mode: UrlToolInputMode) {
     if (mode === "full-url") {
       return t(
-        "url-encoder:theCurrentContentIsNotAValidWhole",
+        "url-encoder:invalidUrlEncodingCheckForIncompleteXx",
         "当前内容不是合法的整段 URL 编码，请检查是否存在不完整的 `%XX` 片段。",
       );
     }
 
     if (mode === "component") {
       return t(
-        "url-encoder:theCurrentContentIsNotAValidParameter",
+        "url-encoder:invalidParameterEncodingCheckXxSequencesOr",
         "当前内容不是合法的参数值编码，请检查是否存在不完整的 `%XX` 片段，或当前模式是否应该改为“完整 URL”。",
       );
     }
 
     return t(
-      "url-encoder:theCurrentQueryStringContainsInvalidEncodedSegments",
+      "url-encoder:invalidQueryEncodingCheckXxSequencesAnd",
       "当前 Query String 中包含不合法的编码片段，请检查 `%XX` 是否完整，或根据需要开启 `+` 号转空格。",
     );
   }
@@ -285,7 +285,7 @@ export function createUrlEncoderMessages(t: TFunction) {
     if (!trimmed) {
       throw new Error(
         t(
-          "url-encoder:enterTheUrlOrParameterContentThatYou",
+          "url-encoder:enterAUrlOrParameterValue",
           "请输入需要处理的 URL 或参数内容。",
         ),
       );
@@ -294,7 +294,7 @@ export function createUrlEncoderMessages(t: TFunction) {
     if (!ABSOLUTE_URL_PATTERN.test(trimmed)) {
       throw new Error(
         t(
-          "url-encoder:fullUrlResolvesOnlyAbsoluteAddressesWithProtocols",
+          "url-encoder:enterAnAbsoluteUrlWithAScheme",
           "完整 URL 解析当前仅支持带协议的绝对地址，例如 `https://example.com/callback?a=1`。",
         ),
       );
@@ -305,7 +305,7 @@ export function createUrlEncoderMessages(t: TFunction) {
     } catch {
       throw new Error(
         t(
-          "url-encoder:theCurrentContentsAreNotValidlyCompleteUrls",
+          "url-encoder:invalidUrlCheckTheSchemeHostAnd",
           "当前内容不是合法的完整 URL，请检查协议、域名和参数格式。",
         ),
       );
@@ -336,10 +336,7 @@ export function createUrlEncoderMessages(t: TFunction) {
         ? t("url-encoder:parsedParameters", "解析到 {{value0}} 个参数项", {
             value0: queryEntries.length,
           })
-        : t(
-            "url-encoder:noParameterItemIsCurrentlyParsed",
-            "当前没有解析到参数项",
-          ),
+        : t("url-encoder:noParametersFound", "当前没有解析到参数项"),
     ].join("，");
   }
 
@@ -358,7 +355,7 @@ export function createUrlEncoderMessages(t: TFunction) {
     ) {
       warnings.push(
         t(
-          "url-encoder:thisInputLooksLikeTryThatModeIf",
+          "url-encoder:thisInputLooksLikeTryThatMode",
           "当前输入看起来更像“{{value0}}”，如果结果不符合预期，可以切换处理模式后重试。",
           { value0: getDetectedInputTypeLabel(detectedInputType) },
         ),
@@ -372,7 +369,7 @@ export function createUrlEncoderMessages(t: TFunction) {
     ) {
       warnings.push(
         t(
-          "url-encoder:isCurrentlyConsideredAsASpaceInAccordance",
+          "url-encoder:plusSignsWereTreatedAsSpacesDisable",
           "当前已按表单规则将 `+` 视为空格；如果你的目标内容需要保留 `+`，可以关闭该选项后重试。",
         ),
       );
@@ -392,7 +389,7 @@ export function createUrlEncoderMessages(t: TFunction) {
     if (duplicateKeys.size > 0) {
       warnings.push(
         t(
-          "url-encoder:duplicateParameterKeysRetainedInTheirOriginalOrder",
+          "url-encoder:duplicateParameterKeysRetainedInTheirOriginal",
           "检测到重复参数 key：{{value0}}，页面已按原顺序完整保留。",
           { value0: Array.from(duplicateKeys).join("、") },
         ),
@@ -407,18 +404,15 @@ export function createUrlEncoderMessages(t: TFunction) {
 
     if (!input.trim() && input.length === 0) {
       throw new Error(
-        t(
-          "url-encoder:enterTheContentThatYouWantToEncode",
-          "请输入需要编码的内容。",
-        ),
+        t("url-encoder:enterTheContentToEncode", "请输入需要编码的内容。"),
       );
     }
 
     if (config.inputMode === "full-url") {
       return {
-        primaryTitle: t("url-encoder:encodingResults", "编码结果"),
+        primaryTitle: t("url-encoder:encodedResult", "编码结果"),
         primaryDescription: t(
-          "url-encoder:currentlyEncodesTheEntireUrlRuleForComplete",
+          "url-encoder:encodedTheEntireUrlPreservingItsStructural",
           "当前按整段 URL 规则编码，适合完整链接和回调地址，结构字符会尽量保留。",
         ),
         primaryResult: encodeURI(input),
@@ -432,9 +426,9 @@ export function createUrlEncoderMessages(t: TFunction) {
 
     if (config.inputMode === "component") {
       return {
-        primaryTitle: t("url-encoder:encodingResults", "编码结果"),
+        primaryTitle: t("url-encoder:encodedResult", "编码结果"),
         primaryDescription: t(
-          "url-encoder:currentlyEncodedByParameterRuleCorrespondsToEncodeuricompont",
+          "url-encoder:encodedTheParameterValueUsingEncodeuricomponent",
           "当前按参数值规则编码，对应 `encodeURIComponent`，适合单个 query value 或 redirect_uri。",
         ),
         primaryResult: encodeURIComponent(input),
@@ -458,9 +452,9 @@ export function createUrlEncoderMessages(t: TFunction) {
     const rebuiltQuery = encodeQueryEntries(entries);
 
     return {
-      primaryTitle: t("url-encoder:encodingResults", "编码结果"),
+      primaryTitle: t("url-encoder:encodedResult", "编码结果"),
       primaryDescription: t(
-        "url-encoder:currentlyEncodesEachItemAccordingToTheQuery",
+        "url-encoder:encodedQueryKeysAndValuesIndividuallyPreserving",
         "当前按 Query 参数逐项编码，保留重复 key、空值参数和原始参数顺序。",
       ),
       primaryResult: rebuiltQuery,
@@ -475,18 +469,15 @@ export function createUrlEncoderMessages(t: TFunction) {
   function executeDecode(config: UrlToolConfig) {
     if (!config.input.trim() && config.input.length === 0) {
       throw new Error(
-        t(
-          "url-encoder:enterTheContentThatYouWantToDecode",
-          "请输入需要解码的内容。",
-        ),
+        t("url-encoder:enterTheContentToDecode", "请输入需要解码的内容。"),
       );
     }
 
     if (config.inputMode === "full-url") {
       return {
-        primaryTitle: t("url-encoder:decodingResult", "解码结果"),
+        primaryTitle: t("url-encoder:decodedResult", "解码结果"),
         primaryDescription: t(
-          "url-encoder:currentlyDecodesTheEntireUrlRuleToSee",
+          "url-encoder:decodedPercentEncodedCharactersInTheFull",
           "当前按整段 URL 规则解码，适合查看完整链接里的百分号编码内容。",
         ),
         primaryResult: safeDecodeUri(config.input, "full-url", false),
@@ -500,9 +491,9 @@ export function createUrlEncoderMessages(t: TFunction) {
 
     if (config.inputMode === "component") {
       return {
-        primaryTitle: t("url-encoder:decodingResult", "解码结果"),
+        primaryTitle: t("url-encoder:decodedResult", "解码结果"),
         primaryDescription: t(
-          "url-encoder:theCurrentDecodingByParameterRuleIsSuitable",
+          "url-encoder:decodedASingleParameterValueTokenSegment",
           "当前按参数值规则解码，适合处理 redirect_uri、token 片段或单个 query value。",
         ),
         primaryResult: safeDecodeUri(
@@ -526,9 +517,9 @@ export function createUrlEncoderMessages(t: TFunction) {
     const rebuiltQuery = encodeQueryEntries(queryEntries);
 
     return {
-      primaryTitle: t("url-encoder:decodingResult", "解码结果"),
+      primaryTitle: t("url-encoder:decodedResult", "解码结果"),
       primaryDescription: t(
-        "url-encoder:currentlyDecodingItemsByQueryParametersToAllow",
+        "url-encoder:decodedEachQueryKeyAndValue",
         "当前按 Query 参数逐项解码，便于直接查看每个 key / value 的可读内容。",
       ),
       primaryResult,
@@ -544,7 +535,7 @@ export function createUrlEncoderMessages(t: TFunction) {
     if (config.inputMode === "component") {
       throw new Error(
         t(
-          "url-encoder:theParameterValueModeOnlySupportsEncodingOr",
+          "url-encoder:parameterValueModeSupportsEncodingAndDecoding",
           "“参数值”模式仅支持编码或解码，不支持结构解析。",
         ),
       );
@@ -563,9 +554,9 @@ export function createUrlEncoderMessages(t: TFunction) {
         `${url.hash}`;
 
       return {
-        primaryTitle: t("url-encoder:standardUrl", "标准化 URL"),
+        primaryTitle: t("url-encoder:normalizedUrl", "标准化 URL"),
         primaryDescription: t(
-          "url-encoder:currentlyTheFullUrlIsParsedToProduce",
+          "url-encoder:theParsedUrlWithItsStructureAnd",
           "当前按完整 URL 解析后输出标准化链接，并额外展示 URL 结构与 Query 参数。",
         ),
         primaryResult: url.href,
@@ -584,9 +575,9 @@ export function createUrlEncoderMessages(t: TFunction) {
     const rebuiltQuery = encodeQueryEntries(queryEntries);
 
     return {
-      primaryTitle: t("url-encoder:queryParsingResults", "Query 解析结果"),
+      primaryTitle: t("url-encoder:parsedQuery", "Query 解析结果"),
       primaryDescription: t(
-        "url-encoder:queryStringHasNowBeenRemovedToA",
+        "url-encoder:parametersInOriginalOrderIncludingDuplicateKeys",
         "当前已将 Query String 拆解为参数列表，并保留重复 key、空值和原始顺序。",
       ),
       primaryResult: decodeQueryEntriesToText(queryEntries),
@@ -665,25 +656,25 @@ export function createUrlEncoderMessages(t: TFunction) {
           "query-json",
           "Query JSON",
           t(
-            "url-encoder:collapseTheCurrentQueryParameterIntoAJson",
+            "url-encoder:queryParametersAsJsonRepeatedKeysBecome",
             "将当前 Query 参数整理为 JSON 结构；重复 key 会保留为数组。",
           ),
           operationResult.queryJsonText,
         ),
         createOutput(
           "rebuilt-query",
-          t("url-encoder:queryString", "重组后的 Query String"),
+          t("url-encoder:reconstructedQueryString", "重组后的 Query String"),
           t(
-            "url-encoder:queryStringIsRecodedAndCombledOnThe",
+            "url-encoder:theQueryStringRebuiltFromTheParsed",
             "基于当前解析结果重新编码并拼接得到的 Query String。",
           ),
           operationResult.rebuiltQuery,
         ),
         createOutput(
           "rebuilt-url",
-          t("url-encoder:fullRestructuredUrl", "重组后的完整 URL"),
+          t("url-encoder:reconstructedUrl", "重组后的完整 URL"),
           t(
-            "url-encoder:recreatesTheLinksObtainedInFullUrlResolution",
+            "url-encoder:theFullUrlRebuiltWithTheParsed",
             "在完整 URL 解析模式下，基于当前 Query 参数重建得到的链接。",
           ),
           operationResult.rebuiltUrl,

@@ -25,7 +25,7 @@ function Base64ToolWorkspaceContent({
           "Base64 / Base64URL 编解码工具",
         ),
         description: t(
-          "base64-tool:convertTextBase64Base64urlJwtSegmentsDataUrls",
+          "base64-tool:convertTextBase64Base64urlJwtSegmentsData",
           "支持文本、Base64、Base64URL、JWT 片段、Data URL 与文件内容的浏览器本地转换、逐行处理和字节预览。",
         ),
       }}

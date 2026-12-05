@@ -24,7 +24,7 @@ function CronToolWorkspaceContent({
       header={{
         title: t("cron-tool:cronExpressionBuilder", "Cron 表达式生成器"),
         description: t(
-          "cron-tool:generatesASevenFieldCoronExpressionFromA",
+          "cron-tool:buildASevenFieldCronExpressionVisually",
           "通过中文可视化字段生成 7 字段 cron 表达式，也可以解析表达式并回显到界面。",
         ),
         icon: <CalendarClock className="h-5 w-5" />,

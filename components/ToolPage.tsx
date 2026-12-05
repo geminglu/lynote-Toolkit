@@ -3,7 +3,7 @@ import LocalizedPage from "@/components/LocalizedPage";
 import type { Locale } from "@/lib/locale";
 import { localizedTool } from "@/lib/localized-catalog";
 import { readContentMarkdownFile } from "@/lib/markdown";
-import { createSoftwareApplicationJsonLd } from "@/lib/seo";
+import { createSoftwareApplicationJsonLd, type ToolSlug } from "@/lib/seo";
 import { notFound } from "next/navigation";
 const workspaces = {
   "barcode-tool": () => import("@/app/barcode-tool/workspace-client"),
@@ -20,7 +20,7 @@ const workspaces = {
   "rsa-tool": () => import("@/app/rsa-tool/workspace-client"),
   "subnet-calculator": () => import("@/app/subnet-calculator/workspace-client"),
   "url-encoder": () => import("@/app/url-encoder/workspace-client"),
-};
+} satisfies Record<ToolSlug, unknown>;
 export default async function ToolPage({
   slug,
   locale,
@@ -32,7 +32,7 @@ export default async function ToolPage({
   const config = await localizedTool(slug, locale);
   const [{ default: Workspace }, markdownContent] = await Promise.all([
     workspaces[slug as keyof typeof workspaces](),
-    readContentMarkdownFile(config.readmePath, locale),
+    readContentMarkdownFile(slug + "/README.md", locale),
   ]);
   return (
     <LocalizedPage locale={locale} namespace={slug}>

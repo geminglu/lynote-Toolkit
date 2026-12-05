@@ -13,14 +13,8 @@ import type {
 } from "../type";
 import { errorMessage } from "../utils";
 
-export const TOOL_TABS = [
-  { value: "calculate", label: "子网计算" },
-  { value: "split", label: "子网划分" },
-  { value: "check", label: "归属与重叠" },
-  { value: "summary", label: "范围与汇总" },
-] as const;
-
-type ToolTab = (typeof TOOL_TABS)[number]["value"];
+export const TOOL_TABS = ["calculate", "split", "check", "summary"] as const;
+type ToolTab = (typeof TOOL_TABS)[number];
 
 const INITIAL_CALCULATION: CalculationInput = {
   mode: "auto",
@@ -155,11 +149,11 @@ export function useSubnetCalculator() {
   async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value);
-      toast.success(t("subnet-calculator:copyedToClipboard", "已复制到剪贴板"));
+      toast.success(t("subnet-calculator:copiedToClipboard", "已复制到剪贴板"));
     } catch {
       toast.error(
         t(
-          "subnet-calculator:couldNotCloseTemporaryFolderS2",
+          "subnet-calculator:couldNotCopyCheckClipboardPermissionsOr",
           "复制失败，请检查剪贴板权限或手动复制。",
         ),
       );

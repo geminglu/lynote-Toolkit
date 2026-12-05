@@ -148,7 +148,7 @@ export function createBarcodeToolMessages(t: TFunction) {
       label: t("barcode-tool:generateBarcode", "生成条形码"),
       value: "generate",
       description: t(
-        "barcode-tool:chooseAFormatAndEnterContentToPreview",
+        "barcode-tool:chooseAFormatAndEnterContentTo",
         "选择码制并输入内容，实时预览并导出 PNG / SVG。",
       ),
     },
@@ -156,7 +156,7 @@ export function createBarcodeToolMessages(t: TFunction) {
       label: t("barcode-tool:readBarcode", "解析条形码"),
       value: "parse",
       description: t(
-        "barcode-tool:uploadDropOrPasteAnImageToDetect",
+        "barcode-tool:uploadDropOrPasteAnImageTo",
         "上传、拖拽或粘贴条形码图片，自动识别码制和原始值。",
       ),
     },
@@ -166,11 +166,11 @@ export function createBarcodeToolMessages(t: TFunction) {
     code128: {
       label: "CODE128",
       description: t(
-        "barcode-tool:generalPurposeLinearBarcodeForAsciiCharactersCommon",
+        "barcode-tool:generalPurposeLinearBarcodeForAsciiCharacters",
         "通用一维码，支持任意 ASCII 字符，物流和办公最常见。",
       ),
       placeholder: t(
-        "barcode-tool:enterAsciiTextSuchAsAnOrderOr",
+        "barcode-tool:enterAsciiTextSuchAsAnOrder",
         "支持任意 ASCII 字符，例如订单号或批次编码",
       ),
       example: "LYN-128-20260521",
@@ -179,11 +179,11 @@ export function createBarcodeToolMessages(t: TFunction) {
     ean13: {
       label: "EAN-13",
       description: t(
-        "barcode-tool:international13DigitProductCodeWithAnAutomatically",
+        "barcode-tool:international13DigitProductCodeWithAn",
         "13 位国际商品条码，自动计算第 13 位校验位。",
       ),
       placeholder: t(
-        "barcode-tool:enter12DigitsTheCheckDigitIsCalculated",
+        "barcode-tool:enter12DigitsTheCheckDigitIs",
         "请输入 12 位数字（校验位会自动补齐）",
       ),
       example: "690123456789",
@@ -191,7 +191,7 @@ export function createBarcodeToolMessages(t: TFunction) {
       validate: (text) => {
         if (!/^\d{12,13}$/.test(text)) {
           return t(
-            "barcode-tool:ean13Requires12DigitsOr13Including",
+            "barcode-tool:ean13Requires12DigitsOr13",
             "EAN-13 需要 12 位数字内容（也可直接输入 13 位包含校验位）。",
           );
         }
@@ -201,11 +201,11 @@ export function createBarcodeToolMessages(t: TFunction) {
     ean8: {
       label: "EAN-8",
       description: t(
-        "barcode-tool:compactEightDigitProductCodeForSmallPackages",
+        "barcode-tool:compactEightDigitProductCodeForSmall",
         "8 位国际短码，常用于小尺寸包装。",
       ),
       placeholder: t(
-        "barcode-tool:enterSevenDigitsTheCheckDigitIsCalculated",
+        "barcode-tool:enterSevenDigitsTheCheckDigitIs",
         "请输入 7 位数字（校验位会自动补齐）",
       ),
       example: "1234567",
@@ -213,7 +213,7 @@ export function createBarcodeToolMessages(t: TFunction) {
       validate: (text) => {
         if (!/^\d{7,8}$/.test(text)) {
           return t(
-            "barcode-tool:ean8RequiresSevenDigitsOrEightIncluding",
+            "barcode-tool:ean8RequiresSevenDigitsOrEight",
             "EAN-8 需要 7 位数字内容（也可直接输入 8 位包含校验位）。",
           );
         }
@@ -223,11 +223,11 @@ export function createBarcodeToolMessages(t: TFunction) {
     upca: {
       label: "UPC-A",
       description: t(
-        "barcode-tool:northAmerican12DigitProductCodeCompatibleWith",
+        "barcode-tool:northAmerican12DigitProductCodeCompatible",
         "12 位北美商品条码，与 EAN-13 兼容。",
       ),
       placeholder: t(
-        "barcode-tool:enter11DigitsTheCheckDigitIsCalculated",
+        "barcode-tool:enter11DigitsTheCheckDigitIs",
         "请输入 11 位数字（校验位会自动补齐）",
       ),
       example: "01234567890",
@@ -235,7 +235,7 @@ export function createBarcodeToolMessages(t: TFunction) {
       validate: (text) => {
         if (!/^\d{11,12}$/.test(text)) {
           return t(
-            "barcode-tool:upcARequires11DigitsOr12Including",
+            "barcode-tool:upcARequires11DigitsOr12",
             "UPC-A 需要 11 位数字内容（也可直接输入 12 位包含校验位）。",
           );
         }
@@ -245,11 +245,11 @@ export function createBarcodeToolMessages(t: TFunction) {
     upce: {
       label: "UPC-E",
       description: t(
-        "barcode-tool:compactFormOfUpcAUsedOnSmall",
+        "barcode-tool:compactFormOfUpcAUsedOn",
         "UPC-A 的 6 位压缩形式，适合小型包装。",
       ),
       placeholder: t(
-        "barcode-tool:enterSevenDigitsOrEightIncludingTheCheck",
+        "barcode-tool:enterSevenDigitsOrEightIncludingThe",
         "请输入 7 位数字（也可输入 8 位包含校验位）",
       ),
       example: "0123456",
@@ -257,7 +257,7 @@ export function createBarcodeToolMessages(t: TFunction) {
       validate: (text) => {
         if (!/^\d{7,8}$/.test(text)) {
           return t(
-            "barcode-tool:upcERequiresSevenDigitsOrEightIncluding",
+            "barcode-tool:upcERequiresSevenDigitsOrEight",
             "UPC-E 需要 7 位数字内容（也可直接输入 8 位包含校验位）。",
           );
         }
@@ -267,7 +267,7 @@ export function createBarcodeToolMessages(t: TFunction) {
     code39: {
       label: "Code 39",
       description: t(
-        "barcode-tool:industrialLinearBarcodeSupportingUppercaseLettersDigitsAnd",
+        "barcode-tool:industrialLinearBarcodeSupportingUppercaseLettersDigits",
         "工业常用一维码，支持大写字母、数字和少量符号。",
       ),
       placeholder: t(
@@ -279,7 +279,7 @@ export function createBarcodeToolMessages(t: TFunction) {
       validate: (text) => {
         if (!/^[0-9A-Z\-. $/+%*]+$/.test(text)) {
           return t(
-            "barcode-tool:code39AcceptsUppercaseLettersDigitsSpacesAnd",
+            "barcode-tool:code39AcceptsUppercaseLettersDigitsSpaces",
             "Code 39 仅支持大写字母、数字和 -.$/+%* 空格等基本字符。",
           );
         }
@@ -289,7 +289,7 @@ export function createBarcodeToolMessages(t: TFunction) {
     code93: {
       label: "Code 93",
       description: t(
-        "barcode-tool:aCompactExtensionOfCode39ForIndustrial",
+        "barcode-tool:aCompactExtensionOfCode39For",
         "对 Code 39 的扩展，编码更紧凑，常用于工业环境。",
       ),
       placeholder: t(
@@ -306,7 +306,7 @@ export function createBarcodeToolMessages(t: TFunction) {
         "14 位物流外箱条码，必须为定长数字。",
       ),
       placeholder: t(
-        "barcode-tool:enter13DigitsTheCheckDigitIsCalculated",
+        "barcode-tool:enter13DigitsTheCheckDigitIs",
         "请输入 13 位数字（校验位会自动补齐）",
       ),
       example: "1234567890123",
@@ -314,7 +314,7 @@ export function createBarcodeToolMessages(t: TFunction) {
       validate: (text) => {
         if (!/^\d{13,14}$/.test(text)) {
           return t(
-            "barcode-tool:itf14Requires13DigitsOr14Including",
+            "barcode-tool:itf14Requires13DigitsOr14",
             "ITF-14 需要 13 位数字内容（也可直接输入 14 位包含校验位）。",
           );
         }
@@ -324,7 +324,7 @@ export function createBarcodeToolMessages(t: TFunction) {
     interleaved2of5: {
       label: "Interleaved 2 of 5",
       description: t(
-        "barcode-tool:highDensityNumericBarcodeForWarehousesAndTickets",
+        "barcode-tool:highDensityNumericBarcodeForWarehousesAnd",
         "高密度数字一维码，常用于仓储和票据。",
       ),
       placeholder: t(
@@ -336,13 +336,13 @@ export function createBarcodeToolMessages(t: TFunction) {
       validate: (text) => {
         if (!/^\d+$/.test(text)) {
           return t(
-            "barcode-tool:interleaved2Of5SupportsNumbersOnly",
+            "barcode-tool:interleaved2Of5AcceptsDigitsOnly",
             "Interleaved 2 of 5 仅支持数字。",
           );
         }
         if (text.length % 2 !== 0) {
           return t(
-            "barcode-tool:theLengthOfInterleaved2Of5Is",
+            "barcode-tool:enterAnEvenNumberOfDigitsAdd",
             "Interleaved 2 of 5 长度需为偶数，建议补齐前导 0。",
           );
         }
@@ -352,11 +352,11 @@ export function createBarcodeToolMessages(t: TFunction) {
     codabar: {
       label: "Codabar",
       description: t(
-        "barcode-tool:traditionalOneDimensionalCodeInMedicineInventoryStarting",
+        "barcode-tool:linearBarcodeUsedInHealthcareAndInventory",
         "医学、库存领域的传统一维码，以 A-D 字符作为起止符。",
       ),
       placeholder: t(
-        "barcode-tool:forExampleA12345678bWithTheInitialsAD",
+        "barcode-tool:forExampleA12345678bStartAndEndWith",
         "例如 A12345678B，首尾字母为 A-D",
       ),
       example: "A12345678B",
@@ -364,7 +364,7 @@ export function createBarcodeToolMessages(t: TFunction) {
       validate: (text) => {
         if (!/^[A-D][0-9\-$:/.+]*[A-D]$/.test(text)) {
           return t(
-            "barcode-tool:codabarNeedsToStartWithADCharacters",
+            "barcode-tool:codabarRequiresADAtBothEnds",
             "Codabar 需要以 A-D 字符作为起止符，中间可包含数字和 -$:/.+ 等符号。",
           );
         }
@@ -374,11 +374,11 @@ export function createBarcodeToolMessages(t: TFunction) {
     datamatrix: {
       label: "DataMatrix",
       description: t(
-        "barcode-tool:square2dCodeHighDensityIndustrialMarkingsAnd",
+        "barcode-tool:highDensitySquareCodeForIndustrialLabels",
         "正方形二维码，密度高，工业标识与零部件追溯常用。",
       ),
       placeholder: t(
-        "barcode-tool:supportsTextUrlSerialNumbersEtc",
+        "barcode-tool:enterTextAUrlOrASerial",
         "支持文本、URL、序列号等任意内容",
       ),
       example: "https://lynote.dev/docs/datamatrix",
@@ -387,11 +387,11 @@ export function createBarcodeToolMessages(t: TFunction) {
     pdf417: {
       label: "PDF417",
       description: t(
-        "barcode-tool:barStackedTwoDimensionalCodesUsuallyInDocuments",
+        "barcode-tool:stackedBarcodeUsedOnIdentityCardsBoarding",
         "条形堆叠式二维码，常见于证件、登机牌和发票。",
       ),
       placeholder: t(
-        "barcode-tool:supportMediumLengthTextAndBinaryData",
+        "barcode-tool:supportsTextAndBinaryData",
         "支持中等长度文本与二进制数据",
       ),
       example: "Lynote Toolkit PDF417 示例内容",
@@ -400,11 +400,11 @@ export function createBarcodeToolMessages(t: TFunction) {
     azteccode: {
       label: "Aztec",
       description: t(
-        "barcode-tool:theCentralLocationIsATwoDimensionalCode",
+        "barcode-tool:centerAlignedCodeUsedForTicketsAnd",
         "中心定位的二维码，票务与公共交通使用广泛。",
       ),
       placeholder: t(
-        "barcode-tool:supportsAnyTextIncludingUrl",
+        "barcode-tool:enterAnyTextOrUrl",
         "支持任意文本，包括 URL",
       ),
       example: "https://lynote.dev/docs/aztec",
@@ -427,7 +427,7 @@ export function createBarcodeToolMessages(t: TFunction) {
       label: "PNG",
       value: "png",
       description: t(
-        "barcode-tool:fitsForScreenshotsOfficeDocumentsAndMostLabel",
+        "barcode-tool:goodForScreenshotsDocumentsAndPrintedLabels",
         "适合截图、办公文档和大多数标签打印。",
       ),
     },
@@ -435,7 +435,7 @@ export function createBarcodeToolMessages(t: TFunction) {
       label: "SVG",
       value: "svg",
       description: t(
-        "barcode-tool:noLossVectorSuitableForContinuedDesignEditing",
+        "barcode-tool:scalableVectorFormatForEditingOrHigh",
         "无损矢量，适合继续设计编辑或高精度打印。",
       ),
     },
@@ -448,15 +448,15 @@ export function createBarcodeToolMessages(t: TFunction) {
       label: t("barcode-tool:below", "下方"),
       value: "below",
       description: t(
-        "barcode-tool:theMostCommonReadablePositionIsTheSame",
+        "barcode-tool:standardPositionForTextOnPrintedLabels",
         "最常见的可读字位置，与多数扫码标签一致。",
       ),
     },
     {
-      label: t("barcode-tool:top", "上方"),
+      label: t("barcode-tool:above", "上方"),
       value: "above",
       description: t(
-        "barcode-tool:aLabelLayoutSuitableForATitleOr",
+        "barcode-tool:usefulForLabelsWithAHeadingOr",
         "适合带标题或品牌信息的标签布局。",
       ),
     },
@@ -469,31 +469,31 @@ export function createBarcodeToolMessages(t: TFunction) {
       label: t("barcode-tool:default", "默认"),
       value: "N",
       description: t(
-        "barcode-tool:horizontalDirectionStandardRecognitionAngle",
+        "barcode-tool:horizontalStandardScanningAngle",
         "水平方向，标准识别角度。",
       ),
     },
     {
-      label: t("barcode-tool:clockwise90", "顺时针 90°"),
+      label: t("barcode-tool:label90Clockwise", "顺时针 90°"),
       value: "R",
       description: t(
-        "barcode-tool:fitsToVerticalLabelsOrSideStickers",
+        "barcode-tool:forVerticalOrSideFacingLabels",
         "适合竖向标签或侧贴。",
       ),
     },
     {
-      label: t("barcode-tool:counterclockwise90", "逆时针 90°"),
+      label: t("barcode-tool:label90Counterclockwise", "逆时针 90°"),
       value: "L",
       description: t(
-        "barcode-tool:fitsToReverseVerticalLabels",
+        "barcode-tool:forLabelsFacingTheOppositeDirection",
         "适合反向竖向标签。",
       ),
     },
     {
-      label: t("barcode-tool:invert180", "倒置 180°"),
+      label: t("barcode-tool:label180", "倒置 180°"),
       value: "I",
       description: t(
-        "barcode-tool:forSpecialSweepDirectionsTheScannerTestIs",
+        "barcode-tool:testTheOrientationWithTheIntendedScanner",
         "用于特殊扫码方向，需配合扫码器测试。",
       ),
     },
@@ -541,7 +541,7 @@ export function createBarcodeToolMessages(t: TFunction) {
     if (config.transparentBackground) {
       warnings.push(
         t(
-          "barcode-tool:aTransparentBackgroundIsCurrentlyInPlaceAnd",
+          "barcode-tool:placeTransparentBarcodesOnALightSolid",
           "当前启用了透明背景，建议放在纯色浅底上使用，避免扫码区域识别失败。",
         ),
       );
@@ -550,7 +550,7 @@ export function createBarcodeToolMessages(t: TFunction) {
     if (config.scale < 2) {
       warnings.push(
         t(
-          "barcode-tool:multipliersAreLowAndDifficultiesMayBeIdentified",
+          "barcode-tool:theScaleMayBeTooSmallFor",
           "缩放倍数偏低，打印或远距离扫码时可能识别困难。",
         ),
       );
@@ -559,7 +559,7 @@ export function createBarcodeToolMessages(t: TFunction) {
     if (meta.linear && config.height < 8) {
       warnings.push(
         t(
-          "barcode-tool:oneDimensionalAltitudeIsLowAndItIs",
+          "barcode-tool:useABarHeightOfAtLeast",
           "一维码高度偏低，建议保持 10 以上以方便扫码枪从不同角度读取。",
         ),
       );
@@ -568,7 +568,7 @@ export function createBarcodeToolMessages(t: TFunction) {
     if (config.rotate !== "N") {
       warnings.push(
         t(
-          "barcode-tool:partOfTheCodeScannerAfterRotationIs",
+          "barcode-tool:testRotatedLabelsWithTheIntendedScanner",
           "旋转后部分扫码器仍按水平识别，请提前在目标设备上测试方向。",
         ),
       );
@@ -587,7 +587,7 @@ export function createBarcodeToolMessages(t: TFunction) {
 
     if (!trimmed) {
       throw new Error(
-        t("barcode-tool:enterTheBarCodeContent", "请输入条形码内容。"),
+        t("barcode-tool:enterTheBarcodeContent", "请输入条形码内容。"),
       );
     }
 
@@ -608,7 +608,7 @@ export function createBarcodeToolMessages(t: TFunction) {
         error instanceof Error
           ? error.message
           : t(
-              "barcode-tool:theCurrentContentDoesNotMeetTheRequirements",
+              "barcode-tool:theContentDoesNotMatchTheSelected",
               "当前内容不符合所选码制的要求。",
             );
       throw new Error(
@@ -646,7 +646,10 @@ export function createBarcodeToolMessages(t: TFunction) {
 
         reject(
           new Error(
-            t("barcode-tool:canNotGetMessageSS", "图片读取失败，请重试。"),
+            t(
+              "barcode-tool:couldNotReadTheImageTryAgain",
+              "图片读取失败，请重试。",
+            ),
           ),
         );
       };
@@ -654,7 +657,10 @@ export function createBarcodeToolMessages(t: TFunction) {
       reader.onerror = () => {
         reject(
           new Error(
-            t("barcode-tool:canNotGetMessageSS", "图片读取失败，请重试。"),
+            t(
+              "barcode-tool:couldNotReadTheImageTryAgain",
+              "图片读取失败，请重试。",
+            ),
           ),
         );
       };
@@ -675,7 +681,7 @@ export function createBarcodeToolMessages(t: TFunction) {
         reject(
           new Error(
             t(
-              "barcode-tool:couldNotCloseTemporaryFolderS",
+              "barcode-tool:couldNotLoadTheImageCheckIts",
               "图片无法正常加载，请确认文件格式是否正确。",
             ),
           ),
@@ -704,7 +710,7 @@ export function createBarcodeToolMessages(t: TFunction) {
       if (!context) {
         throw new Error(
           t(
-            "barcode-tool:theCurrentBrowserCannotCreateAnImageTo",
+            "barcode-tool:theBrowserCouldNotInitializeImageDecoding",
             "当前浏览器无法创建图像解析上下文。",
           ),
         );
@@ -740,7 +746,7 @@ export function createBarcodeToolMessages(t: TFunction) {
     if (file.size > MAX_PARSE_FILE_SIZE) {
       throw new Error(
         t(
-          "barcode-tool:thisImageExceedsCompressItAndTryAgain",
+          "barcode-tool:thisImageExceedsCompressItAndTry",
           "当前图片超过 {{value0}}，请压缩后再试。",
           { value0: formatFileSize(MAX_PARSE_FILE_SIZE) },
         ),
@@ -762,13 +768,13 @@ export function createBarcodeToolMessages(t: TFunction) {
         error instanceof Error
           ? error.message
           : t(
-              "barcode-tool:doNotRecognizeBarCodesInTheCurrent",
+              "barcode-tool:noBarcodeDetectedTryAClearerScreenshot",
               "未在当前图片中识别到条形码，请尝试更清晰的截图或原图。",
             );
       throw new Error(
         message ||
           t(
-            "barcode-tool:noBarCodeIsRecognizedTryAClearer",
+            "barcode-tool:noBarcodeDetectedTryAClearerImage",
             "未识别到条形码，请尝试更清晰的图片。",
           ),
       );
@@ -779,7 +785,7 @@ export function createBarcodeToolMessages(t: TFunction) {
     if (prepared.width < 200 || prepared.height < 200) {
       warnings.push(
         t(
-          "barcode-tool:theCurrentPhotoResolutionIsLowTheIdentification",
+          "barcode-tool:lowResolutionImagesCanBeDifficultTo",
           "当前图片分辨率偏低，识别可能不稳定，建议上传更清晰的原图。",
         ),
       );

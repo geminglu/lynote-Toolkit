@@ -77,7 +77,7 @@ export const ResultTable: FC<PropsType> = ({
             onClick={() => void copy(copyRows.join("\n"))}
           >
             <Copy aria-hidden="true" />
-            {t("subnet-calculator:copyThisPageCidr", "复制本页 CIDR")}
+            {t("subnet-calculator:copyCidrsOnThisPage", "复制本页 CIDR")}
           </Button>
         )}
       </div>
@@ -161,9 +161,10 @@ export const ResultTable: FC<PropsType> = ({
             className="text-sm wrap-anywhere text-muted-foreground"
             aria-live="polite"
           >
-            {t("subnet-calculator:article", "第")}
-            {current.toString()} / {pages.toString()}
-            {t("subnet-calculator:page", "页")}
+            {t("subnet-calculator:pageOf", "第 {{current}} / {{pages}} 页", {
+              current: current.toString(),
+              pages: pages.toString(),
+            })}
           </p>
           <nav
             className="flex flex-wrap gap-2"
@@ -178,7 +179,7 @@ export const ResultTable: FC<PropsType> = ({
               disabled={current === ONE}
               onClick={() => goTo(ONE)}
             >
-              {t("subnet-calculator:homePage", "首页")}
+              {t("subnet-calculator:first", "首页")}
             </Button>
             <Button
               type="button"
@@ -187,7 +188,7 @@ export const ResultTable: FC<PropsType> = ({
               disabled={current === ONE}
               onClick={() => goTo(current - ONE)}
             >
-              {t("subnet-calculator:previousPage", "上一页")}
+              {t("subnet-calculator:previous", "上一页")}
             </Button>
             <Button
               type="button"
@@ -196,7 +197,7 @@ export const ResultTable: FC<PropsType> = ({
               disabled={current === pages}
               onClick={() => goTo(current + ONE)}
             >
-              {t("subnet-calculator:nextPage", "下一页")}
+              {t("subnet-calculator:next", "下一页")}
             </Button>
             <Button
               type="button"
@@ -205,7 +206,7 @@ export const ResultTable: FC<PropsType> = ({
               disabled={current === pages}
               onClick={() => goTo(pages)}
             >
-              {t("subnet-calculator:lastPage", "末页")}
+              {t("subnet-calculator:last", "末页")}
             </Button>
           </nav>
           <form
@@ -220,7 +221,7 @@ export const ResultTable: FC<PropsType> = ({
             }}
           >
             <Label htmlFor={jumpId}>
-              {t("subnet-calculator:jumpPageNumbers", "跳转页码")}
+              {t("subnet-calculator:pageNumber", "跳转页码")}
             </Label>
             <Input
               id={jumpId}
@@ -235,12 +236,12 @@ export const ResultTable: FC<PropsType> = ({
               }}
             />
             <Button type="submit" size="sm" variant="outline">
-              {t("subnet-calculator:jump", "跳转")}
+              {t("subnet-calculator:go", "跳转")}
             </Button>
             {jumpError && (
               <p role="alert" className="w-full text-sm text-destructive">
                 {t(
-                  "subnet-calculator:pleaseEnterAValidPageNumber",
+                  "subnet-calculator:enterAValidPageNumber",
                   "请输入有效的页码。",
                 )}
               </p>

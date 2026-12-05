@@ -25,7 +25,7 @@ function BarcodeToolWorkspaceContent({
           "条形码在线生成与解析工具",
         ),
         description: t(
-          "barcode-tool:generateAndReadCode128EanUpcCode39Itf",
+          "barcode-tool:generateAndReadCode128EanUpcCode39",
           "支持 CODE128、EAN、UPC、Code39、ITF-14、DataMatrix、PDF417、Aztec 等码制的浏览器本地生成、PNG/SVG 导出与图片识别。",
         ),
       }}

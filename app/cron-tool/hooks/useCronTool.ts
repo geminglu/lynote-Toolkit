@@ -104,7 +104,7 @@ function useCronTool() {
       toast.error(
         result.issues[0]?.message ??
           t(
-            "cron-tool:parsingFailedCheckTheExpression",
+            "cron-tool:couldNotParseTheExpressionCheckIts",
             "解析失败，请检查表达式。",
           ),
       );
@@ -114,7 +114,7 @@ function useCronTool() {
     setState(result.state);
     setIssues(result.issues);
     toast.success(
-      t("cron-tool:parsedAndReturnedToTheInterface", "已解析并回显到界面。"),
+      t("cron-tool:expressionLoadedIntoTheEditor", "已解析并回显到界面。"),
     );
   }, [parseCronExpression, state.expression, t]);
 
@@ -195,10 +195,7 @@ function useCronTool() {
       if (!result.ok) {
         setIssues(result.issues);
         toast.error(
-          t(
-            "cron-tool:failedToPresetExpressionResolution",
-            "预设表达式解析失败。",
-          ),
+          t("cron-tool:couldNotParseThePreset", "预设表达式解析失败。"),
         );
         return;
       }
@@ -216,9 +213,7 @@ function useCronTool() {
 
   const copyExpression = useCallback(async () => {
     await copyToClipboard(generatedExpression);
-    toast.success(
-      t("cron-tool:theCronExpressionHasBeenCopied", "已复制 cron 表达式。"),
-    );
+    toast.success(t("cron-tool:cronExpressionCopied", "已复制 cron 表达式。"));
   }, [generatedExpression, t]);
 
   const value = useMemo(

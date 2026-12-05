@@ -61,13 +61,13 @@ const LanguageCombobox: FC<LanguageComboboxProps> = ({
     >
       <ComboboxInput
         id="diff-language"
-        aria-label={t("diff-tool:highlighting", "语法高亮")}
+        aria-label={t("diff-tool:syntaxHighlighting", "语法高亮")}
         className="w-48"
-        placeholder={t("diff-tool:searchLanguage", "搜索语言")}
+        placeholder={t("diff-tool:searchLanguages", "搜索语言")}
       />
       <ComboboxContent>
         <ComboboxEmpty>
-          {t("diff-tool:noLanguageMatches", "没有匹配的语言")}
+          {t("diff-tool:noMatchingLanguages", "没有匹配的语言")}
         </ComboboxEmpty>
         <ComboboxList>
           {(option: DiffLanguageOption, index: number) => (

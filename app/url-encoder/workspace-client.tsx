@@ -23,7 +23,7 @@ function UrlToolWorkspaceContent({
       header={{
         title: t("url-encoder:urlEncoderAndParser", "URL 编码与解析工具"),
         description: t(
-          "url-encoder:encodeDecodeAndInspectUrlsParameterValuesAnd",
+          "url-encoder:encodeDecodeAndInspectUrlsParameterValues",
           "支持完整 URL、参数值和 Query String 的编码、解码与结构解析，适合接口联调、回调地址排查和跳转参数检查。",
         ),
       }}

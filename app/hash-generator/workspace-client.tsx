@@ -21,9 +21,9 @@ function HashGeneratorWorkspaceContent({
     <WorkspaceLayout
       footer={<MarkdownRenderer content={markdownContent} />}
       header={{
-        title: t("hash-generator:hashAndHmacTools", "哈希与 HMAC 工具"),
+        title: t("hash-generator:hashAndHmacTool", "哈希与 HMAC 工具"),
         description: t(
-          "hash-generator:supportsTextAndSingleFileInputCanBe",
+          "hash-generator:computeAndVerifyMultipleHashesOrHmacs",
           "支持文本与单文件输入，可在 Hash 与 HMAC 模式间切换，并在浏览器本地完成多算法计算与校验。",
         ),
       }}

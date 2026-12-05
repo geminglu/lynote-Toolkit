@@ -336,21 +336,21 @@ function getPssSaltLength(config: RsaToolConfig) {
 
 export function createRsaToolMessages(t: TFunction) {
   const RSA_ENCRYPTION_USAGE_LABELS: Record<RsaKeyKind, string[]> = {
-    public: [t("rsa-tool:encryption", "加密")],
+    public: [t("rsa-tool:encrypt", "加密")],
     private: [t("rsa-tool:decrypt", "解密")],
   };
 
   const RSA_SIGNATURE_USAGE_LABELS: Record<RsaKeyKind, string[]> = {
-    public: [t("rsa-tool:checking", "验签")],
-    private: [t("rsa-tool:signature", "签名")],
+    public: [t("rsa-tool:verify", "验签")],
+    private: [t("rsa-tool:sign", "签名")],
   };
 
   const RSA_MODE_OPTIONS: Array<Option<RsaToolMode>> = [
     {
-      label: t("rsa-tool:encryption", "加密"),
+      label: t("rsa-tool:encrypt", "加密"),
       value: "encrypt",
       description: t(
-        "rsa-tool:encryptsShortTextUsingRsaPublicKeyWhich",
+        "rsa-tool:encryptAShortMessageWithAnRsa",
         "使用 RSA 公钥对短文本加密，适合联调和对称密钥封装。",
       ),
     },
@@ -358,31 +358,31 @@ export function createRsaToolMessages(t: TFunction) {
       label: t("rsa-tool:decrypt", "解密"),
       value: "decrypt",
       description: t(
-        "rsa-tool:useRsaPrivateKeyToDecryptTheCurrent",
+        "rsa-tool:decryptWithAnRsaPrivateKeyAnd",
         "使用 RSA 私钥解密当前密文，明文按 UTF-8 文本展示。",
       ),
     },
     {
-      label: t("rsa-tool:signature", "签名"),
+      label: t("rsa-tool:sign", "签名"),
       value: "sign",
       description: t(
-        "rsa-tool:useRsaPrivateKeyToTextSignaturesTo",
+        "rsa-tool:signAMessageWithThePrivateKey",
         "使用 RSA 私钥对文本签名，用于证明来源和完整性。",
       ),
     },
     {
-      label: t("rsa-tool:checking", "验签"),
+      label: t("rsa-tool:verify", "验签"),
       value: "verify",
       description: t(
-        "rsa-tool:checksWhetherTheSignatureFullyMatchesTheOriginal",
+        "rsa-tool:verifyTheSignatureAgainstTheOriginalMessage",
         "使用 RSA 公钥校验签名是否与原文完全匹配。",
       ),
     },
     {
-      label: t("rsa-tool:keyChecking", "密钥检查"),
+      label: t("rsa-tool:inspectKey", "密钥检查"),
       value: "inspect",
       description: t(
-        "rsa-tool:identifyRsaKeyTypesDigitsAndUsableUses",
+        "rsa-tool:identifyTheRsaKeyTypeBitLength",
         "识别 RSA 密钥类型、位数和可用用途，帮助快速排错。",
       ),
     },
@@ -393,7 +393,7 @@ export function createRsaToolMessages(t: TFunction) {
       label: "PEM",
       value: "pem",
       description: t(
-        "rsa-tool:fitsToCopyPastingAndInterconnectsWithOpenssl",
+        "rsa-tool:textFormatForExchangingKeysWithOpenssl",
         "适合复制粘贴和与 OpenSSL、后端框架互通。",
       ),
     },
@@ -401,7 +401,7 @@ export function createRsaToolMessages(t: TFunction) {
       label: "JWK",
       value: "jwk",
       description: t(
-        "rsa-tool:jsonWebKeySuitableForBrowsersAndJose",
+        "rsa-tool:jsonWebKeyForBrowsersAndJose",
         "JSON Web Key，适合浏览器和 JOSE 生态。",
       ),
     },
@@ -416,7 +416,7 @@ export function createRsaToolMessages(t: TFunction) {
       value: "sha-1",
       compatibility: true,
       description: t(
-        "rsa-tool:onlyRecommendedForCompatibilityWithTheOldSystem",
+        "rsa-tool:forCompatibilityWithLegacySystems",
         "仅建议用于兼容旧系统。",
       ),
     },
@@ -428,7 +428,7 @@ export function createRsaToolMessages(t: TFunction) {
         label: "RSASSA-PKCS1-v1_5",
         value: "rsassa-pkcs1-v1_5",
         description: t(
-          "rsa-tool:compatibilityIsGoodAndIsCommonInTraditional",
+          "rsa-tool:widelySupportedByExistingApisAndSigning",
           "兼容性较好，常见于传统接口和开放平台签名。",
         ),
       },
@@ -436,7 +436,7 @@ export function createRsaToolMessages(t: TFunction) {
         label: "RSA-PSS",
         value: "rsa-pss",
         description: t(
-          "rsa-tool:aMoreModernSignatureFormulaRequiresThatSignatures",
+          "rsa-tool:modernSignatureSchemeSigningAndVerificationRequire",
           "更现代的签名方案，需要签名和验签双方 saltLength 一致。",
         ),
       },
@@ -446,7 +446,7 @@ export function createRsaToolMessages(t: TFunction) {
     if (!value.trim()) {
       throw new Error(
         t(
-          "rsa-tool:enterThePasswordOrSignatureThatYouWant",
+          "rsa-tool:enterCiphertextOrASignature",
           "请输入需要处理的密文或签名内容。",
         ),
       );
@@ -458,7 +458,7 @@ export function createRsaToolMessages(t: TFunction) {
       if (!/^[0-9a-fA-F]+$/.test(normalized) || normalized.length % 2 !== 0) {
         throw new Error(
           t(
-            "rsa-tool:hexInputIsNotValidCheckThatIllegal",
+            "rsa-tool:invalidHexUseAnEvenNumberOf",
             "Hex 输入不合法，请检查是否包含非法字符或长度不是偶数。",
           ),
         );
@@ -477,11 +477,11 @@ export function createRsaToolMessages(t: TFunction) {
       throw new Error(
         encoding === "base64"
           ? t(
-              "rsa-tool:base64InputIsInvalidCheckIfThereAre",
+              "rsa-tool:invalidBase64CheckForMissingCharactersOr",
               "Base64 输入不合法，请检查是否有缺失字符或额外空格。",
             )
           : t(
-              "rsa-tool:base64urlInputIsInvalidCheckThatTheWrong",
+              "rsa-tool:invalidBase64urlCheckTheAlphabet",
               "Base64URL 输入不合法，请检查是否使用了错误的字符集。",
             ),
       );
@@ -497,7 +497,7 @@ export function createRsaToolMessages(t: TFunction) {
     if (!matched) {
       throw new Error(
         t(
-          "rsa-tool:thePemFormatIsNotValidPleaseConfirm",
+          "rsa-tool:invalidPemCheckTheOpeningAndClosing",
           "PEM 格式不合法，请确认头尾标记是否完整。",
         ),
       );
@@ -536,7 +536,7 @@ export function createRsaToolMessages(t: TFunction) {
     if (!detectedKind) {
       throw new Error(
         t(
-          "rsa-tool:theCurrentPemTabIsNotSupportedUse",
+          "rsa-tool:unsupportedPemLabelEnterAnRsaPublic",
           "当前 PEM 标签不受支持，请使用 RSA 公钥或私钥内容。",
         ),
       );
@@ -546,11 +546,11 @@ export function createRsaToolMessages(t: TFunction) {
       throw new Error(
         expectedKind === "public"
           ? t(
-              "rsa-tool:thePublicKeyIsRequiredForTheCurrent",
+              "rsa-tool:thisOperationRequiresAPublicKey",
               "当前操作需要公钥，请确认没有误填成私钥。",
             )
           : t(
-              "rsa-tool:theCurrentOperationRequiresAPrivateKeyPlease",
+              "rsa-tool:thisOperationRequiresAPrivateKey",
               "当前操作需要私钥，请确认没有误填成公钥。",
             ),
       );
@@ -612,7 +612,7 @@ export function createRsaToolMessages(t: TFunction) {
     } catch {
       throw new Error(
         t(
-          "rsa-tool:jwkParsingFailedPleaseConfirmThatTheInput",
+          "rsa-tool:invalidJwkCheckTheJsonSyntax",
           "JWK 解析失败，请确认输入的是合法 JSON。",
         ),
       );
@@ -621,7 +621,7 @@ export function createRsaToolMessages(t: TFunction) {
     if (jwk.kty !== "RSA") {
       throw new Error(
         t(
-          "rsa-tool:theCurrentJwkIsNotAnRsaKey",
+          "rsa-tool:expectedAnRsaJwkWithKtySet",
           "当前 JWK 不是 RSA 密钥，请检查 `kty` 是否为 `RSA`。",
         ),
       );
@@ -633,11 +633,11 @@ export function createRsaToolMessages(t: TFunction) {
       throw new Error(
         target.kind === "public"
           ? t(
-              "rsa-tool:theCurrentOperationRequiresAPublicKeyPlease",
+              "rsa-tool:enterAPublicJwkWithoutPrivateKey",
               "当前操作需要公钥，请确认 JWK 中不包含私钥字段。",
             )
           : t(
-              "rsa-tool:theCurrentOperationRequiresAPrivateKeyPlease2",
+              "rsa-tool:enterAPrivateJwkWithAD",
               "当前操作需要私钥，请确认 JWK 中包含 `d` 等私钥字段。",
             ),
       );
@@ -723,7 +723,7 @@ export function createRsaToolMessages(t: TFunction) {
         );
       case "inspect":
         return t(
-          "rsa-tool:theStructuralRecognitionAndUsabilityCheckOfThe",
+          "rsa-tool:keyStructureAndUsagesChecked",
           "已完成当前密钥的结构识别与可用性检查。",
         );
     }
@@ -737,7 +737,7 @@ export function createRsaToolMessages(t: TFunction) {
       t("rsa-tool:keyType", "密钥类型：{{value0}}", {
         value0:
           info.kind === "public"
-            ? t("rsa-tool:publicKeys", "公钥")
+            ? t("rsa-tool:publicKey", "公钥")
             : t("rsa-tool:privateKey", "私钥"),
       }),
       info.pemLabel
@@ -770,7 +770,7 @@ export function createRsaToolMessages(t: TFunction) {
     ) {
       warnings.push(
         t(
-          "rsa-tool:sha1IsRecommendedOnlyForCompatibilityWith",
+          "rsa-tool:useSha1OnlyForLegacyCompatibility",
           "`SHA-1` 仅建议用于兼容旧系统，不建议用于新的安全敏感场景。",
         ),
       );
@@ -782,7 +782,7 @@ export function createRsaToolMessages(t: TFunction) {
     ) {
       warnings.push(
         t(
-          "rsa-tool:sha1IsRecommendedOnlyForCompatibilityWith",
+          "rsa-tool:useSha1OnlyForLegacyCompatibility",
           "`SHA-1` 仅建议用于兼容旧系统，不建议用于新的安全敏感场景。",
         ),
       );
@@ -794,7 +794,7 @@ export function createRsaToolMessages(t: TFunction) {
     ) {
       warnings.push(
         t(
-          "rsa-tool:rsaPssRequiresTheSamePartiesToSign",
+          "rsa-tool:rsaPssRequiresMatchingSaltlengthValuesFor",
           "`RSA-PSS` 需要签名和验签双方保持相同的 `saltLength`。",
         ),
       );
@@ -806,13 +806,13 @@ export function createRsaToolMessages(t: TFunction) {
   function getModePrimaryInputLabel(mode: RsaToolMode) {
     switch (mode) {
       case "encrypt":
-        return t("rsa-tool:explicit", "明文内容");
+        return t("rsa-tool:plaintext", "明文内容");
       case "decrypt":
-        return t("rsa-tool:secretContents", "密文内容");
+        return t("rsa-tool:ciphertext", "密文内容");
       case "sign":
-        return t("rsa-tool:signedOriginal", "签名原文");
+        return t("rsa-tool:messageToSign", "签名原文");
       case "verify":
-        return t("rsa-tool:originalContents", "原文内容");
+        return t("rsa-tool:originalMessage", "原文内容");
       case "inspect":
         return "";
     }
@@ -822,22 +822,22 @@ export function createRsaToolMessages(t: TFunction) {
     switch (mode) {
       case "encrypt":
         return t(
-          "rsa-tool:textWillBeEncryptedUsingUtf8Encoding",
+          "rsa-tool:textIsEncodedAsUtf8Rsa",
           "文本将按 UTF-8 编码加密。RSA 更适合短文本或对称密钥封装。",
         );
       case "decrypt":
         return t(
-          "rsa-tool:pleaseConfirmThatTheCurrentCodeFormatOf",
+          "rsa-tool:matchTheCiphertextEncodingToTheSelected",
           "请确认当前密文的编码格式与左侧选择一致。",
         );
       case "sign":
         return t(
-          "rsa-tool:aSignatureIsCalculatedAgainstTheOriginalText",
+          "rsa-tool:signingAuthenticatesTheMessageItDoesNot",
           "签名针对原文计算，不会生成可逆的明文恢复结果。",
         );
       case "verify":
         return t(
-          "rsa-tool:theSignatureWillBeJudgedUsingBothThe",
+          "rsa-tool:verificationChecksTheOriginalMessagePublicKey",
           "验签会同时使用原文、公钥、签名值和算法参数进行判断。",
         );
       case "inspect":
@@ -849,19 +849,13 @@ export function createRsaToolMessages(t: TFunction) {
     switch (mode) {
       case "encrypt":
       case "verify":
-        return t(
-          "rsa-tool:thePublicKeyIsRequiredForTheCurrent2",
-          "当前操作需要公钥。",
-        );
+        return t("rsa-tool:aPublicKeyIsRequired", "当前操作需要公钥。");
       case "decrypt":
       case "sign":
-        return t(
-          "rsa-tool:theCurrentOperationRequiresAPrivateKey",
-          "当前操作需要私钥。",
-        );
+        return t("rsa-tool:aPrivateKeyIsRequired", "当前操作需要私钥。");
       case "inspect":
         return t(
-          "rsa-tool:supportsPastingRsaPublicOrPrivateKeysThat",
+          "rsa-tool:pasteAPublicOrPrivateRsaKey",
           "支持粘贴 RSA 公钥或私钥，PEM 与 JWK 均可识别。",
         );
     }
@@ -870,7 +864,7 @@ export function createRsaToolMessages(t: TFunction) {
   function assertKeyText(value: string) {
     if (!value.trim()) {
       throw new Error(
-        t("rsa-tool:pleaseEnterTheRsaKeyFirst", "请先输入 RSA 密钥内容。"),
+        t("rsa-tool:enterTheRsaKeyFirst", "请先输入 RSA 密钥内容。"),
       );
     }
   }
@@ -888,7 +882,7 @@ export function createRsaToolMessages(t: TFunction) {
             if (!pemKind) {
               throw new Error(
                 t(
-                  "rsa-tool:theCurrentPemIsNotAnIdentifiableRsa",
+                  "rsa-tool:unrecognizedRsaKeyInPemData",
                   "当前 PEM 不是可识别的 RSA 公钥或私钥。",
                 ),
               );
@@ -904,7 +898,7 @@ export function createRsaToolMessages(t: TFunction) {
             } catch {
               throw new Error(
                 t(
-                  "rsa-tool:jwkParsingFailedPleaseConfirmThatTheInput",
+                  "rsa-tool:invalidJwkCheckTheJsonSyntax",
                   "JWK 解析失败，请确认输入的是合法 JSON。",
                 ),
               );
@@ -913,7 +907,7 @@ export function createRsaToolMessages(t: TFunction) {
             if (jwk.kty !== "RSA") {
               throw new Error(
                 t(
-                  "rsa-tool:theCurrentJwkIsNotAnRsaKey",
+                  "rsa-tool:expectedAnRsaJwkWithKtySet",
                   "当前 JWK 不是 RSA 密钥，请检查 `kty` 是否为 `RSA`。",
                 ),
               );
@@ -945,9 +939,9 @@ export function createRsaToolMessages(t: TFunction) {
       outputs: [
         createOutput({
           id: "inspection",
-          title: t("rsa-tool:keyCheckResults", "密钥检查结果"),
+          title: t("rsa-tool:keyInspection", "密钥检查结果"),
           description: t(
-            "rsa-tool:theDigestCanBeCopiedToTheGroup",
+            "rsa-tool:copyThisSummaryToConfirmTheFormat",
             "可复制这份摘要发给联调同学，快速确认密钥格式、位数和用途。",
           ),
           value: createInspectionText(keyInfo),
@@ -983,10 +977,7 @@ export function createRsaToolMessages(t: TFunction) {
 
     if (!config.plaintext) {
       throw new Error(
-        t(
-          "rsa-tool:enterTheExplicitContentThatYouWantTo",
-          "请输入需要加密的明文内容。",
-        ),
+        t("rsa-tool:enterPlaintextToEncrypt", "请输入需要加密的明文内容。"),
       );
     }
 
@@ -996,7 +987,7 @@ export function createRsaToolMessages(t: TFunction) {
     ) {
       throw new Error(
         t(
-          "rsa-tool:inputTooLongRsaOaepAcceptsUpTo",
+          "rsa-tool:inputTooLongRsaOaepAcceptsUp",
           "当前明文过长，RSA-OAEP / {{value0}} 在 {{value1}}-bit 密钥下最多支持 {{value2}} bytes。",
           {
             value0: getHashLabel(config.encryptionHash),
@@ -1025,9 +1016,9 @@ export function createRsaToolMessages(t: TFunction) {
       outputs: [
         createOutput({
           id: "ciphertext",
-          title: t("rsa-tool:secretResult", "密文结果"),
+          title: t("rsa-tool:ciphertext2", "密文结果"),
           description: t(
-            "rsa-tool:exportedAsForApiTestingOrServerConfiguration",
+            "rsa-tool:exportedAsForApiTestingOrServer",
             "已按 {{value0}} 输出，可直接复制到接口调试或后端配置中。",
             { value0: getBinaryEncodingLabel(config.outputEncoding) },
           ),
@@ -1046,10 +1037,7 @@ export function createRsaToolMessages(t: TFunction) {
 
     if (!config.ciphertext.trim()) {
       throw new Error(
-        t(
-          "rsa-tool:pleaseEnterTheSecretTextThatYouWant",
-          "请输入需要解密的密文内容。",
-        ),
+        t("rsa-tool:enterCiphertextToDecrypt2", "请输入需要解密的密文内容。"),
       );
     }
 
@@ -1086,9 +1074,9 @@ export function createRsaToolMessages(t: TFunction) {
       outputs: [
         createOutput({
           id: "plaintext",
-          title: t("rsa-tool:explicitResult", "明文结果"),
+          title: t("rsa-tool:plaintext2", "明文结果"),
           description: t(
-            "rsa-tool:theUtf8TextHasBeenDisplayedIf",
+            "rsa-tool:displayedAsUtf8ForBinaryData",
             "已按 UTF-8 文本展示。如果目标内容不是文本，请改为使用 Base64 或 Hex 流程保存原始字节。",
           ),
           value: plaintext,
@@ -1106,10 +1094,7 @@ export function createRsaToolMessages(t: TFunction) {
 
     if (!config.message) {
       throw new Error(
-        t(
-          "rsa-tool:pleaseEnterTheOriginalContentThatYouWant",
-          "请输入需要签名的原文内容。",
-        ),
+        t("rsa-tool:enterTheMessageToSign", "请输入需要签名的原文内容。"),
       );
     }
 
@@ -1148,9 +1133,9 @@ export function createRsaToolMessages(t: TFunction) {
       outputs: [
         createOutput({
           id: "signature",
-          title: t("rsa-tool:signResult", "签名结果"),
+          title: t("rsa-tool:signature2", "签名结果"),
           description: t(
-            "rsa-tool:exportedAsForServerSideVerificationOrIntegration",
+            "rsa-tool:exportedAsForServerSideVerificationOr",
             "已按 {{value0}} 输出，可用于服务端验签或第三方联调。",
             { value0: getBinaryEncodingLabel(config.outputEncoding) },
           ),
@@ -1169,19 +1154,13 @@ export function createRsaToolMessages(t: TFunction) {
 
     if (!config.message) {
       throw new Error(
-        t(
-          "rsa-tool:enterTheOriginalContentThatYouWantTo",
-          "请输入需要验签的原文内容。",
-        ),
+        t("rsa-tool:enterTheOriginalMessage", "请输入需要验签的原文内容。"),
       );
     }
 
     if (!config.signature.trim()) {
       throw new Error(
-        t(
-          "rsa-tool:enterTheSignatureValueThatYouWantTo",
-          "请输入需要校验的签名值。",
-        ),
+        t("rsa-tool:enterTheSignature", "请输入需要校验的签名值。"),
       );
     }
 
@@ -1226,19 +1205,19 @@ export function createRsaToolMessages(t: TFunction) {
       outputs: [
         createOutput({
           id: "verification",
-          title: t("rsa-tool:signingResults", "验签结果"),
+          title: t("rsa-tool:verificationResult", "验签结果"),
           description: verified
             ? t(
-                "rsa-tool:theSignatureIsFullyMatchedToTheOriginal",
+                "rsa-tool:theSignatureMatchesTheMessagePublicKey",
                 "签名和原文、公钥、算法参数完全匹配。",
               )
             : t(
-                "rsa-tool:couldNotCloseTemporaryFolderS",
+                "rsa-tool:invalidSignatureCheckTheMessageKeyEncoding",
                 "签名未通过，请重点检查原文、密钥、编码格式和 saltLength。",
               ),
           value: verified
-            ? t("rsa-tool:signingPass", "验签通过")
-            : t("rsa-tool:checkingFailed", "验签失败"),
+            ? t("rsa-tool:signatureValid", "验签通过")
+            : t("rsa-tool:signatureInvalid", "验签失败"),
           mode: config.mode,
           timestamp,
           extension: "txt",
@@ -1264,10 +1243,7 @@ export function createRsaToolMessages(t: TFunction) {
       }
 
       throw new Error(
-        t(
-          "rsa-tool:theCurrentOperatingModeIsNotSupported",
-          "当前操作模式暂不支持。",
-        ),
+        t("rsa-tool:unsupportedOperation", "当前操作模式暂不支持。"),
       );
     } catch (error) {
       if (error instanceof Error) {
@@ -1275,10 +1251,7 @@ export function createRsaToolMessages(t: TFunction) {
       }
 
       throw new Error(
-        t(
-          "rsa-tool:rsaOperationFailedPleaseTryAgain",
-          "RSA 操作失败，请重试。",
-        ),
+        t("rsa-tool:rsaOperationFailedTryAgain", "RSA 操作失败，请重试。"),
       );
     }
   }

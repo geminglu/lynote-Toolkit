@@ -70,7 +70,7 @@ const ResultPanel: FC = () => {
         <CardTitle>{t("jwt-debugger:scanResult", "解析结果")}</CardTitle>
         <CardDescription>
           {t(
-            "jwt-debugger:displaysTheResultsOfHeaderPayloadTimeClass",
+            "jwt-debugger:inspectAndCopyTheHeaderPayloadTime",
             "展示 Header、Payload、时间类 claim 和签名验证结果，支持分项复制。",
           )}
         </CardDescription>
@@ -87,7 +87,7 @@ const ResultPanel: FC = () => {
         {!result && !loading && !error && (
           <ToolEmptyState
             description={t(
-              "jwt-debugger:leftPasteTokenAndThenClickParsingJwt",
+              "jwt-debugger:pasteATokenAndChooseDecodeJwt",
               "左侧粘贴 token 后点击“解析 JWT”或“解析并验签”，结果仅保留在当前页面会话中。",
             )}
             title={t("jwt-debugger:noScanResultYet", "还没有解析结果")}
@@ -97,7 +97,7 @@ const ResultPanel: FC = () => {
         {loading && (
           <ToolLoadingState
             message={t(
-              "jwt-debugger:parsingJwtAndPerformingTheWebCryptoApi",
+              "jwt-debugger:decodingJwtAndCheckingItsSignatureWith",
               "正在解析 JWT，并根据当前配置调用浏览器的 Web Crypto API 执行验签，请稍候。",
             )}
           />
@@ -108,7 +108,7 @@ const ResultPanel: FC = () => {
             <Alert>
               <AlertTitle>
                 {t(
-                  "jwt-debugger:currentResultWillNotBeSavedAutomatically",
+                  "jwt-debugger:resultsAreNotSavedAutomatically",
                   "当前结果不会自动保存",
                 )}
               </AlertTitle>
@@ -134,7 +134,7 @@ const ResultPanel: FC = () => {
             {result.warnings.length > 0 && (
               <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-sm">
                 <div className="font-medium text-amber-700">
-                  {t("jwt-debugger:debugHints", "调试提示")}
+                  {t("jwt-debugger:debuggingTips", "调试提示")}
                 </div>
                 <ul className="mt-2 space-y-1 text-xs text-amber-700">
                   {result.warnings.map((warning) => (
@@ -146,12 +146,12 @@ const ResultPanel: FC = () => {
 
             <div className="rounded-xl border p-4">
               <div className="text-sm font-medium">
-                {t("jwt-debugger:structureOverview", "结构概览")}
+                {t("jwt-debugger:tokenStructure", "结构概览")}
               </div>
               <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
                 <div>
                   <div className="text-muted-foreground">
-                    {t("jwt-debugger:identificationAlgorithm", "识别算法")}
+                    {t("jwt-debugger:detectedAlgorithm2", "识别算法")}
                   </div>
                   <div className="flex items-center gap-2">
                     <span>
@@ -165,8 +165,8 @@ const ResultPanel: FC = () => {
                         }
                       >
                         {result.supportedAlgorithm
-                          ? t("jwt-debugger:firstEditionSupport", "首版支持")
-                          : t("jwt-debugger:notYetSupported", "暂未支持")}
+                          ? t("jwt-debugger:supported", "首版支持")
+                          : t("jwt-debugger:unsupported", "暂未支持")}
                       </Badge>
                     )}
                   </div>
@@ -258,7 +258,7 @@ const ResultPanel: FC = () => {
 
             <div className="rounded-xl border p-4">
               <div className="text-sm font-medium">
-                {t("jwt-debugger:timeClass", "时间类 Claim")}
+                {t("jwt-debugger:timeClaims", "时间类 Claim")}
               </div>
               <div className="mt-3 grid gap-3 md:grid-cols-3">
                 {result.claimInfos.map((claimInfo) => (

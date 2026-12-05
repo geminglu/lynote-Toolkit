@@ -70,7 +70,7 @@ const ColorFormatCard: FC<ColorFormatCardProps> = ({
       <CardContent className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor={`${data.mode}-formatted-value`}>
-            {t("color-converter:formatInput", "格式输入")}
+            {t("color-converter:colorValue", "格式输入")}
           </Label>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Input
@@ -100,7 +100,7 @@ const ColorFormatCard: FC<ColorFormatCardProps> = ({
         {error && (
           <Alert variant="destructive">
             <AlertTitle>
-              {t("color-converter:inputInvalid", "输入无效")}
+              {t("color-converter:invalidInput", "输入无效")}
             </AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
@@ -118,8 +118,8 @@ const ColorFormatCard: FC<ColorFormatCardProps> = ({
           >
             <PaletteIcon />
             {pickerOpen
-              ? t("color-converter:collapseColorSelector", "收起颜色选择器")
-              : t("color-converter:openColourSelector", "打开颜色选择器")}
+              ? t("color-converter:closeColorPicker", "收起颜色选择器")
+              : t("color-converter:openColorPicker", "打开颜色选择器")}
           </Button>
 
           {pickerOpen && (
@@ -129,7 +129,7 @@ const ColorFormatCard: FC<ColorFormatCardProps> = ({
             >
               <div className="space-y-2">
                 <Label htmlFor={`${data.mode}-picker-color`}>
-                  {t("color-converter:baseColour", "基础色")}
+                  {t("color-converter:baseColor2", "基础色")}
                 </Label>
                 <div className="flex items-center gap-3">
                   <Input
@@ -155,7 +155,7 @@ const ColorFormatCard: FC<ColorFormatCardProps> = ({
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <Label htmlFor={`${data.mode}-picker-alpha`}>
-                    {t("color-converter:transparency", "透明度")}
+                    {t("color-converter:opacity2", "透明度")}
                   </Label>
                   <span className="text-xs text-muted-foreground">
                     {Math.round(alphaValue * 100)}%

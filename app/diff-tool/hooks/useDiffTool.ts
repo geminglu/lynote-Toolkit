@@ -231,7 +231,7 @@ function useDiffTool() {
         toast.error(
           error instanceof Error
             ? error.message
-            : t("diff-tool:fileReadingFailed", "文件读取失败"),
+            : t("diff-tool:couldNotReadFile", "文件读取失败"),
         );
       }
     },
@@ -264,7 +264,7 @@ function useDiffTool() {
    */
   const resetExample = useCallback(() => {
     setWorkspace(INITIAL_WORKSPACE_STATE);
-    toast.success(t("diff-tool:otherOrganiser", "已恢复示例内容"));
+    toast.success(t("diff-tool:examplesRestored", "已恢复示例内容"));
   }, [t]);
 
   /**
@@ -285,7 +285,7 @@ function useDiffTool() {
     }));
     toast.success(
       t(
-        "diff-tool:originalTextExchangedAndModified",
+        "diff-tool:swappedOriginalAndModifiedText",
         "已交换原始文本和修改后文本",
       ),
     );

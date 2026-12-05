@@ -1,3 +1,6 @@
+import { getT } from "@/lib/i18n-server";
+import type { Locale } from "@/lib/locale";
+import { SITE_NAME } from "@/lib/seo";
 import { ImageResponse } from "next/og";
 
 export const dynamic = "force-static";
@@ -9,7 +12,8 @@ export const size = {
 
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export async function socialImage(locale: Locale) {
+  const { t } = await getT("home", locale);
   return new ImageResponse(
     <div
       style={{
@@ -34,7 +38,7 @@ export default function OpenGraphImage() {
           padding: "12px 24px",
         }}
       >
-        Lynote Toolkit
+        {SITE_NAME}
       </div>
 
       <div
@@ -46,7 +50,7 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.08 }}>
-          开发者在线工具箱
+          {t("home:onlineDeveloperTools", "开发者在线工具箱")}
         </div>
         <div
           style={{
@@ -56,10 +60,17 @@ export default function OpenGraphImage() {
             lineHeight: 1.4,
           }}
         >
-          JSON 格式化、密钥生成、哈希与 HMAC、RSA 联调，全部在浏览器本地完成。
+          {t(
+            "home:socialDescription",
+            "JSON 格式化、密钥生成、哈希与 HMAC、RSA 联调，全部在浏览器本地完成。",
+          )}
         </div>
       </div>
     </div>,
     size,
   );
+}
+
+export default function Image() {
+  return socialImage("zh-CN");
 }

@@ -60,7 +60,7 @@ const ConfigPanel: FC = () => {
         <CardTitle>{t("barcode-tool:barcodeSettings", "条形码配置")}</CardTitle>
         <CardDescription>
           {t(
-            "barcode-tool:generateAndReadCode128EanUpcItf14",
+            "barcode-tool:generateAndReadCode128EanUpcItf",
             "浏览器本地完成条形码生成与图片解析，支持 CODE128、EAN、UPC、ITF-14、DataMatrix、PDF417、Aztec 等常见码制。",
           )}
         </CardDescription>
@@ -85,7 +85,7 @@ const ConfigPanel: FC = () => {
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               {t(
-                "barcode-tool:chooseAFormatEnterContentAndAdjustThe",
+                "barcode-tool:chooseAFormatEnterContentAndAdjust",
                 "选择码制、输入内容、调整样式后实时预览并导出。",
               )}
             </p>
@@ -108,7 +108,7 @@ const ConfigPanel: FC = () => {
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               {t(
-                "barcode-tool:uploadDropOrPasteAnImageToDetect",
+                "barcode-tool:uploadDropOrPasteAnImageTo",
                 "上传、拖拽或粘贴条形码图片，自动识别码制和原始值。",
               )}
             </p>
@@ -154,7 +154,7 @@ const ConfigPanel: FC = () => {
               />
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "barcode-tool:eanUpcAndItfFormatsCalculateCheckDigits",
+                  "barcode-tool:eanUpcAndItfFormatsCalculateCheck",
                   "EAN/UPC/ITF 等码制会自动计算校验位；其他码制按所选格式严格编码。",
                 )}
               </p>
@@ -283,7 +283,7 @@ const ConfigPanel: FC = () => {
                         </div>
                         <p className="text-xs text-muted-foreground">
                           {t(
-                            "barcode-tool:showTheOriginalTextAboveOrBelowThe",
+                            "barcode-tool:showTheOriginalTextAboveOrBelow",
                             "在条形码下方或上方展示原始内容文字。",
                           )}
                         </p>
@@ -332,7 +332,7 @@ const ConfigPanel: FC = () => {
                     </div>
                     <p className="text-xs text-muted-foreground">
                       {t(
-                        "barcode-tool:omitTheBackgroundWhenExportingForUseOver",
+                        "barcode-tool:omitTheBackgroundWhenExportingForUse",
                         "导出时不绘制背景，适合贴在已有主题色或图片上。",
                       )}
                     </p>
@@ -423,7 +423,7 @@ const ConfigPanel: FC = () => {
               </div>
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "barcode-tool:supportsPngJpgWebpGifAndSvgImages",
+                  "barcode-tool:supportsPngJpgWebpGifAndSvg",
                   "支持 `PNG / JPG / WebP / GIF / SVG` 等常见图片格式。",
                 )}
               </p>
@@ -440,7 +440,7 @@ const ConfigPanel: FC = () => {
               </p>
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "barcode-tool:clickHereAndPressCmdCtrlVTo",
+                  "barcode-tool:clickHereAndPressCmdCtrlV",
                   "若你刚截图复制条形码，可点这个区域再按 `Cmd/Ctrl + V`。",
                 )}
               </p>
@@ -453,19 +453,19 @@ const ConfigPanel: FC = () => {
               <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
                 <li>
                   {t(
-                    "barcode-tool:useAnOriginalImageOrHighResolutionScan",
+                    "barcode-tool:useAnOriginalImageOrHighResolution",
                     "优先上传原图或高清扫描，避免二次压缩后线宽丢失。",
                   )}
                 </li>
                 <li>
                   {t(
-                    "barcode-tool:keepTheQuietZonesAtEachEndOf",
+                    "barcode-tool:keepTheQuietZonesAtEachEnd",
                     "一维码请尽量保留两端的静区，DataMatrix/PDF417 注意完整方框。",
                   )}
                 </li>
                 <li>
                   {t(
-                    "barcode-tool:theDetectedFormatAndOriginalTextAppearOn",
+                    "barcode-tool:theDetectedFormatAndOriginalTextAppear",
                     "识别成功后右侧会显示码制类型与原始字符串。",
                   )}
                 </li>
@@ -481,19 +481,19 @@ const ConfigPanel: FC = () => {
           <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
             <li>
               {t(
-                "barcode-tool:barcodesAreGeneratedAndReadInThisBrowser",
+                "barcode-tool:barcodesAreGeneratedAndReadInThis",
                 "条形码生成与图片解析都仅在当前浏览器页面执行。",
               )}
             </li>
             <li>
               {t(
-                "barcode-tool:contentImagesAndScreenshotsStayOnYourDevice",
+                "barcode-tool:contentImagesAndScreenshotsStayOnYour",
                 "不会主动上传原始内容、条形码图片或截图到服务器。",
               )}
             </li>
             <li>
               {t(
-                "barcode-tool:afterDownloadingOrCopyingTheBrowserAndOperating",
+                "barcode-tool:afterDownloadingOrCopyingTheBrowserAnd",
                 "下载图片或复制结果后，后续数据将由浏览器和操作系统接管。",
               )}
             </li>

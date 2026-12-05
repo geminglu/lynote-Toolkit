@@ -50,12 +50,10 @@ const ConfigPanel: FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
-          {t("url-encoder:processConfiguration", "处理配置")}
-        </CardTitle>
+        <CardTitle>{t("url-encoder:settings", "处理配置")}</CardTitle>
         <CardDescription>
           {t(
-            "url-encoder:supportsTheFullUrlParameterValuesAndQuery",
+            "url-encoder:encodeDecodeAndInspectUrlsParameterValues2",
             "支持完整 URL、参数值和 Query String 的编码、解码与结构解析，所有处理都在浏览器本地完成。",
           )}
         </CardDescription>
@@ -63,7 +61,7 @@ const ConfigPanel: FC = () => {
         <CardAction>
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">
-              {t("url-encoder:theSpaceIsTurnedOn", "`+` 号转空格")}
+              {t("url-encoder:treatAsASpace", "`+` 号转空格")}
             </span>
             <Switch
               checked={config.plusAsSpace}
@@ -102,7 +100,7 @@ const ConfigPanel: FC = () => {
 
         <div className="space-y-2">
           <Label htmlFor="url-operation">
-            {t("url-encoder:treatment", "处理方式")}
+            {t("url-encoder:operation", "处理方式")}
           </Label>
           <NativeSelect
             id="url-operation"
@@ -130,7 +128,7 @@ const ConfigPanel: FC = () => {
 
         <div className="space-y-2">
           <Label htmlFor="url-input-text">
-            {t("url-encoder:enterContents", "输入内容")}
+            {t("url-encoder:input", "输入内容")}
           </Label>
           <Textarea
             className="min-h-[240px] font-mono text-xs"
@@ -141,16 +139,16 @@ const ConfigPanel: FC = () => {
             placeholder={
               config.inputMode === "full-url"
                 ? t(
-                    "url-encoder:enterTheFullUrlForExampleHttpsExample",
+                    "url-encoder:enterAFullUrlEGHttps",
                     "输入完整 URL，例如 https://example.com/callback?redirect_uri=https%3A%2F%2Ffoo.com%2Fdone",
                   )
                 : config.inputMode === "component"
                   ? t(
-                      "url-encoder:enterASingleParameterValueForExampleHttps",
+                      "url-encoder:enterAParameterValueEGHttps",
                       "输入单个参数值，例如 https://foo.com/path?a=1&b=2",
                     )
                   : t(
-                      "url-encoder:enterQueryStringEGA1A",
+                      "url-encoder:enterAQueryStringEGA",
                       "输入 Query String，例如 a=1&a=2&redirect_uri=https%3A%2F%2Fdemo.com%2Fdone",
                     )
             }
@@ -159,25 +157,22 @@ const ConfigPanel: FC = () => {
           <p className="text-xs text-muted-foreground">
             {config.inputMode === "full-url"
               ? t(
-                  "url-encoder:theFullUrlCodeCorrespondsToEncodeuriDecodeuri",
+                  "url-encoder:fullUrlModeUsesEncodeuriAndDecodeuri",
                   "完整 URL 编码对应 `encodeURI` / `decodeURI`。",
                 )
               : config.inputMode === "component"
                 ? t(
-                    "url-encoder:parameterValueEncodingCorrespondsToEncodeuricompontDecodeuricompont",
+                    "url-encoder:parameterValueModeUsesEncodeuricomponentAndDecodeuricomponent",
                     "参数值编码对应 `encodeURIComponent` / `decodeURIComponent`。",
                   )
                 : t(
-                    "url-encoder:queryStringModeHandlesKeyValueOnA",
+                    "url-encoder:queryStringModeProcessesEachKeyAnd",
                     "Query String 模式会逐项处理 key / value，并保留重复参数和空值。",
                   )}
           </p>
           {result && (
             <p className="text-xs text-muted-foreground">
-              {t(
-                "url-encoder:typeOfInputCurrentlyAutomaticallyRecognized",
-                "当前自动识别到的输入类型：",
-              )}
+              {t("url-encoder:detectedInputType", "当前自动识别到的输入类型：")}{" "}
               {getDetectedInputTypeLabel(result.detectedInputType)}。
             </p>
           )}
@@ -185,24 +180,24 @@ const ConfigPanel: FC = () => {
 
         <div className="rounded-lg border border-dashed p-3 text-sm">
           <div className="font-medium">
-            {t("url-encoder:securityRules", "安全规则")}
+            {t("url-encoder:privacy", "安全规则")}
           </div>
           <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
             <li>
               {t(
-                "url-encoder:encodingDecodingAndParsingOnlyOccursOnThe",
+                "url-encoder:encodingDecodingAndParsingTakePlaceIn",
                 "编码、解码和解析过程仅发生在当前浏览器页面内。",
               )}
             </li>
             <li>
               {t(
-                "url-encoder:doNotUploadUrlsParameterValuesOrParsing",
+                "url-encoder:urlsParametersAndResultsStayOnYour",
                 "不会上传 URL、参数值或解析结果。",
               )}
             </li>
             <li>
               {t(
-                "url-encoder:historyRecordsAreNotAutomaticallySavedTheCurrent",
+                "url-encoder:refreshingClearsThisPageHistoryIsNot",
                 "不会自动保存历史记录；刷新页面后当前内容会被清空。",
               )}
             </li>
@@ -219,10 +214,10 @@ const ConfigPanel: FC = () => {
           type="button"
         >
           {config.operation === "parse"
-            ? t("url-encoder:parsingUrl", "解析 URL")
+            ? t("url-encoder:parseUrl", "解析 URL")
             : config.operation === "encode"
-              ? t("url-encoder:executeEncoding", "执行编码")
-              : t("url-encoder:executeDecoding", "执行解码")}
+              ? t("url-encoder:encode", "执行编码")
+              : t("url-encoder:decode", "执行解码")}
         </Button>
         <Button
           disabled={!result && !loading}
@@ -230,7 +225,7 @@ const ConfigPanel: FC = () => {
           type="button"
           variant="outline"
         >
-          {t("url-encoder:clearResults", "清空结果")}
+          {t("url-encoder:clearResult", "清空结果")}
         </Button>
         <Button onClick={resetToDefaults} type="button" variant="ghost">
           {t("url-encoder:resetSettings", "恢复默认配置")}

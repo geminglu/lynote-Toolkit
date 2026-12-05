@@ -61,7 +61,7 @@ function useBarcodeTool() {
           error instanceof Error
             ? error.message
             : t(
-                "barcode-tool:couldNotGenerateTheBarcodeCheckTheInput",
+                "barcode-tool:couldNotGenerateTheBarcodeCheckThe",
                 "条形码生成失败，请检查输入。",
               ),
       };
@@ -196,7 +196,7 @@ function useBarcodeTool() {
       if (!file) {
         toast.message(
           t(
-            "barcode-tool:noClipboardImageFoundCopyABarcodeImage",
+            "barcode-tool:noClipboardImageFoundCopyABarcode",
             "剪贴板里没有检测到图片，请先复制条形码截图。",
           ),
         );
@@ -219,7 +219,7 @@ function useBarcodeTool() {
       if (!navigator.clipboard?.writeText) {
         toast.error(
           t(
-            "barcode-tool:selectAndCopyTheTextManuallyInThis",
+            "barcode-tool:selectAndCopyTheTextManuallyIn",
             "当前浏览器不支持直接复制文本，请手动选择内容复制。",
           ),
         );

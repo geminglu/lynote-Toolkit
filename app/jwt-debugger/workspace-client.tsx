@@ -23,7 +23,7 @@ function JwtDebuggerWorkspaceContent({
       header={{
         title: t("jwt-debugger:jwtDebugger", "JWT 调试工具"),
         description: t(
-          "jwt-debugger:supportsHeaderPayloadParsingExpNbfIatVerification",
+          "jwt-debugger:decodeHeadersAndPayloadsCheckExpNbf",
           "支持 Header / Payload 解析、`exp / nbf / iat` 校验，以及基于 Secret、PEM Public Key 或 JWK 的本地验签。",
         ),
       }}

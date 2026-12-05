@@ -783,7 +783,7 @@ export function createDataConverterMessages(t: TFunction) {
     if (ancestors.has(value)) {
       throw new Error(
         t(
-          "data-converter:dataContainsCircularReferencesAndCannotBeConverted",
+          "data-converter:circularReferencesCannotBeRepresentedAsA",
           "数据包含循环引用，无法转换为树形结构",
         ),
       );
@@ -859,7 +859,7 @@ export function createDataConverterMessages(t: TFunction) {
       const errorMessage =
         typeof validateResult === "object" && "err" in validateResult
           ? `${validateResult.err.msg} (line ${validateResult.err.line})`
-          : t("data-converter:xmlParsingFailed", "XML 解析失败");
+          : t("data-converter:couldNotParseXml", "XML 解析失败");
       throw new Error(errorMessage);
     }
   }
@@ -896,7 +896,7 @@ export function createDataConverterMessages(t: TFunction) {
       ) {
         throw new Error(
           t(
-            "data-converter:theXmlDeclarationMustBeAtTheBeginning",
+            "data-converter:theXmlDeclarationMustBeAtThe",
             "XML 声明必须位于文档开头",
           ),
         );
@@ -946,7 +946,7 @@ export function createDataConverterMessages(t: TFunction) {
     if (rootCount !== 1) {
       throw new Error(
         t(
-          "data-converter:xmlDocumentMustHaveAndHaveOnlyOne",
+          "data-converter:anXmlDocumentMustHaveExactlyOne",
           "XML 文档必须有且只有一个根元素",
         ),
       );
@@ -962,7 +962,7 @@ export function createDataConverterMessages(t: TFunction) {
   ) {
     switch (format) {
       case "json":
-        return parseLosslessJson(value);
+        return parseLosslessJson(value, t);
       case "yaml":
         return parseYamlText(value);
       case "xml":
@@ -1005,7 +1005,7 @@ export function createDataConverterMessages(t: TFunction) {
       const detail =
         typeof validationResult === "object" && "err" in validationResult
           ? validationResult.err.msg
-          : t("data-converter:labelNameIsInvalid", "标签名称不合法");
+          : t("data-converter:invalidTagName", "标签名称不合法");
       throw new Error(
         t(
           "data-converter:cannotGenerateValidXml",
@@ -1094,7 +1094,7 @@ export function createDataConverterMessages(t: TFunction) {
           if (!property) {
             throw new Error(
               t(
-                "data-converter:structurePropertiesMergeFailed",
+                "data-converter:couldNotMergeStructuralProperties",
                 "结构属性合并失败",
               ),
             );
@@ -1455,7 +1455,7 @@ export function createDataConverterMessages(t: TFunction) {
     try {
       switch (format) {
         case "json": {
-          const parsedValue = parseLosslessJson(value);
+          const parsedValue = parseLosslessJson(value, t);
           assertJsonCompatibleNumbers(parsedValue);
           return createSuccess(serializeLosslessJson(parsedValue, 2));
         }

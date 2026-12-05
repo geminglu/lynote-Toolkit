@@ -117,8 +117,8 @@ function useDataConverter() {
       await navigator.clipboard.writeText(value);
       toast.success(
         side === "left"
-          ? t("data-converter:leftContentCopied", "左侧内容已复制")
-          : t("data-converter:rightContentCopied", "右侧内容已复制"),
+          ? t("data-converter:leftEditorCopied", "左侧内容已复制")
+          : t("data-converter:rightEditorCopied", "右侧内容已复制"),
       );
     },
     [leftValue, rightValue, t],
@@ -132,8 +132,8 @@ function useDataConverter() {
       downloadTextFile(createDownloadName(side, format), value);
       toast.success(
         side === "left"
-          ? t("data-converter:downloadedLeftContents", "已下载左侧内容")
-          : t("data-converter:rightContentDownloaded", "已下载右侧内容"),
+          ? t("data-converter:leftEditorDownloaded", "已下载左侧内容")
+          : t("data-converter:rightEditorDownloaded", "已下载右侧内容"),
       );
     },
     [leftFormat, leftValue, rightFormat, rightValue, t],
@@ -153,7 +153,7 @@ function useDataConverter() {
         setLeftError("");
         toast.success(
           t(
-            "data-converter:fileImportedToLeftInputArea",
+            "data-converter:fileImportedIntoTheInputEditor",
             "文件已导入到左侧输入区",
           ),
         );
@@ -161,7 +161,7 @@ function useDataConverter() {
         toast.error(
           error instanceof Error
             ? error.message
-            : t("data-converter:fileReadingFailed", "文件读取失败"),
+            : t("data-converter:couldNotReadFile", "文件读取失败"),
         );
       }
     },

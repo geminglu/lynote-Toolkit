@@ -194,7 +194,7 @@ function useKeyGenerator() {
 
     if (!crypto?.subtle) {
       const nextError = t(
-        "key-generator:theCurrentBrowserDoesNotSupportWebCrypto",
+        "key-generator:keyGenerationRequiresABrowserThatSupports",
         "当前浏览器不支持 Web Crypto API，无法生成密钥。",
       );
 
@@ -221,7 +221,7 @@ function useKeyGenerator() {
       setShowSensitiveData(false);
       toast.success(
         t(
-          "key-generator:keyIsGeneratedAndTheResultIsCurrently",
+          "key-generator:keyGeneratedTheResultIsHeldIn",
           "密钥已生成，当前结果仅保留在本页面内存中。",
         ),
       );
@@ -234,7 +234,7 @@ function useKeyGenerator() {
         generationError instanceof Error
           ? generationError.message
           : t(
-              "key-generator:keyGenerationFailedPleaseTryAgain",
+              "key-generator:couldNotGenerateTheKeyTryAgain",
               "密钥生成失败，请重试。",
             );
 

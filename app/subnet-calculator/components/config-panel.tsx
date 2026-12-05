@@ -107,7 +107,7 @@ const ConfigCard: FC<ConfigCardProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>{title}</CardTitle>
           <Button type="button" size="sm" variant="outline" onClick={onExample}>
-            {t("subnet-calculator:fillInExample", "填入示例")}
+            {t("subnet-calculator:loadExample", "填入示例")}
           </Button>
         </div>
         <CardDescription>{description}</CardDescription>
@@ -141,14 +141,14 @@ function CalculationConfig() {
     <ConfigCard
       title={t("subnet-calculator:addressAndMask", "地址与掩码")}
       description={t(
-        "subnet-calculator:enterARealTimeCalculationAfterTheChange",
+        "subnet-calculator:resultsUpdateAsYouType",
         "输入变化后实时计算。",
       )}
       onExample={fillExample}
     >
       <Field
         id="calculation-mode"
-        label={t("subnet-calculator:enterFormat", "输入格式")}
+        label={t("subnet-calculator:inputFormat", "输入格式")}
       >
         <NativeSelect
           id="calculation-mode"
@@ -158,7 +158,7 @@ function CalculationConfig() {
           }
         >
           <NativeSelectOption value="auto">
-            {t("subnet-calculator:automaticRecognition", "自动识别")}
+            {t("subnet-calculator:autoDetect", "自动识别")}
           </NativeSelectOption>
           <NativeSelectOption value="mask">
             {t("subnet-calculator:ipv4SubnetMask", "IPv4 子网掩码")}
@@ -173,7 +173,7 @@ function CalculationConfig() {
         label={
           mode === "auto"
             ? t("subnet-calculator:ipCidrOrMask", "IP、CIDR 或掩码")
-            : t("subnet-calculator:pointMask", "点分掩码")
+            : t("subnet-calculator:dottedMask", "点分掩码")
         }
         value={value}
         onChange={(value) => update({ value })}
@@ -187,7 +187,7 @@ function CalculationConfig() {
         hint={
           mode === "auto"
             ? t(
-                "subnet-calculator:supportsIpv4Ipv6IpMaskingAndSeparate26",
+                "subnet-calculator:supportsIpv4Ipv6IpPlusMaskAnd",
                 "支持 IPv4 / IPv6、IP 加掩码，以及单独的 /26 或 255.255.255.192。",
               )
             : undefined
@@ -196,7 +196,7 @@ function CalculationConfig() {
       {mode === "auto" && prefixOnly && (
         <Field
           id="calculation-family"
-          label={t("subnet-calculator:ipProtocol", "IP 协议")}
+          label={t("subnet-calculator:ipVersion", "IP 协议")}
         >
           <NativeSelect
             id="calculation-family"
@@ -216,7 +216,7 @@ function CalculationConfig() {
           label={
             mode === "auto"
               ? t(
-                  "subnet-calculator:prefixOrMaskSeparable",
+                  "subnet-calculator:prefixOrMaskCanBeEnteredSeparately",
                   "前缀或掩码（可分开填写）",
                 )
               : t("subnet-calculator:ipv4AddressOptional", "IPv4 地址（可选）")
@@ -225,7 +225,10 @@ function CalculationConfig() {
           onChange={(prefix) => update({ prefix })}
           placeholder={
             mode === "auto"
-              ? t("subnet-calculator:or255255255192", "/26 或 255.255.255.192")
+              ? t(
+                  "subnet-calculator:label26Or255255255192",
+                  "/26 或 255.255.255.192",
+                )
               : "192.168.1.130"
           }
         />
@@ -243,9 +246,9 @@ function SplitConfig() {
 
   return (
     <ConfigCard
-      title={t("subnet-calculator:divisionParameters", "划分参数")}
+      title={t("subnet-calculator:subnetSettings", "划分参数")}
       description={t(
-        "subnet-calculator:theEquationsSupportIpv4AndIpv6AndThe",
+        "subnet-calculator:equalSizeSplittingSupportsIpv4AndIpv6",
         "等分支持 IPv4 和 IPv6，按主机需求规划支持 IPv4。",
       )}
       onExample={() =>
@@ -254,7 +257,7 @@ function SplitConfig() {
           prefix: "/26",
           count: "3",
           demands: t(
-            "subnet-calculator:office100Test50Equipment20",
+            "subnet-calculator:office100Testing50Devices20",
             "办公 100\n测试 50\n设备 20",
           ),
         })
@@ -269,14 +272,14 @@ function SplitConfig() {
       >
         <TextField
           id="split-parent"
-          label={t("subnet-calculator:motherSection", "母网段")}
+          label={t("subnet-calculator:parentNetwork", "母网段")}
           value={parent}
           onChange={(parent) => update({ parent })}
           placeholder="192.168.1.0/24"
         />
         <Field
           id="split-mode"
-          label={t("subnet-calculator:classification", "划分方式")}
+          label={t("subnet-calculator:splitMethod", "划分方式")}
         >
           <NativeSelect
             id="split-mode"
@@ -286,20 +289,14 @@ function SplitConfig() {
             }
           >
             <NativeSelectOption value="prefix">
-              {t(
-                "subnet-calculator:equivalenceByTargetPrefix",
-                "按目标前缀等分",
-              )}
+              {t("subnet-calculator:equalSubnetsByPrefix", "按目标前缀等分")}
             </NativeSelectOption>
             <NativeSelectOption value="count">
-              {t(
-                "subnet-calculator:equivalentByNumberOfSubnets",
-                "按子网数量等分",
-              )}
+              {t("subnet-calculator:equalSubnetsByCount", "按子网数量等分")}
             </NativeSelectOption>
             <NativeSelectOption value="vlsm">
               {t(
-                "subnet-calculator:planningOnHostDemandVlsm",
+                "subnet-calculator:planByHostRequirementsVlsm",
                 "按主机需求规划（VLSM）",
               )}
             </NativeSelectOption>
@@ -318,7 +315,7 @@ function SplitConfig() {
         {mode === "count" && (
           <TextField
             id="split-count"
-            label={t("subnet-calculator:numberOfSubnetsRequired", "所需子网数")}
+            label={t("subnet-calculator:requiredSubnets", "所需子网数")}
             value={count}
             onChange={(count) => update({ count })}
             placeholder="3"
@@ -332,11 +329,11 @@ function SplitConfig() {
             value={demands}
             onChange={(demands) => update({ demands })}
             placeholder={t(
-              "subnet-calculator:office100Test50Equipment20",
+              "subnet-calculator:office100Testing50Devices20",
               "办公 100\n测试 50\n设备 20",
             )}
             hint={t(
-              "subnet-calculator:enterANameAndHostCountPerLine",
+              "subnet-calculator:enterANameAndHostCountPer",
               "每行填写名称和主机数。点对点链路填写“上联 /31”。最多 {{value0}} 行。",
               { value0: MAX_BATCH_LINES },
             )}
@@ -345,7 +342,7 @@ function SplitConfig() {
         )}
         {mode === "vlsm" && (
           <Button type="submit">
-            {t("subnet-calculator:calculateDivision", "计算划分")}
+            {t("subnet-calculator:calculateAllocation", "计算划分")}
           </Button>
         )}
       </form>
@@ -362,9 +359,9 @@ function CheckConfig() {
 
   return (
     <ConfigCard
-      title={t("subnet-calculator:addressToBeChecked", "待检查地址")}
+      title={t("subnet-calculator:addressesToCheck", "待检查地址")}
       description={t(
-        "subnet-calculator:useTheAddressOrSectionOfTheSame",
+        "subnet-calculator:useTheSameIpVersionForAll",
         "使用同一协议的地址或网段。",
       )}
       onExample={() =>
@@ -377,7 +374,7 @@ function CheckConfig() {
     >
       <Field
         id="check-mode"
-        label={t("subnet-calculator:checkMethod", "检查方式")}
+        label={t("subnet-calculator:checkType", "检查方式")}
       >
         <NativeSelect
           id="check-mode"
@@ -387,10 +384,10 @@ function CheckConfig() {
           }
         >
           <NativeSelectOption value="membership">
-            {t("subnet-calculator:checkIpAffiliation", "检查 IP 归属")}
+            {t("subnet-calculator:checkIpMembership", "检查 IP 归属")}
           </NativeSelectOption>
           <NativeSelectOption value="overlap">
-            {t("subnet-calculator:comparisonOfNetworkOverlaps", "比较网段重叠")}
+            {t("subnet-calculator:compareNetworkOverlap", "比较网段重叠")}
           </NativeSelectOption>
         </NativeSelect>
       </Field>
@@ -398,7 +395,7 @@ function CheckConfig() {
         id="check-parent"
         label={
           mode === "membership"
-            ? t("subnet-calculator:targetSection", "目标网段")
+            ? t("subnet-calculator:targetNetwork2", "目标网段")
             : t("subnet-calculator:networkA", "网段 A")
         }
         value={parent}
@@ -408,12 +405,12 @@ function CheckConfig() {
       {mode === "membership" ? (
         <TextField
           id="check-addresses"
-          label={t("subnet-calculator:ipToBeChecked", "待检查 IP")}
+          label={t("subnet-calculator:ipsToCheck", "待检查 IP")}
           value={addresses}
           onChange={(addresses) => update({ addresses })}
           placeholder={"192.168.1.130\n192.168.1.250"}
           hint={t(
-            "subnet-calculator:enterOneIpPerLineUpToLines",
+            "subnet-calculator:enterOneIpPerLineUpTo",
             "每行一个 IP，最多 {{value0}} 行。",
             { value0: MAX_BATCH_LINES },
           )}
@@ -441,9 +438,9 @@ function SummaryConfig() {
 
   return (
     <ConfigCard
-      title={t("subnet-calculator:addressToBeSummarized", "待汇总地址")}
+      title={t("subnet-calculator:addressesToAggregate", "待汇总地址")}
       description={t(
-        "subnet-calculator:generatesACidrListThatAccuratelyOverwritesThe",
+        "subnet-calculator:generateCidrsThatCoverExactlyTheSupplied",
         "生成精确覆盖输入地址的 CIDR 清单。",
       )}
       onExample={() =>
@@ -463,7 +460,7 @@ function SummaryConfig() {
       >
         <Field
           id="summary-mode"
-          label={t("subnet-calculator:summary", "汇总方式")}
+          label={t("subnet-calculator:aggregationMethod", "汇总方式")}
         >
           <NativeSelect
             id="summary-mode"
@@ -473,10 +470,10 @@ function SummaryConfig() {
             }
           >
             <NativeSelectOption value="range">
-              {t("subnet-calculator:stopIpTurnedCidr", "起止 IP 转 CIDR")}
+              {t("subnet-calculator:ipRangeToCidrs", "起止 IP 转 CIDR")}
             </NativeSelectOption>
             <NativeSelectOption value="merge">
-              {t("subnet-calculator:mergeIpAndCidr", "合并 IP 和 CIDR")}
+              {t("subnet-calculator:mergeIpsAndCidrs", "合并 IP 和 CIDR")}
             </NativeSelectOption>
           </NativeSelect>
         </Field>
@@ -505,7 +502,7 @@ function SummaryConfig() {
             onChange={(list) => update({ list })}
             placeholder={"192.168.1.0/25\n192.168.1.128/25"}
             hint={t(
-              "subnet-calculator:enterOneIpOrCidrPerLineUp",
+              "subnet-calculator:enterOneIpOrCidrPerLine",
               "每行一个 IP 或 CIDR，最多 {{value0}} 行。",
               { value0: MAX_BATCH_LINES },
             )}
