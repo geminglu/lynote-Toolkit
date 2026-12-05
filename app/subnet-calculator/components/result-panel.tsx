@@ -1,0 +1,493 @@
+import { ArrowRight, Copy } from "lucide-react";
+import { Button } from "lynote-ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "lynote-ui/card";
+import type { FC, ReactNode } from "react";
+
+import { useSubnetCalculatorContext } from "../context";
+import type { AddressFamily } from "../type";
+import {
+  addressBits,
+  availableAddresses,
+  calculateSubnet,
+  equalSubnetAt,
+  formatAddress,
+  formatCidr,
+  formatRange,
+  inspectSubnets,
+  ipv4HostRange,
+  splitSubnet,
+  subnetSize,
+  summarizeSubnets,
+} from "../utils";
+import { ResultTable } from "./result-table";
+
+interface CopyProps {
+  value: string;
+  label: string;
+  disabled?: boolean;
+  iconOnly?: boolean;
+}
+
+const CopyButton: FC<CopyProps> = ({ value, label, disabled, iconOnly }) => {
+  const { copy } = useSubnetCalculatorContext();
+  return (
+    <Button
+      type="button"
+      size={iconOnly ? "icon-sm" : "sm"}
+      variant={iconOnly ? "ghost" : "outline"}
+      aria-label={label}
+      title={iconOnly ? label : undefined}
+      disabled={disabled}
+      onClick={() => void copy(value)}
+    >
+      <Copy aria-hidden="true" />
+      {!iconOnly && label}
+    </Button>
+  );
+};
+
+type ResultRow = readonly [label: string, value: string];
+
+interface DetailProps {
+  rows: ResultRow[];
+}
+
+const Details: FC<DetailProps> = ({ rows }) => (
+  <dl className="grid min-w-0 gap-x-4 gap-y-1 sm:grid-cols-[max-content_minmax(0,1fr)]">
+    {rows.map(([label, value]) => (
+      <div
+        key={label}
+        className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 border-b py-1 last:border-b-0 sm:col-span-2 sm:grid-cols-subgrid"
+      >
+        <dt className="col-span-2 pt-1 text-sm text-muted-foreground sm:col-span-1 sm:pt-0">
+          {label}
+        </dt>
+        <dd className="col-span-2 flex min-w-0 items-center justify-between gap-2 sm:col-span-1">
+          <code className="min-w-0 text-sm wrap-anywhere [font-variant-numeric:tabular-nums]">
+            {value}
+          </code>
+          <CopyButton label={`复制${label}`} value={value} iconOnly />
+        </dd>
+      </div>
+    ))}
+  </dl>
+);
+
+interface BinaryProps {
+  family: AddressFamily;
+  prefix: number;
+  rows: readonly (readonly [label: string, value: bigint])[];
+}
+
+const BinaryDetails: FC<BinaryProps> = ({ family, prefix, rows }) => {
+  const width = family === 4 ? 8 : 16;
+  return (
+    <details className="rounded-md border p-3">
+      <summary className="cursor-pointer font-medium">二进制推导</summary>
+      <div className="mt-3 space-y-3">
+        <p className="flex flex-wrap gap-2 text-sm">
+          <span className="rounded bg-primary/10 px-2 py-1 font-semibold text-foreground">
+            网络位 {prefix}
+          </span>
+          <span className="rounded border px-2 py-1 text-muted-foreground">
+            {family === 4 ? "主机位" : "后缀位"} {addressBits(family) - prefix}
+          </span>
+        </p>
+        {rows.map(([label, value]) => {
+          const bits = value.toString(2).padStart(addressBits(family), "0");
+          const groups = bits.match(family === 4 ? /.{8}/g : /.{16}/g) ?? [];
+          return (
+            <div key={label} className="space-y-1">
+              <p className="text-sm text-muted-foreground">{label}</p>
+              <code className="flex flex-wrap gap-1 text-xs">
+                {groups.map((group, index) => {
+                  const boundary = Math.max(0, prefix - index * width);
+                  return (
+                    <span className="rounded-sm border" key={index}>
+                      <span className="bg-primary/10 font-semibold">
+                        {group.slice(0, boundary)}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {group.slice(boundary)}
+                      </span>
+                    </span>
+                  );
+                })}
+              </code>
+            </div>
+          );
+        })}
+      </div>
+    </details>
+  );
+};
+
+type Calculated = ReturnType<typeof calculateSubnet>;
+type SplitResult = ReturnType<typeof splitSubnet>;
+type Checked = ReturnType<typeof inspectSubnets>;
+
+const CalculationResult: FC<{ result: Calculated }> = ({ result }) => {
+  const { sendToSplit, sendToCheck } = useSubnetCalculatorContext();
+  const { family, prefix, size, mask, wildcard, subnet, address } = result;
+  const cidr = subnet ? formatCidr(subnet) : null;
+  const rows: ResultRow[] = cidr
+    ? [["网络 CIDR", cidr]]
+    : [["前缀长度", `/${prefix}`]];
+  if (subnet) {
+    if (family === 4) {
+      const hosts = ipv4HostRange(subnet);
+      rows.push(["可用地址范围", formatRange({ ...subnet, ...hosts })]);
+    } else {
+      rows.push(["地址范围", formatRange(subnet)]);
+    }
+  }
+  if (family === 4) {
+    rows.push(
+      ["可用主机地址数", availableAddresses(family, prefix).toString()],
+      ["地址总数", size.toString()],
+      ["子网掩码", formatAddress(family, mask)],
+      ["通配符掩码", formatAddress(family, wildcard)],
+    );
+    if (subnet) {
+      rows.push(["网络地址", formatAddress(family, subnet.start)]);
+      if (prefix < 31)
+        rows.push(["广播地址", formatAddress(family, subnet.end)]);
+    }
+  } else {
+    rows.push(["地址总数", size.toString()]);
+    if (subnet && address) {
+      rows.push(
+        ["首地址", formatAddress(family, subnet.start)],
+        ["末地址", formatAddress(family, subnet.end)],
+        ["输入地址（压缩）", formatAddress(family, address.value)],
+        ["输入地址（完整）", formatAddress(family, address.value, true)],
+      );
+    }
+  }
+  const binary: BinaryProps["rows"] = [
+    ...(address ? [["输入地址", address.value] as const] : []),
+    [family === 4 ? "子网掩码" : "前缀掩码", mask],
+    ...(subnet ? [["网络地址", subnet.start] as const] : []),
+  ];
+
+  return (
+    <>
+      <Details rows={rows} />
+      {family === 4 && prefix >= 31 && (
+        <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+          {prefix === 31
+            ? "IPv4 /31 用于点对点链路，两个地址均可作为端点。"
+            : "IPv4 /32 表示单个地址。"}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <CopyButton
+          label="复制全部结果"
+          value={rows.map(([label, value]) => `${label}\t${value}`).join("\n")}
+        />
+        {cidr && (
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => sendToSplit(cidr)}
+            >
+              划分此网段
+              <ArrowRight aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => sendToCheck(cidr)}
+            >
+              检查 IP 归属
+              <ArrowRight aria-hidden="true" />
+            </Button>
+          </>
+        )}
+      </div>
+      <BinaryDetails family={family} prefix={prefix} rows={binary} />
+    </>
+  );
+};
+
+interface SplitProps {
+  result: SplitResult;
+  stale: boolean;
+}
+
+const SplitResultView: FC<SplitProps> = ({ result, stale }) => {
+  if (result.kind === "equal") {
+    const { parent, count, prefix, size, requested } = result;
+    return (
+      <>
+        <p className="text-sm wrap-anywhere text-muted-foreground">
+          {formatCidr(parent)} 可划分为{" "}
+          <strong className="text-foreground">{count.toString()}</strong> 个 /
+          {prefix} 子网，每个子网 {size.toString()} 个地址。
+          {requested !== null &&
+            requested !== count &&
+            `需求为 ${requested.toString()} 个，按二次幂向上取整。`}
+        </p>
+        <ResultTable
+          key={`${formatCidr(parent)}/${prefix}`}
+          title="等分子网"
+          columns={["子网 CIDR", "地址范围"]}
+          count={count}
+          disabled={stale}
+          copyPage
+          stackSecondColumn
+          getRow={(index) => {
+            const subnet = equalSubnetAt(result, index);
+            const cidr = formatCidr(subnet);
+            return { cells: [cidr, formatRange(subnet)], copy: cidr };
+          }}
+        />
+      </>
+    );
+  }
+
+  const { parent, allocations, remaining, remainingCount } = result;
+  const cidrs = allocations.map(({ subnet }) => formatCidr(subnet));
+  return (
+    <>
+      <p className="text-sm wrap-anywhere text-muted-foreground">
+        {formatCidr(parent)} 已为 {allocations.length} 组需求分配子网，剩余{" "}
+        {remainingCount.toString()} 个地址。
+      </p>
+      <CopyButton
+        label="复制分配结果"
+        disabled={stale}
+        value={allocations
+          .map(({ name }, index) => `${name}\t${cidrs[index]}`)
+          .join("\n")}
+      />
+      <ResultTable
+        title="已分配子网"
+        columns={["子网 CIDR", "名称", "需求", "可用容量"]}
+        count={BigInt(allocations.length)}
+        disabled={stale}
+        getRow={(index) => {
+          const at = Number(index);
+          const { name, hosts, pointToPoint, subnet } = allocations[at];
+          return {
+            cells: [
+              cidrs[at],
+              name,
+              pointToPoint ? "点对点" : hosts.toString(),
+              availableAddresses(4, subnet.prefix).toString(),
+            ],
+            copy: cidrs[at],
+          };
+        }}
+      />
+      {remaining.length > 0 && (
+        <div className="space-y-2">
+          <h3 className="font-medium">剩余网段</h3>
+          <ul className="flex flex-wrap gap-2">
+            {remaining.map((subnet) => (
+              <li
+                key={formatCidr(subnet)}
+                className="min-w-0 rounded bg-muted px-2 py-1 font-mono wrap-anywhere"
+              >
+                {formatCidr(subnet)}
+              </li>
+            ))}
+          </ul>
+          <CopyButton
+            label="复制剩余 CIDR"
+            disabled={stale}
+            value={remaining.map(formatCidr).join("\n")}
+          />
+        </div>
+      )}
+    </>
+  );
+};
+
+const CheckResult: FC<{ result: Checked }> = ({ result }) => {
+  const cidr = formatCidr(result.parent);
+  if (result.kind === "overlap") {
+    const rows: ResultRow[] = [
+      ["网段 A", cidr],
+      ["网段 A 范围", formatRange(result.parent)],
+      ["网段 B", formatCidr(result.other)],
+      ["网段 B 范围", formatRange(result.other)],
+    ];
+    return (
+      <>
+        <p className="rounded-md bg-muted px-3 py-2 font-medium">
+          {result.relation}
+        </p>
+        <Details rows={rows} />
+        <CopyButton
+          label="复制比较结果"
+          value={[result.relation, ...rows.map((row) => row.join("\t"))].join(
+            "\n",
+          )}
+        />
+      </>
+    );
+  }
+
+  const { addresses } = result;
+  const matches = addresses.filter((row) => row.matches).length;
+  const rows = addresses.map(({ line, address, matches }) => [
+    formatAddress(address.family, address.value),
+    String(line),
+    matches ? "属于" : "不属于",
+  ]);
+  return (
+    <>
+      <p className="text-sm wrap-anywhere text-muted-foreground">
+        {matches} / {addresses.length} 个 IP 属于 {cidr}。
+      </p>
+      <CopyButton
+        label="复制归属结果"
+        value={[`目标网段\t${cidr}`, ...rows.map((row) => row.join("\t"))].join(
+          "\n",
+        )}
+      />
+      <ResultTable
+        title="归属明细"
+        columns={["IP 地址", "行号", "归属"]}
+        count={BigInt(rows.length)}
+        getRow={(index) => ({ cells: rows[Number(index)] })}
+      />
+    </>
+  );
+};
+
+interface SummaryProps {
+  result: ReturnType<typeof summarizeSubnets>;
+  stale: boolean;
+}
+
+const SummaryResult: FC<SummaryProps> = ({ result, stale }) => {
+  const cidrs = result.map(formatCidr);
+  const count = result.reduce(
+    (sum, subnet) => sum + subnetSize(subnet.family, subnet.prefix),
+    BigInt(0),
+  );
+  return (
+    <>
+      <p className="text-sm wrap-anywhere text-muted-foreground">
+        生成 {cidrs.length} 条 CIDR，覆盖 {count.toString()} 个地址。
+      </p>
+      <CopyButton
+        label="复制 CIDR 清单"
+        value={cidrs.join("\n")}
+        disabled={stale}
+      />
+      <ResultTable
+        title="CIDR 清单"
+        columns={["网段 CIDR", "地址总数"]}
+        count={BigInt(cidrs.length)}
+        disabled={stale}
+        getRow={(index) => {
+          const at = Number(index);
+          const { family, prefix } = result[at];
+          return {
+            cells: [cidrs[at], subnetSize(family, prefix).toString()],
+            copy: cidrs[at],
+          };
+        }}
+      />
+    </>
+  );
+};
+
+interface ResultProps {
+  empty: string;
+  error?: string | null;
+  stale?: boolean;
+  children: ReactNode;
+}
+
+const ResultCard: FC<ResultProps> = ({ empty, error, stale, children }) => (
+  <Card className="min-w-0">
+    <CardHeader>
+      <CardTitle>计算结果</CardTitle>
+    </CardHeader>
+    <CardContent className="space-y-4">
+      {error && (
+        <p
+          role="alert"
+          className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm wrap-anywhere text-destructive"
+        >
+          {error}
+        </p>
+      )}
+      {stale && (
+        <p role="status" className="rounded-md bg-muted px-3 py-2 text-sm">
+          输入已修改，以下为上一次结果。重新计算后可复制。
+        </p>
+      )}
+      {children ||
+        (!error && (
+          <p className="rounded-md border border-dashed p-5 text-sm text-muted-foreground">
+            {empty}
+          </p>
+        ))}
+    </CardContent>
+  </Card>
+);
+
+export default function ResultPanel() {
+  const { tab, calculated, split, checked, summary } =
+    useSubnetCalculatorContext();
+  switch (tab) {
+    case "calculate":
+      return (
+        <ResultCard
+          empty="输入 IP 和前缀，或填入示例查看结果。"
+          error={calculated?.error}
+        >
+          {calculated?.data && <CalculationResult result={calculated.data} />}
+        </ResultCard>
+      );
+    case "split":
+      return (
+        <ResultCard
+          empty={
+            split.input.mode === "vlsm"
+              ? "填写母网段与主机需求后，点击「计算划分」。"
+              : "填写母网段和划分条件后查看结果。"
+          }
+          error={split.error}
+          stale={split.stale}
+        >
+          {split.data && (
+            <SplitResultView result={split.data} stale={split.stale} />
+          )}
+        </ResultCard>
+      );
+    case "check":
+      return (
+        <ResultCard
+          empty="填写网段和待检查地址后查看结果。"
+          error={checked?.error}
+        >
+          {checked?.data && <CheckResult result={checked.data} />}
+        </ResultCard>
+      );
+    case "summary":
+      return (
+        <ResultCard
+          empty={
+            summary.input.mode === "merge"
+              ? "填写待汇总地址后，点击「生成 CIDR 清单」。"
+              : "填写起止 IP 后查看 CIDR 清单。"
+          }
+          error={summary.error}
+          stale={summary.stale}
+        >
+          {summary.data && (
+            <SummaryResult result={summary.data} stale={summary.stale} />
+          )}
+        </ResultCard>
+      );
+  }
+}

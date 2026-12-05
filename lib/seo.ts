@@ -12,7 +12,12 @@ export const SITE_ORIGIN =
 /**
  * 工具分类类型。
  */
-export type ToolCategory = "编码转换" | "颜色设计" | "数据处理" | "安全加密";
+export type ToolCategory =
+  | "编码转换"
+  | "颜色设计"
+  | "数据处理"
+  | "安全加密"
+  | "网络工具";
 
 /**
  * 工具卡片图标标识。
@@ -29,6 +34,7 @@ export type ToolIconKey =
   | "jwt"
   | "key"
   | "link"
+  | "network"
   | "qr"
   | "rsa";
 
@@ -48,6 +54,26 @@ export type ToolRouteConfig = {
 };
 
 export const TOOL_ROUTE_CONFIGS: ToolRouteConfig[] = [
+  {
+    route: "/subnet-calculator",
+    readmePath: "/app/subnet-calculator/README.md",
+    title: "掩码计算器",
+    shortTitle: "掩码计算器",
+    description:
+      "计算 IPv4 / IPv6 子网掩码、地址范围与容量，支持子网等分、VLSM 规划、IP 归属判断和 CIDR 汇总。",
+    keywords: [
+      "掩码计算器",
+      "子网掩码计算器",
+      "CIDR 计算器",
+      "IPv4 子网划分",
+      "IPv6 子网计算",
+      "VLSM 规划",
+      "CIDR 汇总",
+    ],
+    category: "网络工具",
+    chip: "IPv4 / IPv6",
+    iconKey: "network",
+  },
   {
     route: "/cron-tool",
     readmePath: "/app/cron-tool/README.md",

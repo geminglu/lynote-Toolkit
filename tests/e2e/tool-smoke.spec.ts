@@ -13,6 +13,7 @@ const routes = [
   ["/key-generator", "密钥生成工具"],
   ["/qr-code-tool", "二维码在线生成与解析工具"],
   ["/rsa-tool", "RSA 工具箱"],
+  ["/subnet-calculator", "掩码计算器"],
   ["/url-encoder", "URL 编码与解析工具"],
 ] as const;
 

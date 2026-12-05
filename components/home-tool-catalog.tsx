@@ -14,6 +14,7 @@ import {
   KeyRound,
   Link2,
   LockKeyhole,
+  Network,
   Palette,
   QrCode,
   ShieldCheck,
@@ -52,6 +53,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   jwt: ShieldCheck,
   key: KeyRound,
   link: Link2,
+  network: Network,
   qr: QrCode,
   rsa: LockKeyhole,
 };
