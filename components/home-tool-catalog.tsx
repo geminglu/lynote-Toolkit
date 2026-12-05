@@ -1,5 +1,6 @@
 "use client";
 
+import { localizedPath, type Locale } from "@/lib/locale";
 import { ToolRouteConfig } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
@@ -21,6 +22,7 @@ import {
   Sparkles,
   WandSparkles,
 } from "lucide-react";
+import { useT } from "next-i18next/client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -39,6 +41,7 @@ export type HomeCatalogItem = Pick<
  */
 type HomeToolCatalogProps = {
   items: ToolRouteConfig[];
+  locale: Locale;
 };
 
 const ICON_MAP: Record<string, LucideIcon> = {
@@ -58,24 +61,33 @@ const ICON_MAP: Record<string, LucideIcon> = {
   rsa: LockKeyhole,
 };
 
-export default function HomeToolCatalog({ items }: HomeToolCatalogProps) {
-  const [activeCategory, setActiveCategory] = useState("全部");
+export default function HomeToolCatalog({
+  items,
+  locale,
+}: HomeToolCatalogProps) {
+  const { t } = useT();
+  const [activeCategory, setActiveCategory] = useState(
+    t("catalog:all", "全部"),
+  );
 
   const categories = useMemo(
-    () => ["全部", ...new Set(items.map((item) => item.category))],
-    [items],
+    () => [
+      t("catalog:all", "全部"),
+      ...new Set(items.map((item) => item.category)),
+    ],
+    [items, t],
   );
 
   const visibleItems = useMemo(() => {
-    if (activeCategory === "全部") {
+    if (activeCategory === t("catalog:all", "全部")) {
       return items;
     }
 
     return items.filter((item) => item.category === activeCategory);
-  }, [activeCategory, items]);
+  }, [activeCategory, items, t]);
 
   const getCount = (category: string) => {
-    if (category === "全部") {
+    if (category === t("catalog:all", "全部")) {
       return items.length;
     }
 
@@ -128,8 +140,16 @@ export default function HomeToolCatalog({ items }: HomeToolCatalogProps) {
       </div>
 
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card/70 px-4 py-3 text-sm text-muted-foreground backdrop-blur">
-        <span>当前分组：{activeCategory}</span>
-        <span>展示 {visibleItems.length} 个工具入口</span>
+        <span>
+          {t("catalog:category", "当前分组：{{activeCategory}}", {
+            activeCategory,
+          })}
+        </span>
+        <span>
+          {t("catalog:showingTools", "展示 {{length}} 个工具入口", {
+            length: visibleItems.length,
+          })}
+        </span>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -139,7 +159,7 @@ export default function HomeToolCatalog({ items }: HomeToolCatalogProps) {
           return (
             <Link
               className="group relative overflow-hidden rounded-[28px] border border-border/60 bg-card/90 p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/5"
-              href={item.route}
+              href={localizedPath(item.route, locale)}
               rel="noopener noreferrer"
               target="_blank"
               key={item.route}
@@ -178,7 +198,7 @@ export default function HomeToolCatalog({ items }: HomeToolCatalogProps) {
               </div>
 
               <div className="relative mt-5 flex items-center gap-2 text-sm font-medium text-primary">
-                进入工具
+                {t("catalog:openTool", "进入工具")}
                 <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
               </div>
             </Link>

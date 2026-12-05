@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { cn } from "@/lib/utils";
 import { Button } from "lynote-ui/button";
 import {
@@ -16,7 +17,9 @@ import { NativeSelect, NativeSelectOption } from "lynote-ui/native-select";
 import { Textarea } from "lynote-ui/textarea";
 import type { FC } from "react";
 import { useRef, useState } from "react";
+import { createHashGeneratorMessages } from "../utils";
 
+import { useT } from "next-i18next/client";
 import { useHashGeneratorContext } from "../hooks/useHashGeneratorContext";
 import type {
   HashAlgorithm,
@@ -26,16 +29,19 @@ import type {
   HmacAlgorithm,
 } from "../type";
 import {
-  HASH_ALGORITHM_OPTIONS,
   HASH_ENCODING_OPTIONS,
-  HASH_INPUT_TYPE_OPTIONS,
-  HASH_MODE_OPTIONS,
-  HMAC_ALGORITHM_OPTIONS,
   MAX_FILE_SIZE_BYTES,
   formatFileSize,
 } from "../utils";
 
 const ConfigPanel: FC = () => {
+  const { t } = useT();
+  const {
+    HASH_ALGORITHM_OPTIONS,
+    HASH_INPUT_TYPE_OPTIONS,
+    HASH_MODE_OPTIONS,
+    HMAC_ALGORITHM_OPTIONS,
+  } = useToolMessages(createHashGeneratorMessages, t);
   const {
     config,
     loading,
@@ -59,16 +65,22 @@ const ConfigPanel: FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>生成配置</CardTitle>
+        <CardTitle>
+          {t("hash-generator:generateConfiguration", "生成配置")}
+        </CardTitle>
         <CardDescription>
-          支持文本和单文件输入，可在 Hash 与 HMAC
-          模式间切换，并按当前输出格式进行校验比对。
+          {t(
+            "hash-generator:supportsTextAndSingleFileInputWhichCan",
+            "支持文本和单文件输入，可在 Hash 与 HMAC 模式间切换，并按当前输出格式进行校验比对。",
+          )}
         </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-5">
         <div className="space-y-2">
-          <Label htmlFor="hash-mode">计算模式</Label>
+          <Label htmlFor="hash-mode">
+            {t("hash-generator:calculatingMode", "计算模式")}
+          </Label>
           <NativeSelect
             id="hash-mode"
             onChange={(event) => {
@@ -91,7 +103,9 @@ const ConfigPanel: FC = () => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="hash-input-type">输入类型</Label>
+          <Label htmlFor="hash-input-type">
+            {t("hash-generator:typeOfInput", "输入类型")}
+          </Label>
           <NativeSelect
             id="hash-input-type"
             onChange={(event) => {
@@ -115,7 +129,9 @@ const ConfigPanel: FC = () => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="hash-encoding">输出格式</Label>
+          <Label htmlFor="hash-encoding">
+            {t("hash-generator:outputFormat", "输出格式")}
+          </Label>
           <NativeSelect
             id="hash-encoding"
             onChange={(event) => {
@@ -133,12 +149,22 @@ const ConfigPanel: FC = () => {
 
         <div className="space-y-3">
           <div className="space-y-1">
-            <Label>{config.mode === "hmac" ? "HMAC 算法" : "哈希算法"}</Label>
-            <p className="text-xs text-muted-foreground">
-              支持多选；
+            <Label>
               {config.mode === "hmac"
-                ? "`HMAC-MD5` 与 `HMAC-SHA1` 会标记为兼容算法。"
-                : "`MD5` 与 `SHA-1` 会标记为兼容算法。"}
+                ? t("hash-generator:hmacAlgorithm", "HMAC 算法")
+                : t("hash-generator:hashiAlgorithm", "哈希算法")}
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              {t("hash-generator:bSupportMultipleSelection", "支持多选；")}
+              {config.mode === "hmac"
+                ? t(
+                    "hash-generator:hmacMd5AndHmacSha1WillBeMarked",
+                    "`HMAC-MD5` 与 `HMAC-SHA1` 会标记为兼容算法。",
+                  )
+                : t(
+                    "hash-generator:md5AndSha1WillBeMarkedAs",
+                    "`MD5` 与 `SHA-1` 会标记为兼容算法。",
+                  )}
             </p>
           </div>
 
@@ -166,14 +192,18 @@ const ConfigPanel: FC = () => {
                   <div className="flex items-center justify-between gap-3">
                     <div className="font-medium">{option.label}</div>
                     <div className="text-xs text-muted-foreground">
-                      {checked ? "已选择" : "点击选择"}
+                      {checked
+                        ? t("hash-generator:selected", "已选择")
+                        : t("hash-generator:clickSelection", "点击选择")}
                     </div>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {option.description}
                   </p>
                   {option.compatibility && (
-                    <p className="mt-2 text-xs text-amber-600">兼容算法</p>
+                    <p className="mt-2 text-xs text-amber-600">
+                      {t("hash-generator:compatibilityAlgorithm", "兼容算法")}
+                    </p>
                   )}
                 </button>
               );
@@ -183,36 +213,52 @@ const ConfigPanel: FC = () => {
 
         {config.mode === "hmac" && (
           <div className="space-y-2">
-            <Label htmlFor="hmac-secret">HMAC Secret</Label>
+            <Label htmlFor="hmac-secret">
+              {t("hash-generator:hmacSecret", "HMAC Secret")}
+            </Label>
             <Textarea
               className="min-h-[120px] font-mono text-xs"
               id="hmac-secret"
               onChange={(event) => {
                 updateSecret(event.target.value);
               }}
-              placeholder="输入用于 HMAC 的 Secret，当前按 UTF-8 文本处理。"
+              placeholder={t(
+                "hash-generator:enterTheSetForHmacWhichIsCurrently",
+                "输入用于 HMAC 的 Secret，当前按 UTF-8 文本处理。",
+              )}
               value={config.secret}
             />
             <p className="text-xs text-muted-foreground">
-              当前仅支持 `UTF-8` 文本 Secret。空格和换行也会参与计算。
+              {t(
+                "hash-generator:onlyTextUtf8IsCurrentlySupportedSpaces",
+                "当前仅支持 `UTF-8` 文本 Secret。空格和换行也会参与计算。",
+              )}
             </p>
           </div>
         )}
 
         {config.inputType === "text" && (
           <div className="space-y-2">
-            <Label htmlFor="hash-text-input">文本内容</Label>
+            <Label htmlFor="hash-text-input">
+              {t("hash-generator:textContents", "文本内容")}
+            </Label>
             <Textarea
               className="min-h-[220px] font-mono text-xs"
               id="hash-text-input"
               onChange={(event) => {
                 updateText(event.target.value);
               }}
-              placeholder="输入需要计算哈希的文本内容。空字符串也可以正常生成哈希。"
+              placeholder={t(
+                "hash-generator:enterTheTextContentThatYouWantTo",
+                "输入需要计算哈希的文本内容。空字符串也可以正常生成哈希。",
+              )}
               value={config.text}
             />
             <p className="text-xs text-muted-foreground">
-              文本将按 `UTF-8` 编码处理。
+              {t(
+                "hash-generator:theTextWillBeCodedAsUtf8",
+                "文本将按 `UTF-8` 编码处理。",
+              )}
             </p>
           </div>
         )}
@@ -220,7 +266,7 @@ const ConfigPanel: FC = () => {
         {config.inputType === "file" && (
           <div className="space-y-3">
             <div className="space-y-2">
-              <Label>文件内容</Label>
+              <Label>{t("hash-generator:fileContents", "文件内容")}</Label>
               <input
                 className="hidden"
                 onChange={(event) => {
@@ -258,17 +304,38 @@ const ConfigPanel: FC = () => {
                 type="button"
               >
                 <div className="font-medium">
-                  {config.file ? "更换文件" : "点击或拖拽文件到这里"}
+                  {config.file
+                    ? t("hash-generator:replacementOfDocuments", "更换文件")
+                    : t(
+                        "hash-generator:clickOrDragFilesHere",
+                        "点击或拖拽文件到这里",
+                      )}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  当前仅支持单文件，大小不超过{" "}
-                  {formatFileSize(MAX_FILE_SIZE_BYTES)}。
+                  {t(
+                    "hash-generator:chooseOneFileOfAtMost2",
+                    "当前仅支持单文件，大小不超过 {{MAX_FILE_SIZE_BYTES}}。",
+                    {
+                      MAX_FILE_SIZE_BYTES: formatFileSize(MAX_FILE_SIZE_BYTES),
+                    },
+                  )}
                 </p>
                 {config.file && (
                   <div className="rounded-lg bg-muted/60 px-3 py-2 text-xs">
-                    <div>文件名：{config.file.name}</div>
-                    <div>文件大小：{formatFileSize(config.file.size)}</div>
-                    <div>文件类型：{config.file.type || "未知"}</div>
+                    <div>
+                      {t("hash-generator:fileName2", "文件名：{{name}}", {
+                        name: config.file.name,
+                      })}
+                    </div>
+                    <div>
+                      {t("hash-generator:fileSize2", "文件大小：{{size}}", {
+                        size: formatFileSize(config.file.size),
+                      })}
+                    </div>
+                    <div>
+                      {t("hash-generator:fileType", "文件类型：")}
+                      {config.file.type || t("hash-generator:unknown", "未知")}
+                    </div>
                   </div>
                 )}
               </button>
@@ -280,34 +347,58 @@ const ConfigPanel: FC = () => {
                 type="button"
                 variant="outline"
               >
-                移除当前文件
+                {t("hash-generator:removeTheCurrentFile", "移除当前文件")}
               </Button>
             )}
           </div>
         )}
 
         <div className="space-y-2">
-          <Label htmlFor="expected-hash">校验模式（可选）</Label>
+          <Label htmlFor="expected-hash">
+            {t("hash-generator:verifyModeOptional", "校验模式（可选）")}
+          </Label>
           <Input
             id="expected-hash"
             onChange={(event) => {
               updateExpectedHash(event.target.value);
             }}
-            placeholder="输入原哈希值，生成后将按当前输出格式逐项比对"
+            placeholder={t(
+              "hash-generator:enterTheOriginalHashiValueWhichWillThen",
+              "输入原哈希值，生成后将按当前输出格式逐项比对",
+            )}
             value={config.expectedHash}
           />
           <p className="text-xs text-muted-foreground">
-            比对时会使用当前输出格式；例如当前选择 `Base64`，就应输入对应的
-            `Base64` 原哈希值。
+            {t(
+              "hash-generator:theCurrentOutputFormatIsUsedWhenMatching",
+              "比对时会使用当前输出格式；例如当前选择 `Base64`，就应输入对应的 `Base64` 原哈希值。",
+            )}
           </p>
         </div>
 
         <div className="rounded-lg border border-dashed p-3 text-sm">
-          <div className="font-medium">安全规则</div>
+          <div className="font-medium">
+            {t("hash-generator:securityRules", "安全规则")}
+          </div>
           <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-            <li>计算过程仅发生在当前浏览器页面内。</li>
-            <li>不会上传服务器，也不会自动保存输入内容、Secret 与结果。</li>
-            <li>复制或下载后的数据由浏览器和操作系统接管。</li>
+            <li>
+              {t(
+                "hash-generator:theCalculationProcessOnlyTakesPlaceOnThe",
+                "计算过程仅发生在当前浏览器页面内。",
+              )}
+            </li>
+            <li>
+              {t(
+                "hash-generator:doNotUploadTheServerNorDoYou",
+                "不会上传服务器，也不会自动保存输入内容、Secret 与结果。",
+              )}
+            </li>
+            <li>
+              {t(
+                "hash-generator:duplicatedOrDownloadedDataAreTakenOverBy",
+                "复制或下载后的数据由浏览器和操作系统接管。",
+              )}
+            </li>
           </ul>
         </div>
       </CardContent>
@@ -319,13 +410,17 @@ const ConfigPanel: FC = () => {
             void generate();
           }}
         >
-          {loading ? "生成中..." : result ? "重新生成" : "生成"}
+          {loading
+            ? t("hash-generator:generating", "生成中...")
+            : result
+              ? t("hash-generator:regenerate", "重新生成")
+              : t("hash-generator:generate", "生成")}
         </Button>
         <Button disabled={loading} onClick={resetToDefaults} variant="outline">
-          恢复默认配置
+          {t("hash-generator:resetSettings", "恢复默认配置")}
         </Button>
         <Button disabled={loading} onClick={clearResult} variant="ghost">
-          清空结果
+          {t("hash-generator:clearResults", "清空结果")}
         </Button>
       </CardFooter>
     </Card>

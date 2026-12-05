@@ -1,7 +1,10 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { toast } from "lynote-ui/sonner";
+import { useT } from "next-i18next/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createDataConverterMessages } from "../utils";
 
 import type {
   CodeGenOptions,
@@ -17,7 +20,6 @@ import {
   detectDataFormatFromFileName,
   downloadTextFile,
   readTextFile,
-  transformLeftToRight,
 } from "../utils";
 
 const DEFAULT_LEFT_FORMAT: DataFormat = "json";
@@ -28,6 +30,11 @@ const DEFAULT_ROOT_TYPE_NAME = "RootModel";
  * 数据转换工具的主状态与交互逻辑。
  */
 function useDataConverter() {
+  const { t } = useT();
+  const { transformLeftToRight } = useToolMessages(
+    createDataConverterMessages,
+    t,
+  );
   const [leftFormat, setLeftFormat] = useState<DataFormat>(DEFAULT_LEFT_FORMAT);
   const [rightFormat, setRightFormat] =
     useState<OutputFormat>(DEFAULT_RIGHT_FORMAT);
@@ -70,6 +77,7 @@ function useDataConverter() {
     leftValue,
     rightFormat,
     rootTypeName,
+    transformLeftToRight,
     xmlOptions,
   ]);
 
@@ -107,9 +115,13 @@ function useDataConverter() {
     async (side: EditorSide) => {
       const value = side === "left" ? leftValue : rightValue;
       await navigator.clipboard.writeText(value);
-      toast.success(side === "left" ? "左侧内容已复制" : "右侧内容已复制");
+      toast.success(
+        side === "left"
+          ? t("data-converter:leftContentCopied", "左侧内容已复制")
+          : t("data-converter:rightContentCopied", "右侧内容已复制"),
+      );
     },
-    [leftValue, rightValue],
+    [leftValue, rightValue, t],
   );
 
   const downloadSide = useCallback(
@@ -118,27 +130,43 @@ function useDataConverter() {
       const format = side === "left" ? leftFormat : rightFormat;
 
       downloadTextFile(createDownloadName(side, format), value);
-      toast.success(side === "left" ? "已下载左侧内容" : "已下载右侧内容");
+      toast.success(
+        side === "left"
+          ? t("data-converter:downloadedLeftContents", "已下载左侧内容")
+          : t("data-converter:rightContentDownloaded", "已下载右侧内容"),
+      );
     },
-    [leftFormat, leftValue, rightFormat, rightValue],
+    [leftFormat, leftValue, rightFormat, rightValue, t],
   );
 
-  const uploadLeftFile = useCallback(async (file: File) => {
-    try {
-      const text = await readTextFile(file);
-      const detectedFormat = detectDataFormatFromFileName(file.name);
+  const uploadLeftFile = useCallback(
+    async (file: File) => {
+      try {
+        const text = await readTextFile(file);
+        const detectedFormat = detectDataFormatFromFileName(file.name);
 
-      if (detectedFormat) {
-        setLeftFormat(detectedFormat);
+        if (detectedFormat) {
+          setLeftFormat(detectedFormat);
+        }
+
+        setLeftValue(text);
+        setLeftError("");
+        toast.success(
+          t(
+            "data-converter:fileImportedToLeftInputArea",
+            "文件已导入到左侧输入区",
+          ),
+        );
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : t("data-converter:fileReadingFailed", "文件读取失败"),
+        );
       }
-
-      setLeftValue(text);
-      setLeftError("");
-      toast.success("文件已导入到左侧输入区");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "文件读取失败");
-    }
-  }, []);
+    },
+    [t],
+  );
 
   const value = useMemo(
     () => ({

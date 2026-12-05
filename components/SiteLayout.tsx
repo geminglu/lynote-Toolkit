@@ -1,4 +1,6 @@
+import "@/app/globals.css";
 import Providers from "@/components/providers";
+import type { Locale } from "@/lib/locale";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -7,11 +9,10 @@ import {
 } from "@/lib/seo";
 import type { Metadata } from "next";
 import Script from "next/script";
-import "./globals.css";
 
 const GA_MEASUREMENT_ID = "G-ERN3YJERY6";
 
-export const metadata: Metadata = {
+export const siteMetadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: {
     default: SITE_TITLE,
@@ -60,8 +61,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
+  locale,
 }: Readonly<{
   children: React.ReactNode;
+  locale: Locale;
 }>) {
   const enableAnalytics =
     process.env.NODE_ENV === "production" &&
@@ -69,7 +72,7 @@ export default function RootLayout({
     process.env.VERCEL_ENV !== "preview";
 
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body>
         <Providers>{children}</Providers>
         {enableAnalytics && (

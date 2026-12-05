@@ -1,5 +1,6 @@
 "use client";
 
+import LanguageSwitch from "@/components/LanguageSwitch";
 import { cn } from "@/lib/utils";
 import { SidebarProvider, SidebarTrigger } from "lynote-ui/sidebar";
 import { useSyncExternalStore, type FC, type ReactNode } from "react";
@@ -75,6 +76,9 @@ const WorkspaceLayout: FC<WorkspaceLayoutProps> = ({
               </p>
             </div>
           )}
+          <div className="ml-auto">
+            <LanguageSwitch />
+          </div>
         </header>
 
         <div

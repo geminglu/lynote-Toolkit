@@ -1,3 +1,5 @@
+import { sourceT } from "@/lib/source-translation";
+import type { TFunction } from "i18next";
 import type { DiffLanguageOption, DiffSide, DiffStats } from "./type";
 
 /**
@@ -130,28 +132,6 @@ export function formatFileSize(size: number) {
   }
 
   return `${(size / 1024 / 1024).toFixed(1)} MB`;
-}
-
-/**
- * 读取上传文件并强制按 UTF-8 解码。
- *
- * 使用 `TextDecoder` 的 `fatal` 模式可以在遇到非 UTF-8 字节序列时直接抛错，
- * 比 `File.text()` 更适合表达“仅支持 UTF-8”的产品约束。
- */
-export async function readUtf8TextFile(file: File) {
-  if (file.size > MAX_TEXT_FILE_SIZE_BYTES) {
-    throw new Error(
-      `文件不能超过 ${formatFileSize(MAX_TEXT_FILE_SIZE_BYTES)}。`,
-    );
-  }
-
-  const buffer = await file.arrayBuffer();
-
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
-  } catch {
-    throw new Error("仅支持 UTF-8 编码的文本文件。");
-  }
 }
 
 /**
@@ -307,3 +287,36 @@ export function createEmptyDiffStats(): DiffStats {
     deletions: 0,
   };
 }
+
+export function createDiffToolMessages(t: TFunction) {
+  /**
+   * 读取上传文件并强制按 UTF-8 解码。
+   *
+   * 使用 `TextDecoder` 的 `fatal` 模式可以在遇到非 UTF-8 字节序列时直接抛错，
+   * 比 `File.text()` 更适合表达“仅支持 UTF-8”的产品约束。
+   */
+  async function readUtf8TextFile(file: File) {
+    if (file.size > MAX_TEXT_FILE_SIZE_BYTES) {
+      throw new Error(
+        t("diff-tool:filesMustBeAtMost", "文件不能超过 {{value0}}。", {
+          value0: formatFileSize(MAX_TEXT_FILE_SIZE_BYTES),
+        }),
+      );
+    }
+
+    const buffer = await file.arrayBuffer();
+
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+    } catch {
+      throw new Error(
+        t(
+          "diff-tool:onlyTextFilesThatSupportUtf8Encoding",
+          "仅支持 UTF-8 编码的文本文件。",
+        ),
+      );
+    }
+  }
+  return { readUtf8TextFile };
+}
+export const { readUtf8TextFile } = createDiffToolMessages(sourceT);

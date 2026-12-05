@@ -1,7 +1,10 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { toast } from "lynote-ui/sonner";
+import { useT } from "next-i18next/client";
 import { useCallback, useMemo, useState } from "react";
+import { createJwtDebuggerMessages } from "../utils";
 
 import { useRequestVersion } from "@/lib/use-request-version";
 
@@ -10,16 +13,14 @@ import type {
   JwtDebuggerResult,
   JwtVerificationKeyType,
 } from "../type";
-import {
-  DEFAULT_JWT_DEBUGGER_CONFIG,
-  copyToClipboard,
-  executeJwtDebugger,
-} from "../utils";
+import { DEFAULT_JWT_DEBUGGER_CONFIG, copyToClipboard } from "../utils";
 
 /**
  * JWT 调试工具状态与交互逻辑
  */
 function useJwtDebugger() {
+  const { t } = useT();
+  const { executeJwtDebugger } = useToolMessages(createJwtDebuggerMessages, t);
   const [config, setConfig] = useState<JwtDebuggerConfig>(
     DEFAULT_JWT_DEBUGGER_CONFIG,
   );
@@ -118,7 +119,15 @@ function useJwtDebugger() {
 
       setResult(nextResult);
       toast.success(
-        `${configSnapshot.verificationEnabled ? "JWT 解析与验签" : "JWT 解析"}已完成，当前结果仅保留在本页面内存中。`,
+        t(
+          "jwt-debugger:completeTheResultIsHeldInThisPage",
+          "{{value0}}已完成，当前结果仅保留在本页面内存中。",
+          {
+            value0: configSnapshot.verificationEnabled
+              ? t("jwt-debugger:jwtParsingAndChecking", "JWT 解析与验签")
+              : t("jwt-debugger:decodeJwt", "JWT 解析"),
+          },
+        ),
       );
     } catch (executionError) {
       if (!requestVersion.isCurrent(version)) {
@@ -128,7 +137,10 @@ function useJwtDebugger() {
       const nextError =
         executionError instanceof Error
           ? executionError.message
-          : "JWT 解析失败，请重试。";
+          : t(
+              "jwt-debugger:jwtParsingFailedPleaseTryAgain",
+              "JWT 解析失败，请重试。",
+            );
 
       setError(nextError);
       setResult(null);
@@ -138,7 +150,7 @@ function useJwtDebugger() {
         setLoading(false);
       }
     }
-  }, [config, requestVersion]);
+  }, [config, executeJwtDebugger, requestVersion, t]);
 
   const copyOutput = useCallback(
     async (outputId: string) => {
@@ -149,9 +161,13 @@ function useJwtDebugger() {
       }
 
       await copyToClipboard(output.value);
-      toast.success(`${output.title}已复制到剪贴板。`);
+      toast.success(
+        t("jwt-debugger:copiedToTheClipboard", "{{value0}}已复制到剪贴板。", {
+          value0: output.title,
+        }),
+      );
     },
-    [result],
+    [result?.outputs, t],
   );
 
   const value = useMemo(

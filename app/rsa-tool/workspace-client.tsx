@@ -3,6 +3,7 @@
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 import { cn } from "@/lib/utils";
 
+import { useT } from "next-i18next/client";
 import WorkspaceLayout from "../../components/WorkspaceLayout";
 import ConfigPanel from "./components/config-panel";
 import ResultPanel from "./components/result-panel";
@@ -15,13 +16,16 @@ type RsaToolWorkspaceClientProps = {
 function RsaToolWorkspaceContent({
   markdownContent,
 }: RsaToolWorkspaceClientProps) {
+  const { t } = useT();
   return (
     <WorkspaceLayout
       footer={<MarkdownRenderer content={markdownContent} />}
       header={{
-        title: "RSA 工具箱",
-        description:
+        title: t("rsa-tool:rsaToolkit", "RSA 工具箱"),
+        description: t(
+          "rsa-tool:supportsRsaOaepEncryptionDecryptionRsssaRsaPss",
           "支持 RSA-OAEP 加密解密、RSASSA / RSA-PSS 签名验签与密钥检查，全部在浏览器本地完成。",
+        ),
       }}
     >
       <div

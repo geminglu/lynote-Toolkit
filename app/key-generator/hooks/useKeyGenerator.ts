@@ -1,7 +1,10 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { toast } from "lynote-ui/sonner";
+import { useT } from "next-i18next/client";
 import { useCallback, useMemo, useState } from "react";
+import { createKeyGeneratorMessages } from "../utils";
 
 import { useRequestVersion } from "@/lib/use-request-version";
 
@@ -17,7 +20,6 @@ import type {
 import {
   DEFAULT_KEY_GENERATOR_CONFIG,
   downloadTextFile,
-  generateKeyResult,
   getDefaultConfigByType,
 } from "../utils";
 
@@ -58,6 +60,8 @@ function updateEncodingInConfig(
  * 密钥生成工作台状态
  */
 function useKeyGenerator() {
+  const { t } = useT();
+  const { generateKeyResult } = useToolMessages(createKeyGeneratorMessages, t);
   const [config, setConfig] = useState<KeyGeneratorConfig>(
     DEFAULT_KEY_GENERATOR_CONFIG,
   );
@@ -189,7 +193,10 @@ function useKeyGenerator() {
     const version = requestVersion.start();
 
     if (!crypto?.subtle) {
-      const nextError = "当前浏览器不支持 Web Crypto API，无法生成密钥。";
+      const nextError = t(
+        "key-generator:theCurrentBrowserDoesNotSupportWebCrypto",
+        "当前浏览器不支持 Web Crypto API，无法生成密钥。",
+      );
 
       setError(nextError);
       setResult(null);
@@ -212,7 +219,12 @@ function useKeyGenerator() {
 
       setResult(nextResult);
       setShowSensitiveData(false);
-      toast.success("密钥已生成，当前结果仅保留在本页面内存中。");
+      toast.success(
+        t(
+          "key-generator:keyIsGeneratedAndTheResultIsCurrently",
+          "密钥已生成，当前结果仅保留在本页面内存中。",
+        ),
+      );
     } catch (generationError) {
       if (!requestVersion.isCurrent(version)) {
         return;
@@ -221,7 +233,10 @@ function useKeyGenerator() {
       const nextError =
         generationError instanceof Error
           ? generationError.message
-          : "密钥生成失败，请重试。";
+          : t(
+              "key-generator:keyGenerationFailedPleaseTryAgain",
+              "密钥生成失败，请重试。",
+            );
 
       setError(nextError);
       setResult(null);
@@ -231,7 +246,7 @@ function useKeyGenerator() {
         setLoading(false);
       }
     }
-  }, [config, requestVersion]);
+  }, [config, generateKeyResult, requestVersion, t]);
 
   const copyOutput = useCallback(
     async (outputId: string) => {
@@ -242,9 +257,13 @@ function useKeyGenerator() {
       }
 
       await navigator.clipboard.writeText(output.value);
-      toast.success(`${output.title} 已复制到剪贴板。`);
+      toast.success(
+        t("key-generator:copiedToTheClipboard", "{{value0}} 已复制到剪贴板。", {
+          value0: output.title,
+        }),
+      );
     },
-    [result],
+    [result?.outputs, t],
   );
 
   const downloadOutput = useCallback(
@@ -256,9 +275,13 @@ function useKeyGenerator() {
       }
 
       downloadTextFile(output.filename, output.value, output.mimeType);
-      toast.success(`${output.title} 已下载到本地文件。`);
+      toast.success(
+        t("key-generator:downloaded", "{{value0}} 已下载到本地文件。", {
+          value0: output.title,
+        }),
+      );
     },
-    [result],
+    [result?.outputs, t],
   );
 
   const value = useMemo(

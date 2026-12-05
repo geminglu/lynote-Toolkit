@@ -3,6 +3,7 @@
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 import { cn } from "@/lib/utils";
 
+import { useT } from "next-i18next/client";
 import WorkspaceLayout from "../../components/WorkspaceLayout";
 import ConfigPanel from "./components/config-panel";
 import ResultPanel from "./components/result-panel";
@@ -15,13 +16,16 @@ type HashGeneratorWorkspaceClientProps = {
 function HashGeneratorWorkspaceContent({
   markdownContent,
 }: HashGeneratorWorkspaceClientProps) {
+  const { t } = useT();
   return (
     <WorkspaceLayout
       footer={<MarkdownRenderer content={markdownContent} />}
       header={{
-        title: "哈希与 HMAC 工具",
-        description:
+        title: t("hash-generator:hashAndHmacTools", "哈希与 HMAC 工具"),
+        description: t(
+          "hash-generator:supportsTextAndSingleFileInputCanBe",
           "支持文本与单文件输入，可在 Hash 与 HMAC 模式间切换，并在浏览器本地完成多算法计算与校验。",
+        ),
       }}
     >
       <div

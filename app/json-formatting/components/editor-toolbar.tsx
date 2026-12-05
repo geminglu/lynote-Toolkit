@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "lynote-ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "lynote-ui/tooltip";
+import { useT } from "next-i18next/client";
 import { useRef, type FC, type ReactNode } from "react";
 
 import type { EditorSide, JsonSortOrder } from "../type";
@@ -81,15 +82,19 @@ const EditorToolbar: FC<PropsType> = ({
   onExpandAll,
   onCollapseAll,
 }) => {
+  const { t } = useT();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   return (
     <div className="flex flex-wrap gap-2">
-      <ToolbarIconButton label="格式化" onClick={onFormat}>
+      <ToolbarIconButton
+        label={t("json-formatting:formatting", "格式化")}
+        onClick={onFormat}
+      >
         <PaintbrushVertical />
       </ToolbarIconButton>
       <ToolbarIconButton
-        label="排序"
+        label={t("json-formatting:sort", "排序")}
         onClick={onSort}
         className={sortOrder === "none" ? "" : "bg-muted dark:bg-input/50"}
       >
@@ -97,38 +102,56 @@ const EditorToolbar: FC<PropsType> = ({
         {sortOrder === "desc" && <ArrowDownZA />}
         {sortOrder === "none" && <ArrowDownUp />}
       </ToolbarIconButton>
-      <ToolbarIconButton label="清除" onClick={onClear}>
+      <ToolbarIconButton
+        label={t("json-formatting:clear", "清除")}
+        onClick={onClear}
+      >
         <Paintbrush />
       </ToolbarIconButton>
       <ToolbarIconButton
-        label="上传 JSON"
+        label={t("json-formatting:upload", "上传 JSON")}
         onClick={() => {
           fileInputRef.current?.click();
         }}
       >
         <Upload />
       </ToolbarIconButton>
-      <ToolbarIconButton label="下载文件" onClick={onDownload}>
+      <ToolbarIconButton
+        label={t("json-formatting:downloadFile", "下载文件")}
+        onClick={onDownload}
+      >
         <Download />
       </ToolbarIconButton>
       <ToolbarIconButton
-        label="复制"
+        label={t("json-formatting:copy", "复制")}
         onClick={() => {
           void onCopy();
         }}
       >
         <Copy />
       </ToolbarIconButton>
-      <ToolbarIconButton label="压缩" onClick={onCompress}>
+      <ToolbarIconButton
+        label={t("json-formatting:compression", "压缩")}
+        onClick={onCompress}
+      >
         <ListMinus />
       </ToolbarIconButton>
-      <ToolbarIconButton label="转义" onClick={onEscape}>
+      <ToolbarIconButton
+        label={t("json-formatting:transfers", "转义")}
+        onClick={onEscape}
+      >
         <SwatchBook />
       </ToolbarIconButton>
-      <ToolbarIconButton label="全部展开" onClick={onExpandAll}>
+      <ToolbarIconButton
+        label={t("json-formatting:expandAll", "全部展开")}
+        onClick={onExpandAll}
+      >
         <ListChevronsUpDown />
       </ToolbarIconButton>
-      <ToolbarIconButton label="全部折叠" onClick={onCollapseAll}>
+      <ToolbarIconButton
+        label={t("json-formatting:collapseAll", "全部折叠")}
+        onClick={onCollapseAll}
+      >
         <ListChevronsDownUp />
       </ToolbarIconButton>
 
@@ -154,7 +177,9 @@ const EditorToolbar: FC<PropsType> = ({
       />
 
       <div className="flex items-center text-xs text-muted-foreground">
-        {side === "left" ? "主输入区" : "结果编辑区"}
+        {side === "left"
+          ? t("json-formatting:mainInputArea", "主输入区")
+          : t("json-formatting:resultEditor", "结果编辑区")}
       </div>
     </div>
   );

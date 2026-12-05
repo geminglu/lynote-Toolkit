@@ -1,7 +1,10 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { toast } from "lynote-ui/sonner";
+import { useT } from "next-i18next/client";
 import { useCallback, useMemo, useState } from "react";
+import { createUrlEncoderMessages } from "../utils";
 
 import { useRequestVersion } from "@/lib/use-request-version";
 
@@ -14,7 +17,6 @@ import type {
 import {
   DEFAULT_URL_TOOL_CONFIG,
   copyToClipboard,
-  executeUrlTool,
   getAllowedOperationsByInputMode,
 } from "../utils";
 
@@ -22,6 +24,8 @@ import {
  * URL 工具状态与交互逻辑
  */
 function useUrlTool() {
+  const { t } = useT();
+  const { executeUrlTool } = useToolMessages(createUrlEncoderMessages, t);
   const [config, setConfig] = useState<UrlToolConfig>(DEFAULT_URL_TOOL_CONFIG);
   const [result, setResult] = useState<UrlToolResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -115,7 +119,18 @@ function useUrlTool() {
 
       setResult(nextResult);
       toast.success(
-        `URL ${configSnapshot.operation === "parse" ? "解析" : configSnapshot.operation === "encode" ? "编码" : "解码"}已完成，当前结果仅保留在本页面内存中。`,
+        t(
+          "url-encoder:urlCompleteTheResultIsHeldInThis",
+          "URL {{value0}}已完成，当前结果仅保留在本页面内存中。",
+          {
+            value0:
+              configSnapshot.operation === "parse"
+                ? t("url-encoder:parsing", "解析")
+                : configSnapshot.operation === "encode"
+                  ? t("url-encoder:encoding", "编码")
+                  : t("url-encoder:decoding", "解码"),
+          },
+        ),
       );
     } catch (executionError) {
       if (!requestVersion.isCurrent(version)) {
@@ -125,7 +140,10 @@ function useUrlTool() {
       const nextError =
         executionError instanceof Error
           ? executionError.message
-          : "URL 处理失败，请重试。";
+          : t(
+              "url-encoder:couldNotProcessTheUrlTryAgain",
+              "URL 处理失败，请重试。",
+            );
 
       setError(nextError);
       setResult(null);
@@ -135,7 +153,7 @@ function useUrlTool() {
         setLoading(false);
       }
     }
-  }, [config, requestVersion]);
+  }, [config, executeUrlTool, requestVersion, t]);
 
   const copyOutput = useCallback(
     async (outputId: string) => {
@@ -146,9 +164,13 @@ function useUrlTool() {
       }
 
       await copyToClipboard(output.value);
-      toast.success(`${output.title}已复制到剪贴板。`);
+      toast.success(
+        t("url-encoder:copiedToTheClipboard", "{{value0}}已复制到剪贴板。", {
+          value0: output.title,
+        }),
+      );
     },
-    [result],
+    [result?.outputs, t],
   );
 
   const value = useMemo(

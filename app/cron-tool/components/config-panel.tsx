@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { cn } from "@/lib/utils";
 import { CalendarClock, RotateCcw, WandSparkles } from "lucide-react";
 import { Button } from "lynote-ui/button";
@@ -15,15 +16,12 @@ import { Input } from "lynote-ui/input";
 import { Label } from "lynote-ui/label";
 import { NativeSelect, NativeSelectOption } from "lynote-ui/native-select";
 import type { FC } from "react";
+import { createCronToolMessages } from "../utils";
 
+import { useT } from "next-i18next/client";
 import { useCronToolContext } from "../hooks/useCronToolContext";
 import type { CronFieldKey, CronFieldMode } from "../type";
-import {
-  CRON_FIELD_META,
-  CRON_FIELD_MODE_OPTIONS,
-  CRON_FIELD_ORDER,
-  CRON_PRESET_OPTIONS,
-} from "../utils";
+import { CRON_FIELD_META, CRON_FIELD_ORDER } from "../utils";
 
 type FieldControlProps = {
   fieldKey: CronFieldKey;
@@ -39,6 +37,11 @@ function getStepOptions(fieldKey: CronFieldKey) {
 }
 
 const FieldControl: FC<FieldControlProps> = ({ fieldKey }) => {
+  const { t } = useT();
+  const { CRON_FIELD_META, CRON_FIELD_MODE_OPTIONS } = useToolMessages(
+    createCronToolMessages,
+    t,
+  );
   const {
     state,
     generatedExpression,
@@ -66,7 +69,9 @@ const FieldControl: FC<FieldControlProps> = ({ fieldKey }) => {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor={`cron-${fieldKey}-mode`}>类型</Label>
+        <Label htmlFor={`cron-${fieldKey}-mode`}>
+          {t("cron-tool:type", "类型")}
+        </Label>
         <NativeSelect
           id={`cron-${fieldKey}-mode`}
           onChange={(event) => {
@@ -84,14 +89,18 @@ const FieldControl: FC<FieldControlProps> = ({ fieldKey }) => {
 
       {field.mode === "every" && (
         <div className="rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
-          {meta.label}字段使用 *
+          {t("cron-tool:theFieldUses", "{{label}}字段使用 *", {
+            label: meta.label,
+          })}
         </div>
       )}
 
       {field.mode === "interval" && (
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor={`cron-${fieldKey}-start`}>起始值</Label>
+            <Label htmlFor={`cron-${fieldKey}-start`}>
+              {t("cron-tool:startValue", "起始值")}
+            </Label>
             {usesTextInput ? (
               <Input
                 id={`cron-${fieldKey}-start`}
@@ -119,7 +128,9 @@ const FieldControl: FC<FieldControlProps> = ({ fieldKey }) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor={`cron-${fieldKey}-step`}>间隔</Label>
+            <Label htmlFor={`cron-${fieldKey}-step`}>
+              {t("cron-tool:interval", "间隔")}
+            </Label>
             {usesTextInput ? (
               <Input
                 id={`cron-${fieldKey}-step`}
@@ -139,7 +150,10 @@ const FieldControl: FC<FieldControlProps> = ({ fieldKey }) => {
               >
                 {getStepOptions(fieldKey).map((value) => (
                   <NativeSelectOption key={value} value={value}>
-                    每 {value} {meta.unit}
+                    {t("cron-tool:every", "每 {{value}} {{unit}}", {
+                      value,
+                      unit: meta.unit,
+                    })}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
@@ -151,7 +165,9 @@ const FieldControl: FC<FieldControlProps> = ({ fieldKey }) => {
       {field.mode === "range" && (
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor={`cron-${fieldKey}-range-start`}>从</Label>
+            <Label htmlFor={`cron-${fieldKey}-range-start`}>
+              {t("cron-tool:from", "从")}
+            </Label>
             {usesTextInput ? (
               <Input
                 id={`cron-${fieldKey}-range-start`}
@@ -179,7 +195,9 @@ const FieldControl: FC<FieldControlProps> = ({ fieldKey }) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor={`cron-${fieldKey}-range-end`}>到</Label>
+            <Label htmlFor={`cron-${fieldKey}-range-end`}>
+              {t("cron-tool:present", "到")}
+            </Label>
             {usesTextInput ? (
               <Input
                 id={`cron-${fieldKey}-range-end`}
@@ -210,14 +228,16 @@ const FieldControl: FC<FieldControlProps> = ({ fieldKey }) => {
 
       {field.mode === "specific" && usesTextInput && (
         <div className="space-y-2">
-          <Label htmlFor={`cron-${fieldKey}-values`}>指定年份</Label>
+          <Label htmlFor={`cron-${fieldKey}-values`}>
+            {t("cron-tool:specifiedYear", "指定年份")}
+          </Label>
           <Input
             id={`cron-${fieldKey}-values`}
             inputMode="numeric"
             onChange={(event) => {
               updateFieldValue(fieldKey, { values: event.target.value });
             }}
-            placeholder="例如 2026,2028"
+            placeholder={t("cron-tool:forExample20262028", "例如 2026,2028")}
             value={field.values}
           />
         </div>
@@ -256,21 +276,28 @@ const FieldControl: FC<FieldControlProps> = ({ fieldKey }) => {
 };
 
 const ConfigPanel: FC = () => {
+  const { t } = useT();
+  const { CRON_PRESET_OPTIONS } = useToolMessages(createCronToolMessages, t);
   const { state, updateDayStrategy, applyPreset, resetToDefaults } =
     useCronToolContext();
 
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>Cron 生成器</CardTitle>
-        <CardDescription>通过字段选择生成 7 字段 cron 表达式。</CardDescription>
+        <CardTitle>{t("cron-tool:cronBuilder", "Cron 生成器")}</CardTitle>
+        <CardDescription>
+          {t(
+            "cron-tool:generatesSevenFieldsWithFieldSelectionAndCoron",
+            "通过字段选择生成 7 字段 cron 表达式。",
+          )}
+        </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-5">
         <section className="space-y-3">
           <div className="flex items-center gap-2 text-sm font-medium">
             <WandSparkles className="h-4 w-4" />
-            快捷示例
+            {t("cron-tool:shortcutExample", "快捷示例")}
           </div>
           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
             {CRON_PRESET_OPTIONS.map((preset) => (
@@ -290,7 +317,9 @@ const ConfigPanel: FC = () => {
         </section>
 
         <section className="space-y-3">
-          <div className="text-sm font-medium">时间</div>
+          <div className="text-sm font-medium">
+            {t("cron-tool:time", "时间")}
+          </div>
           <div className="grid gap-3 lg:grid-cols-3">
             <FieldControl fieldKey="second" />
             <FieldControl fieldKey="minute" />
@@ -300,7 +329,9 @@ const ConfigPanel: FC = () => {
 
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-sm font-medium">日期</div>
+            <div className="text-sm font-medium">
+              {t("cron-tool:date", "日期")}
+            </div>
             <div className="flex rounded-lg border p-1">
               <Button
                 onClick={() => {
@@ -312,7 +343,7 @@ const ConfigPanel: FC = () => {
                   state.dayStrategy === "dayOfMonth" ? "default" : "ghost"
                 }
               >
-                按日期
+                {t("cron-tool:byDate", "按日期")}
               </Button>
               <Button
                 onClick={() => {
@@ -324,7 +355,7 @@ const ConfigPanel: FC = () => {
                   state.dayStrategy === "dayOfWeek" ? "default" : "ghost"
                 }
               >
-                按星期
+                {t("cron-tool:byWeek", "按星期")}
               </Button>
             </div>
           </div>
@@ -343,7 +374,7 @@ const ConfigPanel: FC = () => {
       <CardFooter>
         <Button onClick={resetToDefaults} type="button" variant="outline">
           <RotateCcw className="h-4 w-4" />
-          恢复默认
+          {t("cron-tool:restoreDefault", "恢复默认")}
         </Button>
       </CardFooter>
     </Card>

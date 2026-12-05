@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { Button } from "lynote-ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "lynote-ui/tooltip";
+import { useT } from "next-i18next/client";
 import { useRef, type FC, type ReactNode } from "react";
 
 type ToolbarIconButtonProps = {
@@ -60,32 +61,42 @@ const EditorToolbar: FC<EditorToolbarProps> = ({
   onDownload,
   onUpload,
 }) => {
+  const { t } = useT();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   return (
     <div className="flex flex-wrap gap-2">
-      <ToolbarIconButton label="格式化" onClick={onFormat}>
+      <ToolbarIconButton
+        label={t("data-converter:formatting", "格式化")}
+        onClick={onFormat}
+      >
         <PaintbrushVertical />
       </ToolbarIconButton>
-      <ToolbarIconButton label="清空" onClick={onClear}>
+      <ToolbarIconButton
+        label={t("data-converter:clear", "清空")}
+        onClick={onClear}
+      >
         <Eraser />
       </ToolbarIconButton>
       <ToolbarIconButton
-        label="复制"
+        label={t("data-converter:copy", "复制")}
         onClick={() => {
           void onCopy();
         }}
       >
         <Copy />
       </ToolbarIconButton>
-      <ToolbarIconButton label="下载文件" onClick={onDownload}>
+      <ToolbarIconButton
+        label={t("data-converter:downloadFile", "下载文件")}
+        onClick={onDownload}
+      >
         <Download />
       </ToolbarIconButton>
 
       {canUpload && onUpload && (
         <>
           <ToolbarIconButton
-            label="上传文件"
+            label={t("data-converter:uploadFile", "上传文件")}
             onClick={() => {
               fileInputRef.current?.click();
             }}

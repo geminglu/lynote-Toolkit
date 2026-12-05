@@ -7,6 +7,7 @@ import type { FC } from "react";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 import WorkspaceLayout from "@/components/WorkspaceLayout";
 
+import { useT } from "next-i18next/client";
 import ConfigPanel from "./components/config-panel";
 import ResultPanel from "./components/result-panel";
 import {
@@ -20,14 +21,17 @@ interface PropsType {
 }
 
 const WorkspaceContent: FC<PropsType> = ({ markdownContent }) => {
+  const { t } = useT();
   const { tab, setTab } = useSubnetCalculatorContext();
 
   return (
     <WorkspaceLayout
       header={{
-        title: "掩码计算器",
-        description:
+        title: t("subnet-calculator:subnetCalculator", "掩码计算器"),
+        description: t(
+          "subnet-calculator:calculatesIpv4Ipv6SubnetsPlansTheNetworkSegments",
           "计算 IPv4 / IPv6 子网、规划网段、检查地址归属和汇总 CIDR。",
+        ),
         icon: <Network className="size-5" />,
       }}
       footer={<MarkdownRenderer content={markdownContent} />}
@@ -38,7 +42,7 @@ const WorkspaceContent: FC<PropsType> = ({ markdownContent }) => {
         onValueChange={(value) => setTab(value)}
       >
         <TabsList
-          aria-label="掩码计算器功能"
+          aria-label={t("subnet-calculator:maskCalculator", "掩码计算器功能")}
           className="max-w-full min-w-0 justify-start overflow-x-auto group-data-horizontal/tabs:h-11"
         >
           {TOOL_TABS.map(({ value, label }) => (

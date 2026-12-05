@@ -1,5 +1,8 @@
 "use client";
 
+import { sourceT } from "@/lib/source-translation";
+import { useToolMessages } from "@/lib/use-tool-messages";
+import type { TFunction } from "i18next";
 import { Alert, AlertDescription, AlertTitle } from "lynote-ui/alert";
 import { Badge } from "lynote-ui/badge";
 import { Button } from "lynote-ui/button";
@@ -12,6 +15,7 @@ import {
 } from "lynote-ui/card";
 import { Textarea } from "lynote-ui/textarea";
 import type { FC } from "react";
+import { createRsaToolMessages } from "../utils";
 
 import {
   ToolEmptyState,
@@ -19,11 +23,11 @@ import {
   ToolLoadingState,
 } from "@/components/ToolState";
 
+import { useT } from "next-i18next/client";
 import { useRsaToolContext } from "../hooks/useRsaToolContext";
-import { getKeyFormatLabel, getModeLabel } from "../utils";
 
-function formatGeneratedAt(timestamp: number) {
-  return new Intl.DateTimeFormat("zh-CN", {
+function formatGeneratedAt(timestamp: number, t: TFunction = sourceT) {
+  return new Intl.DateTimeFormat(t("common:languageCode", "zh-CN"), {
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
@@ -36,58 +40,102 @@ function formatGeneratedAt(timestamp: number) {
  * RSA 结果面板
  */
 const ResultPanel: FC = () => {
+  const { t } = useT();
+  const { getKeyFormatLabel, getModeLabel } = useToolMessages(
+    createRsaToolMessages,
+    t,
+  );
   const { result, error, loading, copyOutput, downloadOutput } =
     useRsaToolContext();
 
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>执行结果</CardTitle>
+        <CardTitle>
+          {t("rsa-tool:resultsOfImplementation", "执行结果")}
+        </CardTitle>
         <CardDescription>
-          展示当前密钥摘要、参数提示和最终输出，支持复制与下载。
+          {t(
+            "rsa-tool:displaysTheCurrentKeySummaryArgumentTipsAnd",
+            "展示当前密钥摘要、参数提示和最终输出，支持复制与下载。",
+          )}
         </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {error && <ToolErrorState message={error} title="执行失败" />}
+        {error && (
+          <ToolErrorState
+            message={error}
+            title={t("rsa-tool:implementationFailed", "执行失败")}
+          />
+        )}
 
         {!result && !loading && !error && (
           <ToolEmptyState
-            description="左侧选择操作模式并输入密钥后点击“执行”，结果仅保留在当前页面会话中。"
-            title="还没有执行结果"
+            description={t(
+              "rsa-tool:leftSelectsTheModeOfOperationAndEnters",
+              "左侧选择操作模式并输入密钥后点击“执行”，结果仅保留在当前页面会话中。",
+            )}
+            title={t("rsa-tool:noResultsYet", "还没有执行结果")}
           />
         )}
 
         {loading && (
-          <ToolLoadingState message="正在调用浏览器的 Web Crypto API 处理 RSA 请求，请稍候。" />
+          <ToolLoadingState
+            message={t(
+              "rsa-tool:callingWebCryptoApiToProcessRsaRequests",
+              "正在调用浏览器的 Web Crypto API 处理 RSA 请求，请稍候。",
+            )}
+          />
         )}
 
         {result && (
           <>
             <Alert>
-              <AlertTitle>当前结果不会自动保存</AlertTitle>
+              <AlertTitle>
+                {t(
+                  "rsa-tool:currentResultWillNotBeSavedAutomatically",
+                  "当前结果不会自动保存",
+                )}
+              </AlertTitle>
               <AlertDescription>
-                {result.summary} 执行时间{" "}
-                {formatGeneratedAt(result.generatedAt)}。
+                {t(
+                  "rsa-tool:processedAt",
+                  "{{summary}} 执行时间 {{generatedAt}}。",
+                  {
+                    summary: result.summary,
+                    generatedAt: formatGeneratedAt(result.generatedAt, t),
+                  },
+                )}
               </AlertDescription>
             </Alert>
 
             {typeof result.verified === "boolean" && (
               <Alert variant={result.verified ? "default" : "destructive"}>
                 <AlertTitle>
-                  {result.verified ? "验签通过" : "验签失败"}
+                  {result.verified
+                    ? t("rsa-tool:signingPass", "验签通过")
+                    : t("rsa-tool:checkingFailed", "验签失败")}
                 </AlertTitle>
                 <AlertDescription>
                   {result.verified
-                    ? "签名、公钥、原文与算法参数一致。"
-                    : "请重点检查原文、公钥、签名编码格式和 PSS saltLength。"}
+                    ? t(
+                        "rsa-tool:theSignaturePublicKeyOriginalTextAndAlgorithm",
+                        "签名、公钥、原文与算法参数一致。",
+                      )
+                    : t(
+                        "rsa-tool:pleaseFocusOnTheOriginalTextPublicKey",
+                        "请重点检查原文、公钥、签名编码格式和 PSS saltLength。",
+                      )}
                 </AlertDescription>
               </Alert>
             )}
 
             {result.warnings.length > 0 && (
               <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-sm">
-                <div className="font-medium text-amber-700">兼容性提示</div>
+                <div className="font-medium text-amber-700">
+                  {t("rsa-tool:compatibilityHints", "兼容性提示")}
+                </div>
                 <ul className="mt-2 space-y-1 text-xs text-amber-700">
                   {result.warnings.map((warning) => (
                     <li key={warning}>{warning}</li>
@@ -98,52 +146,75 @@ const ResultPanel: FC = () => {
 
             {result.keyInfo && (
               <div className="rounded-xl border p-4">
-                <div className="text-sm font-medium">密钥摘要</div>
+                <div className="text-sm font-medium">
+                  {t("rsa-tool:keySummary", "密钥摘要")}
+                </div>
                 <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
                   <div>
-                    <div className="text-muted-foreground">操作模式</div>
+                    <div className="text-muted-foreground">
+                      {t("rsa-tool:operatingMode", "操作模式")}
+                    </div>
                     <div>{getModeLabel(result.mode)}</div>
                   </div>
                   <div>
-                    <div className="text-muted-foreground">密钥格式</div>
+                    <div className="text-muted-foreground">
+                      {t("rsa-tool:keyFormat2", "密钥格式")}
+                    </div>
                     <div>{getKeyFormatLabel(result.keyInfo.format)}</div>
                   </div>
                   <div>
-                    <div className="text-muted-foreground">密钥类型</div>
+                    <div className="text-muted-foreground">
+                      {t("rsa-tool:keyType2", "密钥类型")}
+                    </div>
                     <div>
-                      {result.keyInfo.kind === "public" ? "公钥" : "私钥"}
+                      {result.keyInfo.kind === "public"
+                        ? t("rsa-tool:publicKeys", "公钥")
+                        : t("rsa-tool:privateKey", "私钥")}
                     </div>
                   </div>
                   <div>
-                    <div className="text-muted-foreground">识别算法</div>
+                    <div className="text-muted-foreground">
+                      {t("rsa-tool:identificationAlgorithm", "识别算法")}
+                    </div>
                     <div>{result.keyInfo.algorithmLabel}</div>
                   </div>
                   {typeof result.keyInfo.modulusLength === "number" && (
                     <div>
-                      <div className="text-muted-foreground">RSA 位数</div>
+                      <div className="text-muted-foreground">
+                        {t("rsa-tool:rsaDigits", "RSA 位数")}
+                      </div>
                       <div>{result.keyInfo.modulusLength}</div>
                     </div>
                   )}
                   {result.keyInfo.pemLabel && (
                     <div>
-                      <div className="text-muted-foreground">PEM 标签</div>
+                      <div className="text-muted-foreground">
+                        {t("rsa-tool:pemLabel2", "PEM 标签")}
+                      </div>
                       <div>{result.keyInfo.pemLabel}</div>
                     </div>
                   )}
                   <div>
-                    <div className="text-muted-foreground">可用用途</div>
+                    <div className="text-muted-foreground">
+                      {t("rsa-tool:availableUses", "可用用途")}
+                    </div>
                     <div>{result.keyInfo.usages.join(" / ")}</div>
                   </div>
                   {typeof result.inputLength === "number" && (
                     <div>
-                      <div className="text-muted-foreground">输入字节数</div>
+                      <div className="text-muted-foreground">
+                        {t("rsa-tool:enterBytes", "输入字节数")}
+                      </div>
                       <div>{result.inputLength}</div>
                     </div>
                   )}
                   {typeof result.maxPlaintextLength === "number" && (
                     <div>
                       <div className="text-muted-foreground">
-                        当前最大明文字节数
+                        {t(
+                          "rsa-tool:maximumNumberOfExplicitTextSectionsAtPresent",
+                          "当前最大明文字节数",
+                        )}
                       </div>
                       <div>{result.maxPlaintextLength}</div>
                     </div>
@@ -175,7 +246,7 @@ const ResultPanel: FC = () => {
                       size="sm"
                       variant="outline"
                     >
-                      复制
+                      {t("rsa-tool:copy", "复制")}
                     </Button>
                     <Button
                       onClick={() => {
@@ -184,7 +255,7 @@ const ResultPanel: FC = () => {
                       size="sm"
                       variant="outline"
                     >
-                      下载
+                      {t("rsa-tool:download", "下载")}
                     </Button>
                   </div>
                 </div>

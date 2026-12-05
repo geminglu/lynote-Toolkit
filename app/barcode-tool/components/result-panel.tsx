@@ -1,6 +1,9 @@
 "use client";
 
+import { sourceT } from "@/lib/source-translation";
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { cn } from "@/lib/utils";
+import type { TFunction } from "i18next";
 import { AlertTriangleIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "lynote-ui/alert";
 import { Badge } from "lynote-ui/badge";
@@ -16,6 +19,7 @@ import { toast } from "lynote-ui/sonner";
 import { Textarea } from "lynote-ui/textarea";
 import Image from "next/image";
 import type { FC } from "react";
+import { createBarcodeToolMessages } from "../utils";
 
 import {
   ToolEmptyState,
@@ -23,18 +27,18 @@ import {
   ToolLoadingState,
 } from "@/components/ToolState";
 
+import { useT } from "next-i18next/client";
 import { useBarcodeToolContext } from "../hooks/useBarcodeToolContext";
 import {
   createBarcodeFileName,
   dataUrlToBlob,
   downloadBlob,
   formatFileSize,
-  getSymbologyMeta,
   svgStringToBlob,
 } from "../utils";
 
-function formatScannedAt(timestamp: number) {
-  return new Intl.DateTimeFormat("zh-CN", {
+function formatScannedAt(timestamp: number, t: TFunction = sourceT) {
+  return new Intl.DateTimeFormat(t("common:languageCode", "zh-CN"), {
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
@@ -47,6 +51,8 @@ function formatScannedAt(timestamp: number) {
  * 条形码预览与结果面板。
  */
 const ResultPanel: FC = () => {
+  const { t } = useT();
+  const { getSymbologyMeta } = useToolMessages(createBarcodeToolMessages, t);
   const {
     config,
     generateResult,
@@ -72,7 +78,13 @@ const ResultPanel: FC = () => {
       downloadBlob(dataUrlToBlob(generateResult.pngDataUrl), filename);
     }
 
-    toast.success(`条形码已下载为 ${config.downloadFormat.toUpperCase()}。`);
+    toast.success(
+      t(
+        "barcode-tool:downloadedTheBarcodeAs",
+        "条形码已下载为 {{downloadFormat}}。",
+        { downloadFormat: config.downloadFormat.toUpperCase() },
+      ),
+    );
   };
 
   const handleCopyImage = async () => {
@@ -81,7 +93,12 @@ const ResultPanel: FC = () => {
     }
 
     if (!("ClipboardItem" in window) || !navigator.clipboard.write) {
-      toast.error("当前浏览器不支持直接复制图片，请改用下载。");
+      toast.error(
+        t(
+          "barcode-tool:useDownloadToSaveTheImageInThis",
+          "当前浏览器不支持直接复制图片，请改用下载。",
+        ),
+      );
       return;
     }
 
@@ -91,9 +108,16 @@ const ResultPanel: FC = () => {
           "image/png": dataUrlToBlob(generateResult.pngDataUrl),
         }),
       ]);
-      toast.success("条形码图片已复制到剪贴板。");
+      toast.success(
+        t("barcode-tool:barcodeImageCopied", "条形码图片已复制到剪贴板。"),
+      );
     } catch {
-      toast.error("复制图片失败，请确认浏览器是否允许剪贴板图片写入。");
+      toast.error(
+        t(
+          "barcode-tool:couldNotCopyTheImageCheckClipboardPermissions",
+          "复制图片失败，请确认浏览器是否允许剪贴板图片写入。",
+        ),
+      );
     }
   };
 
@@ -101,12 +125,20 @@ const ResultPanel: FC = () => {
     <Card className="h-full">
       <CardHeader>
         <CardTitle>
-          {config.mode === "generate" ? "条形码预览" : "解析结果"}
+          {config.mode === "generate"
+            ? t("barcode-tool:barcodePreview", "条形码预览")
+            : t("barcode-tool:scanResult", "解析结果")}
         </CardTitle>
         <CardDescription>
           {config.mode === "generate"
-            ? "实时预览所选码制的渲染效果与提示，并支持下载图片或复制原始值。"
-            : "展示条形码图片、识别出的码制和原始字符串，便于复核或继续处理。"}
+            ? t(
+                "barcode-tool:previewTheSelectedFormatDownloadAnImageOr",
+                "实时预览所选码制的渲染效果与提示，并支持下载图片或复制原始值。",
+              )
+            : t(
+                "barcode-tool:inspectTheSourceImageDetectedFormatAndDecoded",
+                "展示条形码图片、识别出的码制和原始字符串，便于复核或继续处理。",
+              )}
         </CardDescription>
       </CardHeader>
 
@@ -116,14 +148,23 @@ const ResultPanel: FC = () => {
             {generateError && (
               <ToolErrorState
                 message={generateError}
-                title="暂时无法生成条形码"
+                title={t(
+                  "barcode-tool:couldNotGenerateBarcode",
+                  "暂时无法生成条形码",
+                )}
               />
             )}
 
             {!generateError && !generateResult && (
               <ToolEmptyState
-                description="左侧选择码制并输入内容后，条形码会自动生成在这里。"
-                title="还没有可预览的条形码"
+                description={t(
+                  "barcode-tool:selectAFormatAndEnterContentToGenerate",
+                  "左侧选择码制并输入内容后，条形码会自动生成在这里。",
+                )}
+                title={t(
+                  "barcode-tool:noBarcodeToPreview",
+                  "还没有可预览的条形码",
+                )}
               />
             )}
 
@@ -132,15 +173,26 @@ const ResultPanel: FC = () => {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <div className="font-medium">当前条形码</div>
+                      <div className="font-medium">
+                        {t("barcode-tool:currentBarcode", "当前条形码")}
+                      </div>
                       <Badge variant="secondary">{symbologyMeta.label}</Badge>
                       <Badge variant="outline">
-                        {symbologyMeta.linear ? "一维码" : "二维码"}
+                        {symbologyMeta.linear
+                          ? t("barcode-tool:linearBarcode", "一维码")
+                          : t("barcode-tool:label2dBarcode", "二维码")}
                       </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      内容长度 {generateResult.text.length}，输出尺寸{" "}
-                      {generateResult.width} × {generateResult.height}。
+                      {t(
+                        "barcode-tool:contentLengthOutputSize",
+                        "内容长度 {{length}}，输出尺寸 {{width}} × {{height}}。",
+                        {
+                          length: generateResult.text.length,
+                          width: generateResult.width,
+                          height: generateResult.height,
+                        },
+                      )}
                     </p>
                   </div>
 
@@ -153,7 +205,7 @@ const ResultPanel: FC = () => {
                       type="button"
                       variant="outline"
                     >
-                      复制图片
+                      {t("barcode-tool:copyImage", "复制图片")}
                     </Button>
                     <Button
                       onClick={handleDownloadImage}
@@ -161,27 +213,32 @@ const ResultPanel: FC = () => {
                       type="button"
                       variant="outline"
                     >
-                      下载图片
+                      {t("barcode-tool:downloadImage", "下载图片")}
                     </Button>
                     <Button
                       onClick={() => {
                         void copyText(
                           generateResult.text,
-                          "条形码原始内容已复制到剪贴板。",
+                          t(
+                            "barcode-tool:barcodeContentCopied",
+                            "条形码原始内容已复制到剪贴板。",
+                          ),
                         );
                       }}
                       size="sm"
                       type="button"
                       variant="outline"
                     >
-                      复制原始内容
+                      {t("barcode-tool:copyOriginalContent", "复制原始内容")}
                     </Button>
                   </div>
                 </div>
 
                 <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
                   <div className="rounded-2xl border bg-muted/20 p-4">
-                    <div className="text-sm font-medium">渲染预览</div>
+                    <div className="text-sm font-medium">
+                      {t("barcode-tool:preview", "渲染预览")}
+                    </div>
                     <div
                       className={cn(
                         "mt-3 flex min-h-[240px] items-center justify-center rounded-2xl border p-4",
@@ -191,7 +248,11 @@ const ResultPanel: FC = () => {
                       )}
                     >
                       <Image
-                        alt={`${symbologyMeta.label} 条形码预览`}
+                        alt={t(
+                          "barcode-tool:barcodePreview2",
+                          "{{label}} 条形码预览",
+                          { label: symbologyMeta.label },
+                        )}
                         className="max-h-[320px] w-auto max-w-full object-contain"
                         height={generateResult.height}
                         src={generateResult.pngDataUrl}
@@ -201,8 +262,14 @@ const ResultPanel: FC = () => {
                     </div>
                     <p className="mt-3 text-xs text-muted-foreground">
                       {config.transparentBackground
-                        ? "当前预览使用棋盘格底板，方便观察透明背景效果。"
-                        : "当前预览与下载样式保持一致。"}
+                        ? t(
+                            "barcode-tool:theCheckerboardShowsTransparentAreas",
+                            "当前预览使用棋盘格底板，方便观察透明背景效果。",
+                          )
+                        : t(
+                            "barcode-tool:thePreviewMatchesTheDownloadedImage",
+                            "当前预览与下载样式保持一致。",
+                          )}
                     </p>
                   </div>
 
@@ -210,7 +277,9 @@ const ResultPanel: FC = () => {
                     {generateResult.warnings.length > 0 && (
                       <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50">
                         <AlertTriangleIcon />
-                        <AlertTitle>可读性提示</AlertTitle>
+                        <AlertTitle>
+                          {t("barcode-tool:readabilityTips", "可读性提示")}
+                        </AlertTitle>
                         <AlertDescription>
                           <ul>
                             {generateResult.warnings.map((warning) => (
@@ -222,25 +291,35 @@ const ResultPanel: FC = () => {
                     )}
 
                     <div className="rounded-xl border p-4">
-                      <div className="text-sm font-medium">基础信息</div>
+                      <div className="text-sm font-medium">
+                        {t("barcode-tool:details", "基础信息")}
+                      </div>
                       <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
                         <div>
-                          <div className="text-muted-foreground">码制</div>
+                          <div className="text-muted-foreground">
+                            {t("barcode-tool:barcodeFormat", "码制")}
+                          </div>
                           <div>{symbologyMeta.label}</div>
                         </div>
                         <div>
-                          <div className="text-muted-foreground">缩放倍数</div>
+                          <div className="text-muted-foreground">
+                            {t("barcode-tool:scale", "缩放倍数")}
+                          </div>
                           <div>×{config.scale}</div>
                         </div>
                         <div>
-                          <div className="text-muted-foreground">图片格式</div>
+                          <div className="text-muted-foreground">
+                            {t("barcode-tool:imageFormat", "图片格式")}
+                          </div>
                           <div>{config.downloadFormat.toUpperCase()}</div>
                         </div>
                         <div>
-                          <div className="text-muted-foreground">背景</div>
+                          <div className="text-muted-foreground">
+                            {t("barcode-tool:background", "背景")}
+                          </div>
                           <div>
                             {config.transparentBackground
-                              ? "透明"
+                              ? t("barcode-tool:transparent", "透明")
                               : config.backgroundColor.toUpperCase()}
                           </div>
                         </div>
@@ -248,7 +327,9 @@ const ResultPanel: FC = () => {
                     </div>
 
                     <div className="rounded-xl border p-4">
-                      <div className="text-sm font-medium">原始编码内容</div>
+                      <div className="text-sm font-medium">
+                        {t("barcode-tool:originalContent", "原始编码内容")}
+                      </div>
                       <Textarea
                         className="mt-3 min-h-[120px] font-mono text-xs"
                         readOnly
@@ -263,34 +344,53 @@ const ResultPanel: FC = () => {
         ) : (
           <>
             {parseError && (
-              <ToolErrorState message={parseError} title="条形码解析失败" />
+              <ToolErrorState
+                message={parseError}
+                title={t("barcode-tool:barcodeScanFailed", "条形码解析失败")}
+              />
             )}
 
             {!parseResult && !parseLoading && !parseError && (
               <ToolEmptyState
-                description="左侧上传或粘贴条形码图片后，这里会展示识别出的码制和内容。"
-                title="还没有解析结果"
+                description={t(
+                  "barcode-tool:uploadOrPasteABarcodeImageToSee",
+                  "左侧上传或粘贴条形码图片后，这里会展示识别出的码制和内容。",
+                )}
+                title={t("barcode-tool:noScanResultYet", "还没有解析结果")}
               />
             )}
 
             {parseLoading && (
-              <ToolLoadingState message="正在读取图片并尝试识别条形码，请稍候。" />
+              <ToolLoadingState
+                message={t(
+                  "barcode-tool:readingTheImageAndLookingForABarcode",
+                  "正在读取图片并尝试识别条形码，请稍候。",
+                )}
+              />
             )}
 
             {parseResult && (
               <>
                 <Alert>
-                  <AlertTitle>识别完成</AlertTitle>
+                  <AlertTitle>
+                    {t("barcode-tool:scanComplete", "识别完成")}
+                  </AlertTitle>
                   <AlertDescription>
-                    已于 {formatScannedAt(parseResult.scannedAt)}{" "}
-                    完成解析，识别码制为 “{parseResult.format}”。
+                    {t(
+                      "barcode-tool:scannedAtDetectedFormat",
+                      "已于 {{scannedAt}} 完成解析，识别码制为 “{{format}}”。",
+                      {
+                        scannedAt: formatScannedAt(parseResult.scannedAt, t),
+                        format: parseResult.format,
+                      },
+                    )}
                   </AlertDescription>
                 </Alert>
 
                 {parseResult.warnings.length > 0 && (
                   <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/40 dark:bg-amber-950/20">
                     <div className="font-medium text-amber-800 dark:text-amber-200">
-                      解析提示
+                      {t("barcode-tool:scanningTips", "解析提示")}
                     </div>
                     <ul className="mt-2 space-y-1 text-xs text-amber-700 dark:text-amber-300">
                       {parseResult.warnings.map((warning) => (
@@ -302,10 +402,15 @@ const ResultPanel: FC = () => {
 
                 <div className="grid gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
                   <div className="rounded-xl border p-4">
-                    <div className="text-sm font-medium">原图预览</div>
+                    <div className="text-sm font-medium">
+                      {t("barcode-tool:originalImage", "原图预览")}
+                    </div>
                     <div className="mt-3 rounded-2xl border bg-muted/20 p-3">
                       <Image
-                        alt="条形码解析预览"
+                        alt={t(
+                          "barcode-tool:scannedBarcodePreview",
+                          "条形码解析预览",
+                        )}
                         className="w-full rounded-xl object-contain"
                         height={parseResult.height}
                         src={parseResult.imageDataUrl}
@@ -315,15 +420,21 @@ const ResultPanel: FC = () => {
                     </div>
                     <div className="mt-3 grid gap-2 text-sm">
                       <div>
-                        <div className="text-muted-foreground">文件名</div>
+                        <div className="text-muted-foreground">
+                          {t("barcode-tool:fileName", "文件名")}
+                        </div>
                         <div className="break-all">{parseResult.imageName}</div>
                       </div>
                       <div>
-                        <div className="text-muted-foreground">图片大小</div>
+                        <div className="text-muted-foreground">
+                          {t("barcode-tool:imageSize", "图片大小")}
+                        </div>
                         <div>{formatFileSize(parseResult.imageSize)}</div>
                       </div>
                       <div>
-                        <div className="text-muted-foreground">解析尺寸</div>
+                        <div className="text-muted-foreground">
+                          {t("barcode-tool:imageDimensions", "解析尺寸")}
+                        </div>
                         <div>
                           {parseResult.width} × {parseResult.height}
                         </div>
@@ -336,33 +447,46 @@ const ResultPanel: FC = () => {
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="space-y-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <div className="font-medium">识别码制</div>
+                            <div className="font-medium">
+                              {t("barcode-tool:detectedFormat", "识别码制")}
+                            </div>
                             <Badge variant="secondary">
                               {parseResult.format}
                             </Badge>
                           </div>
                           <p className="text-sm text-muted-foreground">
-                            ZXing 解析得到的标准码制名称，可作为联调和对账依据。
+                            {t(
+                              "barcode-tool:theStandardFormatNameReportedByZxing",
+                              "ZXing 解析得到的标准码制名称，可作为联调和对账依据。",
+                            )}
                           </p>
                         </div>
                         <Button
                           onClick={() => {
                             void copyText(
                               parseResult.rawValue,
-                              "条形码原始内容已复制到剪贴板。",
+                              t(
+                                "barcode-tool:barcodeContentCopied",
+                                "条形码原始内容已复制到剪贴板。",
+                              ),
                             );
                           }}
                           size="sm"
                           type="button"
                           variant="outline"
                         >
-                          复制原始内容
+                          {t(
+                            "barcode-tool:copyOriginalContent",
+                            "复制原始内容",
+                          )}
                         </Button>
                       </div>
                     </div>
 
                     <div className="rounded-xl border p-4">
-                      <div className="text-sm font-medium">原始编码内容</div>
+                      <div className="text-sm font-medium">
+                        {t("barcode-tool:originalContent", "原始编码内容")}
+                      </div>
                       <Textarea
                         className="mt-3 min-h-[180px] font-mono text-xs"
                         readOnly

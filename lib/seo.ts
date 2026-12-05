@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedPath, type Locale } from "./locale";
 
 export const SITE_NAME = "Lynote Toolkit";
 export const SITE_TITLE = "Lynote Toolkit 开发者在线工具箱";
@@ -348,6 +349,7 @@ export function absoluteUrl(pathname: string) {
 
 type CreatePageMetadataOptions = {
   title?: string;
+  locale?: Locale;
   absoluteTitle?: string;
   description: string;
   pathname: string;
@@ -362,6 +364,7 @@ export function createPageMetadata({
   pathname,
   keywords = [],
   robots,
+  locale = "zh-CN",
 }: CreatePageMetadataOptions): Metadata {
   const resolvedTitle = absoluteTitle ? { absolute: absoluteTitle } : title;
 
@@ -370,14 +373,18 @@ export function createPageMetadata({
     description,
     keywords,
     alternates: {
-      canonical: absoluteUrl(pathname),
+      canonical: absoluteUrl(localizedPath(pathname, locale)),
+      languages: {
+        "zh-CN": absoluteUrl(pathname),
+        en: absoluteUrl(localizedPath(pathname, "en")),
+      },
     },
     openGraph: {
       title: absoluteTitle ?? title ?? SITE_TITLE,
       description,
-      url: absoluteUrl(pathname),
+      url: absoluteUrl(localizedPath(pathname, locale)),
       siteName: SITE_NAME,
-      locale: "zh_CN",
+      locale: locale === "en" ? "en_US" : "zh_CN",
       type: "website",
     },
     twitter: {
@@ -389,27 +396,34 @@ export function createPageMetadata({
   };
 }
 
-export function createToolMetadata(config: ToolRouteConfig) {
+export function createToolMetadata(
+  config: ToolRouteConfig,
+  locale: Locale = "zh-CN",
+) {
   return createPageMetadata({
     title: config.title,
     description: config.description,
     pathname: config.route,
+    locale,
     keywords: config.keywords,
   });
 }
 
-export function createWebsiteJsonLd() {
+export function createWebsiteJsonLd(locale: Locale, description: string) {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
-    url: absoluteUrl("/"),
-    description: SITE_DESCRIPTION,
-    inLanguage: "zh-CN",
+    url: absoluteUrl(localizedPath("/", locale)),
+    description,
+    inLanguage: locale,
   };
 }
 
-export function createSoftwareApplicationJsonLd(config: ToolRouteConfig) {
+export function createSoftwareApplicationJsonLd(
+  config: ToolRouteConfig,
+  locale: Locale = "zh-CN",
+) {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -417,9 +431,9 @@ export function createSoftwareApplicationJsonLd(config: ToolRouteConfig) {
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Web",
     isAccessibleForFree: true,
-    url: absoluteUrl(config.route),
+    url: absoluteUrl(localizedPath(config.route, locale)),
     description: config.description,
-    inLanguage: "zh-CN",
+    inLanguage: locale,
     offers: {
       "@type": "Offer",
       price: "0",

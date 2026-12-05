@@ -15,6 +15,7 @@ import { Label } from "lynote-ui/label";
 import { Slider } from "lynote-ui/slider";
 import { type FC, type KeyboardEvent, useState } from "react";
 
+import { useT } from "next-i18next/client";
 import type { ColorFormatCardData, ColorFormatMode } from "../type";
 
 export type ColorFormatCardProps = {
@@ -44,6 +45,7 @@ const ColorFormatCard: FC<ColorFormatCardProps> = ({
   onPickerHexChange,
   onPickerAlphaChange,
 }) => {
+  const { t } = useT();
   const [pickerOpen, setPickerOpen] = useState(false);
   const applyDraft = () => {
     onCommitInput(data.mode, draftValue);
@@ -67,7 +69,9 @@ const ColorFormatCard: FC<ColorFormatCardProps> = ({
 
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor={`${data.mode}-formatted-value`}>格式输入</Label>
+          <Label htmlFor={`${data.mode}-formatted-value`}>
+            {t("color-converter:formatInput", "格式输入")}
+          </Label>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Input
               id={`${data.mode}-formatted-value`}
@@ -79,7 +83,7 @@ const ColorFormatCard: FC<ColorFormatCardProps> = ({
               value={draftValue}
             />
             <Button onClick={applyDraft} type="button" variant="outline">
-              应用
+              {t("color-converter:apply", "应用")}
             </Button>
             <Button
               onClick={() => {
@@ -88,14 +92,16 @@ const ColorFormatCard: FC<ColorFormatCardProps> = ({
               type="button"
               variant="outline"
             >
-              复制
+              {t("color-converter:copy", "复制")}
             </Button>
           </div>
         </div>
 
         {error && (
           <Alert variant="destructive">
-            <AlertTitle>输入无效</AlertTitle>
+            <AlertTitle>
+              {t("color-converter:inputInvalid", "输入无效")}
+            </AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -111,7 +117,9 @@ const ColorFormatCard: FC<ColorFormatCardProps> = ({
             variant="outline"
           >
             <PaletteIcon />
-            {pickerOpen ? "收起颜色选择器" : "打开颜色选择器"}
+            {pickerOpen
+              ? t("color-converter:collapseColorSelector", "收起颜色选择器")
+              : t("color-converter:openColourSelector", "打开颜色选择器")}
           </Button>
 
           {pickerOpen && (
@@ -120,10 +128,16 @@ const ColorFormatCard: FC<ColorFormatCardProps> = ({
               id={`${data.mode}-color-picker`}
             >
               <div className="space-y-2">
-                <Label htmlFor={`${data.mode}-picker-color`}>基础色</Label>
+                <Label htmlFor={`${data.mode}-picker-color`}>
+                  {t("color-converter:baseColour", "基础色")}
+                </Label>
                 <div className="flex items-center gap-3">
                   <Input
-                    aria-label={`${data.title} 基础色`}
+                    aria-label={t(
+                      "color-converter:baseColor",
+                      "{{title}} 基础色",
+                      { title: data.title },
+                    )}
                     className="h-10 w-16 cursor-pointer p-1"
                     id={`${data.mode}-picker-color`}
                     onChange={(event) => {
@@ -140,7 +154,9 @@ const ColorFormatCard: FC<ColorFormatCardProps> = ({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor={`${data.mode}-picker-alpha`}>透明度</Label>
+                  <Label htmlFor={`${data.mode}-picker-alpha`}>
+                    {t("color-converter:transparency", "透明度")}
+                  </Label>
                   <span className="text-xs text-muted-foreground">
                     {Math.round(alphaValue * 100)}%
                   </span>
@@ -161,7 +177,9 @@ const ColorFormatCard: FC<ColorFormatCardProps> = ({
                   value={alphaValue}
                 />
                 <Slider
-                  aria-label={`${data.title} 透明度`}
+                  aria-label={t("color-converter:opacity", "{{title}} 透明度", {
+                    title: data.title,
+                  })}
                   max={1}
                   min={0}
                   onValueChange={(value) => {

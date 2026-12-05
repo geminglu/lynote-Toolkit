@@ -1,3 +1,4 @@
+import { sourceT } from "@/lib/source-translation";
 import {
   createHMAC,
   createMD5,
@@ -7,6 +8,7 @@ import {
   createSHA512,
   type IHasher,
 } from "hash-wasm";
+import type { TFunction } from "i18next";
 
 import type {
   GeneratorAlgorithm,
@@ -50,92 +52,6 @@ const BASE64_CHUNK_SIZE = 32768;
 const FILE_CHUNK_SIZE = 4 * 1024 * 1024;
 
 export const MAX_FILE_SIZE_BYTES = 512 * 1024 * 1024;
-
-export const HASH_MODE_OPTIONS: Array<Option<HashMode>> = [
-  {
-    label: "Hash",
-    value: "hash",
-    description: "直接对输入内容生成摘要，不需要额外 Secret。",
-  },
-  {
-    label: "HMAC",
-    value: "hmac",
-    description: "基于 Secret 和摘要算法生成消息认证码，适合签名与验签。",
-  },
-];
-
-export const HASH_INPUT_TYPE_OPTIONS: Array<Option<HashInputType>> = [
-  {
-    label: "文本",
-    value: "text",
-    description: "适合请求签名、JSON 片段、配置文本等内容。",
-  },
-  {
-    label: "单文件",
-    value: "file",
-    description: "适合安装包、图片、压缩包或构建产物校验。",
-  },
-];
-
-export const HASH_ALGORITHM_OPTIONS: Array<Option<HashAlgorithm>> = [
-  {
-    label: "SHA-256",
-    value: "sha-256",
-    description: "通用性最好，适合大多数现代校验场景。",
-  },
-  {
-    label: "SHA-384",
-    value: "sha-384",
-    description: "输出更长，适合需要更高摘要强度的场景。",
-  },
-  {
-    label: "SHA-512",
-    value: "sha-512",
-    description: "输出最长，适合偏保守的校验策略。",
-  },
-  {
-    label: "MD5",
-    value: "md5",
-    description: "仅推荐用于旧系统兼容或常见文件校验。",
-    compatibility: true,
-  },
-  {
-    label: "SHA-1",
-    value: "sha-1",
-    description: "仅推荐用于旧系统兼容，不建议新安全场景继续使用。",
-    compatibility: true,
-  },
-];
-
-export const HMAC_ALGORITHM_OPTIONS: Array<Option<HmacAlgorithm>> = [
-  {
-    label: "HMAC-SHA256",
-    value: "hmac-sha-256",
-    description: "现代场景最常见的 HMAC 算法，适合 Webhook 与接口签名。",
-  },
-  {
-    label: "HMAC-SHA384",
-    value: "hmac-sha-384",
-    description: "摘要长度更长，适合对接指定算法的系统。",
-  },
-  {
-    label: "HMAC-SHA512",
-    value: "hmac-sha-512",
-    description: "输出更长，适合偏保守的签名策略。",
-  },
-  {
-    label: "HMAC-MD5",
-    value: "hmac-md5",
-    description: "仅推荐用于旧系统兼容场景。",
-    compatibility: true,
-  },
-  {
-    label: "HMAC-SHA1",
-    value: "hmac-sha-1",
-    description: "仅推荐用于旧系统兼容或遗留验签流程。",
-    compatibility: true,
-  },
-];
 
 export const HASH_ENCODING_OPTIONS: Array<Option<HashEncoding>> = [
   { label: "Hex", value: "hex" },
@@ -228,22 +144,6 @@ function createHashOutput(
     ),
     mimeType: "text/plain",
   };
-}
-
-function createSummary(config: HashGeneratorConfig, bytes: number) {
-  const algorithms = config.algorithms.map((algorithm) =>
-    getAlgorithmLabel(algorithm),
-  );
-  const source =
-    config.inputType === "text"
-      ? `文本输入，${config.text.length} 个字符 / ${bytes} bytes`
-      : `文件输入，${formatFileSize(bytes)}`;
-  const modeSummary =
-    config.mode === "hmac"
-      ? `模式 HMAC，Secret ${config.secret.length} 个字符`
-      : "模式 Hash";
-
-  return `${source}，${modeSummary}，输出 ${getEncodingLabel(config.encoding)}，算法 ${algorithms.join("、")}`;
 }
 
 function bytesToHex(bytes: Uint8Array) {
@@ -342,26 +242,10 @@ export function getDefaultAlgorithmsByMode(
   return [...DEFAULT_ALGORITHMS_BY_MODE[mode]];
 }
 
-export function getAlgorithmLabel(algorithm: GeneratorAlgorithm) {
-  return (
-    HASH_ALGORITHM_OPTIONS.find((option) => option.value === algorithm)
-      ?.label ??
-    HMAC_ALGORITHM_OPTIONS.find((option) => option.value === algorithm)
-      ?.label ??
-    algorithm
-  );
-}
-
 export function getEncodingLabel(encoding: HashEncoding) {
   return (
     HASH_ENCODING_OPTIONS.find((option) => option.value === encoding)?.label ??
     encoding
-  );
-}
-
-export function getModeLabel(mode: HashMode) {
-  return (
-    HASH_MODE_OPTIONS.find((option) => option.value === mode)?.label ?? mode
   );
 }
 
@@ -405,48 +289,304 @@ export function createMaskedComparisonTarget(expectedHash: string) {
   return expectedHash.trim();
 }
 
-function validateHashConfig(config: HashGeneratorConfig) {
-  if (config.algorithms.length === 0) {
-    throw new Error("请至少选择一种算法。");
+export function createHashGeneratorMessages(t: TFunction) {
+  const HASH_MODE_OPTIONS: Array<Option<HashMode>> = [
+    {
+      label: "Hash",
+      value: "hash",
+      description: t(
+        "hash-generator:generatesASummaryDirectlyToTheInputContent",
+        "直接对输入内容生成摘要，不需要额外 Secret。",
+      ),
+    },
+    {
+      label: "HMAC",
+      value: "hmac",
+      description: t(
+        "hash-generator:messageAuthenticationCodeGeneratedOnTheBasisOf",
+        "基于 Secret 和摘要算法生成消息认证码，适合签名与验签。",
+      ),
+    },
+  ];
+
+  const HASH_INPUT_TYPE_OPTIONS: Array<Option<HashInputType>> = [
+    {
+      label: t("hash-generator:text", "文本"),
+      value: "text",
+      description: t(
+        "hash-generator:suitsForRequestingSignaturesJsonClipsConfigurationText",
+        "适合请求签名、JSON 片段、配置文本等内容。",
+      ),
+    },
+    {
+      label: t("hash-generator:singleFile", "单文件"),
+      value: "file",
+      description: t(
+        "hash-generator:fitsForInstallationOfPackagesPicturesCompressedPackages",
+        "适合安装包、图片、压缩包或构建产物校验。",
+      ),
+    },
+  ];
+
+  const HASH_ALGORITHM_OPTIONS: Array<Option<HashAlgorithm>> = [
+    {
+      label: "SHA-256",
+      value: "sha-256",
+      description: t(
+        "hash-generator:universalityIsTheBestAndSuitableForMost",
+        "通用性最好，适合大多数现代校验场景。",
+      ),
+    },
+    {
+      label: "SHA-384",
+      value: "sha-384",
+      description: t(
+        "hash-generator:outputIsLongerAndSuitableForScenariosRequiring",
+        "输出更长，适合需要更高摘要强度的场景。",
+      ),
+    },
+    {
+      label: "SHA-512",
+      value: "sha-512",
+      description: t(
+        "hash-generator:theOutputIsTheLongestAndSuitableFor",
+        "输出最长，适合偏保守的校验策略。",
+      ),
+    },
+    {
+      label: "MD5",
+      value: "md5",
+      description: t(
+        "hash-generator:onlyRecommendedForOldSystemCompatibilityOrCommon",
+        "仅推荐用于旧系统兼容或常见文件校验。",
+      ),
+      compatibility: true,
+    },
+    {
+      label: "SHA-1",
+      value: "sha-1",
+      description: t(
+        "hash-generator:onlyRecommendedForCompatibilityWithOldSystemsAnd",
+        "仅推荐用于旧系统兼容，不建议新安全场景继续使用。",
+      ),
+      compatibility: true,
+    },
+  ];
+
+  const HMAC_ALGORITHM_OPTIONS: Array<Option<HmacAlgorithm>> = [
+    {
+      label: "HMAC-SHA256",
+      value: "hmac-sha-256",
+      description: t(
+        "hash-generator:theMostCommonHmacAlgorithmForModernScenes",
+        "现代场景最常见的 HMAC 算法，适合 Webhook 与接口签名。",
+      ),
+    },
+    {
+      label: "HMAC-SHA384",
+      value: "hmac-sha-384",
+      description: t(
+        "hash-generator:theLongerSummaryIsSuitableForTheSystem",
+        "摘要长度更长，适合对接指定算法的系统。",
+      ),
+    },
+    {
+      label: "HMAC-SHA512",
+      value: "hmac-sha-512",
+      description: t(
+        "hash-generator:outputIsLongerAndSuitableForAConservative",
+        "输出更长，适合偏保守的签名策略。",
+      ),
+    },
+    {
+      label: "HMAC-MD5",
+      value: "hmac-md5",
+      description: t(
+        "hash-generator:onlyRecommendedForOldSystemCompatibility",
+        "仅推荐用于旧系统兼容场景。",
+      ),
+      compatibility: true,
+    },
+    {
+      label: "HMAC-SHA1",
+      value: "hmac-sha-1",
+      description: t(
+        "hash-generator:onlyRecommendedForOldSystemCompatibilityOrLegacy",
+        "仅推荐用于旧系统兼容或遗留验签流程。",
+      ),
+      compatibility: true,
+    },
+  ];
+
+  function createSummary(config: HashGeneratorConfig, bytes: number) {
+    const algorithms = config.algorithms.map((algorithm) =>
+      getAlgorithmLabel(algorithm),
+    );
+    const source =
+      config.inputType === "text"
+        ? t(
+            "hash-generator:textCharactersBytes",
+            "文本输入，{{value0}} 个字符 / {{value1}} bytes",
+            { value0: config.text.length, value1: bytes },
+          )
+        : t("hash-generator:file", "文件输入，{{value0}}", {
+            value0: formatFileSize(bytes),
+          });
+    const modeSummary =
+      config.mode === "hmac"
+        ? t(
+            "hash-generator:hmacModeSecretLengthCharacters",
+            "模式 HMAC，Secret {{value0}} 个字符",
+            { value0: config.secret.length },
+          )
+        : t("hash-generator:modeHash", "模式 Hash");
+
+    return t(
+      "hash-generator:outputAlgorithms",
+      "{{value0}}，{{value1}}，输出 {{value2}}，算法 {{value3}}",
+      {
+        value0: source,
+        value1: modeSummary,
+        value2: getEncodingLabel(config.encoding),
+        value3: algorithms.join("、"),
+      },
+    );
   }
 
-  if (config.mode === "hmac" && config.secret.length === 0) {
-    throw new Error("HMAC 模式下请先输入 Secret。");
+  function getAlgorithmLabel(algorithm: GeneratorAlgorithm) {
+    return (
+      HASH_ALGORITHM_OPTIONS.find((option) => option.value === algorithm)
+        ?.label ??
+      HMAC_ALGORITHM_OPTIONS.find((option) => option.value === algorithm)
+        ?.label ??
+      algorithm
+    );
   }
 
-  if (config.inputType === "file") {
-    if (!config.file) {
-      throw new Error("请先选择一个文件。");
-    }
+  function getModeLabel(mode: HashMode) {
+    return (
+      HASH_MODE_OPTIONS.find((option) => option.value === mode)?.label ?? mode
+    );
+  }
 
-    if (config.file.size > MAX_FILE_SIZE_BYTES) {
+  function validateHashConfig(config: HashGeneratorConfig) {
+    if (config.algorithms.length === 0) {
       throw new Error(
-        `文件大小超出限制，当前仅支持不超过 ${formatFileSize(MAX_FILE_SIZE_BYTES)} 的单文件。`,
+        t(
+          "hash-generator:pleaseChooseAtLeastOneAlgorithm",
+          "请至少选择一种算法。",
+        ),
       );
     }
+
+    if (config.mode === "hmac" && config.secret.length === 0) {
+      throw new Error(
+        t(
+          "hash-generator:pleaseEnterSecretInHmacMode",
+          "HMAC 模式下请先输入 Secret。",
+        ),
+      );
+    }
+
+    if (config.inputType === "file") {
+      if (!config.file) {
+        throw new Error(
+          t("hash-generator:pleaseSelectAFileFirst", "请先选择一个文件。"),
+        );
+      }
+
+      if (config.file.size > MAX_FILE_SIZE_BYTES) {
+        throw new Error(
+          t(
+            "hash-generator:chooseOneFileOfAtMost",
+            "文件大小超出限制，当前仅支持不超过 {{value0}} 的单文件。",
+            { value0: formatFileSize(MAX_FILE_SIZE_BYTES) },
+          ),
+        );
+      }
+    }
   }
-}
 
-export async function generateHashResult(
-  config: HashGeneratorConfig,
-): Promise<HashGenerationResult> {
-  validateHashConfig(config);
+  async function generateHashResult(
+    config: HashGeneratorConfig,
+  ): Promise<HashGenerationResult> {
+    validateHashConfig(config);
 
-  const timestamp = Date.now();
-  const algorithms = Array.from(new Set(config.algorithms));
+    const timestamp = Date.now();
+    const algorithms = Array.from(new Set(config.algorithms));
 
-  if (config.inputType === "text") {
-    const bytes = new TextEncoder().encode(config.text).length;
+    if (config.inputType === "text") {
+      const bytes = new TextEncoder().encode(config.text).length;
+      const outputs = await Promise.all(
+        algorithms.map(async (algorithm) => {
+          const { digestBytes } =
+            config.mode === "hmac"
+              ? await hmacText(
+                  config.text,
+                  algorithm as HmacAlgorithm,
+                  config.secret,
+                )
+              : await hashText(config.text, algorithm as HashAlgorithm);
+          const value = encodeDigestBytes(digestBytes, config.encoding);
+
+          return createHashOutput({
+            id: algorithm,
+            algorithm,
+            title: getAlgorithmLabel(algorithm),
+            description:
+              config.mode === "hmac"
+                ? t(
+                    "hash-generator:textAuthenticatedWithAndTheSelectedSecret",
+                    "文本内容按 {{value0}} 和当前 Secret 生成的结果。",
+                    { value0: getAlgorithmLabel(algorithm) },
+                  )
+                : t(
+                    "hash-generator:textHashedWith",
+                    "文本内容按 {{value0}} 生成的哈希结果。",
+                    { value0: getAlgorithmLabel(algorithm) },
+                  ),
+            value,
+            compareStatus: getCompareStatus(
+              value,
+              config.expectedHash,
+              config.encoding,
+            ),
+            compareTarget: createMaskedComparisonTarget(config.expectedHash),
+            inputType: config.inputType,
+            timestamp,
+          });
+        }),
+      );
+
+      return {
+        outputs,
+        generatedAt: timestamp,
+        summary: createSummary({ ...config, algorithms }, bytes),
+        mode: config.mode,
+        inputType: config.inputType,
+        encoding: config.encoding,
+        textLength: config.text.length,
+      };
+    }
+
+    const selectedFile = config.file;
+
+    if (!selectedFile) {
+      throw new Error(
+        t("hash-generator:pleaseSelectAFileFirst", "请先选择一个文件。"),
+      );
+    }
+
     const outputs = await Promise.all(
       algorithms.map(async (algorithm) => {
-        const { digestBytes } =
+        const digestBytes =
           config.mode === "hmac"
-            ? await hmacText(
-                config.text,
+            ? await hmacFile(
+                selectedFile,
                 algorithm as HmacAlgorithm,
                 config.secret,
               )
-            : await hashText(config.text, algorithm as HashAlgorithm);
+            : await hashFile(selectedFile, algorithm as HashAlgorithm);
         const value = encodeDigestBytes(digestBytes, config.encoding);
 
         return createHashOutput({
@@ -455,8 +595,16 @@ export async function generateHashResult(
           title: getAlgorithmLabel(algorithm),
           description:
             config.mode === "hmac"
-              ? `文本内容按 ${getAlgorithmLabel(algorithm)} 和当前 Secret 生成的结果。`
-              : `文本内容按 ${getAlgorithmLabel(algorithm)} 生成的哈希结果。`,
+              ? t(
+                  "hash-generator:fileAuthenticatedWithAndTheSelectedSecret",
+                  "文件内容按 {{value0}} 和当前 Secret 生成的结果。",
+                  { value0: getAlgorithmLabel(algorithm) },
+                )
+              : t(
+                  "hash-generator:fileHashedWith",
+                  "文件内容按 {{value0}} 生成的哈希结果。",
+                  { value0: getAlgorithmLabel(algorithm) },
+                ),
           value,
           compareStatus: getCompareStatus(
             value,
@@ -473,68 +621,37 @@ export async function generateHashResult(
     return {
       outputs,
       generatedAt: timestamp,
-      summary: createSummary({ ...config, algorithms }, bytes),
+      summary: createSummary(
+        { ...config, algorithms, file: selectedFile },
+        selectedFile.size,
+      ),
       mode: config.mode,
       inputType: config.inputType,
       encoding: config.encoding,
-      textLength: config.text.length,
+      file: {
+        name: selectedFile.name,
+        size: selectedFile.size,
+        type: selectedFile.type,
+        lastModified: selectedFile.lastModified,
+      },
     };
   }
-
-  const selectedFile = config.file;
-
-  if (!selectedFile) {
-    throw new Error("请先选择一个文件。");
-  }
-
-  const outputs = await Promise.all(
-    algorithms.map(async (algorithm) => {
-      const digestBytes =
-        config.mode === "hmac"
-          ? await hmacFile(
-              selectedFile,
-              algorithm as HmacAlgorithm,
-              config.secret,
-            )
-          : await hashFile(selectedFile, algorithm as HashAlgorithm);
-      const value = encodeDigestBytes(digestBytes, config.encoding);
-
-      return createHashOutput({
-        id: algorithm,
-        algorithm,
-        title: getAlgorithmLabel(algorithm),
-        description:
-          config.mode === "hmac"
-            ? `文件内容按 ${getAlgorithmLabel(algorithm)} 和当前 Secret 生成的结果。`
-            : `文件内容按 ${getAlgorithmLabel(algorithm)} 生成的哈希结果。`,
-        value,
-        compareStatus: getCompareStatus(
-          value,
-          config.expectedHash,
-          config.encoding,
-        ),
-        compareTarget: createMaskedComparisonTarget(config.expectedHash),
-        inputType: config.inputType,
-        timestamp,
-      });
-    }),
-  );
-
   return {
-    outputs,
-    generatedAt: timestamp,
-    summary: createSummary(
-      { ...config, algorithms, file: selectedFile },
-      selectedFile.size,
-    ),
-    mode: config.mode,
-    inputType: config.inputType,
-    encoding: config.encoding,
-    file: {
-      name: selectedFile.name,
-      size: selectedFile.size,
-      type: selectedFile.type,
-      lastModified: selectedFile.lastModified,
-    },
+    HASH_MODE_OPTIONS,
+    HASH_INPUT_TYPE_OPTIONS,
+    HASH_ALGORITHM_OPTIONS,
+    HMAC_ALGORITHM_OPTIONS,
+    getAlgorithmLabel,
+    getModeLabel,
+    generateHashResult,
   };
 }
+export const {
+  HASH_MODE_OPTIONS,
+  HASH_INPUT_TYPE_OPTIONS,
+  HASH_ALGORITHM_OPTIONS,
+  HMAC_ALGORITHM_OPTIONS,
+  getAlgorithmLabel,
+  getModeLabel,
+  generateHashResult,
+} = createHashGeneratorMessages(sourceT);

@@ -10,6 +10,7 @@ import {
 } from "lynote-ui/combobox";
 import type { FC } from "react";
 
+import { useT } from "next-i18next/client";
 import type { DiffLanguageOption } from "../type";
 
 /**
@@ -41,6 +42,7 @@ const LanguageCombobox: FC<LanguageComboboxProps> = ({
   options,
   onChange,
 }) => {
+  const { t } = useT();
   const selectedOption =
     options.find((option) => option.value === value) ?? null;
 
@@ -59,12 +61,14 @@ const LanguageCombobox: FC<LanguageComboboxProps> = ({
     >
       <ComboboxInput
         id="diff-language"
-        aria-label="语法高亮"
+        aria-label={t("diff-tool:highlighting", "语法高亮")}
         className="w-48"
-        placeholder="搜索语言"
+        placeholder={t("diff-tool:searchLanguage", "搜索语言")}
       />
       <ComboboxContent>
-        <ComboboxEmpty>没有匹配的语言</ComboboxEmpty>
+        <ComboboxEmpty>
+          {t("diff-tool:noLanguageMatches", "没有匹配的语言")}
+        </ComboboxEmpty>
         <ComboboxList>
           {(option: DiffLanguageOption, index: number) => (
             <ComboboxItem index={index} key={option.value} value={option}>

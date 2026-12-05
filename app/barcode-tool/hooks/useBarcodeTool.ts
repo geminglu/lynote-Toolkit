@@ -1,8 +1,11 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { toast } from "lynote-ui/sonner";
+import { useT } from "next-i18next/client";
 import type { ClipboardEvent } from "react";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { createBarcodeToolMessages } from "../utils";
 
 import { useRequestVersion } from "@/lib/use-request-version";
 
@@ -10,9 +13,6 @@ import type { BarcodeParseResult, BarcodeToolConfig } from "../type";
 import {
   DEFAULT_BARCODE_TOOL_CONFIG,
   extractImageFileFromClipboard,
-  generateBarcodeResult,
-  getSymbologyMeta,
-  parseBarcodeFromFile,
 } from "../utils";
 
 const subscribeToClientReady = () => () => undefined;
@@ -23,6 +23,9 @@ const getServerReadySnapshot = () => false;
  * 条形码工具的主状态与交互逻辑。
  */
 function useBarcodeTool() {
+  const { t } = useT();
+  const { generateBarcodeResult, getSymbologyMeta, parseBarcodeFromFile } =
+    useToolMessages(createBarcodeToolMessages, t);
   const [config, setConfig] = useState<BarcodeToolConfig>(
     DEFAULT_BARCODE_TOOL_CONFIG,
   );
@@ -57,10 +60,13 @@ function useBarcodeTool() {
         error:
           error instanceof Error
             ? error.message
-            : "条形码生成失败，请检查输入。",
+            : t(
+                "barcode-tool:couldNotGenerateTheBarcodeCheckTheInput",
+                "条形码生成失败，请检查输入。",
+              ),
       };
     }
-  }, [clientReady, config]);
+  }, [clientReady, config, generateBarcodeResult, t]);
 
   const invalidateParse = useCallback(() => {
     parseRequestVersion.invalidate();
@@ -104,7 +110,7 @@ function useBarcodeTool() {
         text: getSymbologyMeta(symbology).example,
       }));
     },
-    [],
+    [getSymbologyMeta],
   );
 
   const fillExample = useCallback(() => {
@@ -112,16 +118,26 @@ function useBarcodeTool() {
       ...previousConfig,
       text: getSymbologyMeta(previousConfig.symbology).example,
     }));
-    toast.success("已填充当前码制的示例内容。");
-  }, []);
+    toast.success(
+      t(
+        "barcode-tool:loadedAnExampleForThisFormat",
+        "已填充当前码制的示例内容。",
+      ),
+    );
+  }, [getSymbologyMeta, t]);
 
   const resetToDefaults = useCallback(() => {
     invalidateParse();
     setConfig(DEFAULT_BARCODE_TOOL_CONFIG);
     setParseResult(null);
     setParseError("");
-    toast.success("已恢复条形码工具默认配置。");
-  }, [invalidateParse]);
+    toast.success(
+      t(
+        "barcode-tool:restoredTheDefaultBarcodeSettings",
+        "已恢复条形码工具默认配置。",
+      ),
+    );
+  }, [invalidateParse, t]);
 
   const parseFile = useCallback(
     async (file: File | null) => {
@@ -147,7 +163,7 @@ function useBarcodeTool() {
           mode: "parse",
         }));
         setParseResult(nextResult);
-        toast.success("条形码解析成功。");
+        toast.success(t("barcode-tool:barcodeDecoded", "条形码解析成功。"));
       } catch (error) {
         if (!parseRequestVersion.isCurrent(version)) {
           return;
@@ -156,7 +172,10 @@ function useBarcodeTool() {
         const message =
           error instanceof Error
             ? error.message
-            : "条形码解析失败，请稍后重试。";
+            : t(
+                "barcode-tool:couldNotDecodeThisBarcodeTryAgain",
+                "条形码解析失败，请稍后重试。",
+              );
 
         setParseResult(null);
         setParseError(message);
@@ -167,7 +186,7 @@ function useBarcodeTool() {
         }
       }
     },
-    [parseRequestVersion],
+    [parseBarcodeFromFile, parseRequestVersion, t],
   );
 
   const parseClipboard = useCallback(
@@ -175,13 +194,18 @@ function useBarcodeTool() {
       const file = await extractImageFileFromClipboard(event);
 
       if (!file) {
-        toast.message("剪贴板里没有检测到图片，请先复制条形码截图。");
+        toast.message(
+          t(
+            "barcode-tool:noClipboardImageFoundCopyABarcodeImage",
+            "剪贴板里没有检测到图片，请先复制条形码截图。",
+          ),
+        );
         return;
       }
 
       await parseFile(file);
     },
-    [parseFile],
+    [parseFile, t],
   );
 
   const clearParseResult = useCallback(() => {
@@ -193,7 +217,12 @@ function useBarcodeTool() {
   const copyText = useCallback(
     async (value: string, successMessage: string) => {
       if (!navigator.clipboard?.writeText) {
-        toast.error("当前浏览器不支持直接复制文本，请手动选择内容复制。");
+        toast.error(
+          t(
+            "barcode-tool:selectAndCopyTheTextManuallyInThis",
+            "当前浏览器不支持直接复制文本，请手动选择内容复制。",
+          ),
+        );
         return;
       }
 
@@ -201,10 +230,15 @@ function useBarcodeTool() {
         await navigator.clipboard.writeText(value);
         toast.success(successMessage);
       } catch {
-        toast.error("复制文本失败，请确认浏览器是否允许剪贴板写入。");
+        toast.error(
+          t(
+            "barcode-tool:couldNotCopyTextCheckClipboardPermissions",
+            "复制文本失败，请确认浏览器是否允许剪贴板写入。",
+          ),
+        );
       }
     },
-    [],
+    [t],
   );
 
   const value = useMemo(

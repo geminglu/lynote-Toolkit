@@ -1,19 +1,18 @@
+import { useToolMessages } from "@/lib/use-tool-messages";
+import { createJsonFormattingMessages } from "../utils";
+
 import { toast } from "lynote-ui/sonner";
+import { useT } from "next-i18next/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { jsonFormattingDb } from "../db";
 import type { EditorSide, JsonHistoryRecord, JsonSortOrder } from "../type";
 import type { JsonTransformResult } from "../utils";
 import {
-  buildHistoryRecord,
-  compressJsonText,
   createDownloadName,
   downloadTextFile,
   escapeJsonString,
-  formatJsonText,
-  getLeftEditorError,
   readJsonFile,
   sortHistoryRecords,
-  sortJsonText,
 } from "../utils";
 import type { JsonFormattingWorkerResponse } from "../worker-types";
 
@@ -50,6 +49,14 @@ function getNextSortOrder(
 }
 
 function useJsonFormatting() {
+  const { t } = useT();
+  const {
+    buildHistoryRecord,
+    compressJsonText,
+    formatJsonText,
+    getLeftEditorError,
+    sortJsonText,
+  } = useToolMessages(createJsonFormattingMessages, t);
   const [records, setRecords] = useState<JsonHistoryRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -138,20 +145,32 @@ function useJsonFormatting() {
 
           if (persistErrorShownRef.current) {
             persistErrorShownRef.current = false;
-            toast.success("本地历史记录已恢复保存");
+            toast.success(
+              t(
+                "json-formatting:localHistoricalRecordsRestored",
+                "本地历史记录已恢复保存",
+              ),
+            );
           }
         } catch (error) {
           if (!persistErrorShownRef.current) {
             persistErrorShownRef.current = true;
             toast.error(
               error instanceof Error
-                ? `历史记录保存失败：${error.message}`
-                : "历史记录保存失败，请检查浏览器存储权限或空间",
+                ? t(
+                    "json-formatting:couldNotSaveHistory",
+                    "历史记录保存失败：{{value0}}",
+                    { value0: error.message },
+                  )
+                : t(
+                    "json-formatting:failedToSaveHistoricalRecordsCheckBrowserStorage",
+                    "历史记录保存失败，请检查浏览器存储权限或空间",
+                  ),
             );
           }
         }
       }),
-    [runHistoryOperation, trimHistoryRecords, upsertLoadedRecord],
+    [runHistoryOperation, t, trimHistoryRecords, upsertLoadedRecord],
   );
 
   const flushPendingPersist = useCallback(async () => {
@@ -210,8 +229,15 @@ function useJsonFormatting() {
         if (active) {
           toast.error(
             error instanceof Error
-              ? `历史记录读取失败：${error.message}`
-              : "历史记录读取失败，请检查浏览器存储权限",
+              ? t(
+                  "json-formatting:couldNotReadHistory",
+                  "历史记录读取失败：{{value0}}",
+                  { value0: error.message },
+                )
+              : t(
+                  "json-formatting:failedToReadHistoryRecordsCheckBrowserStorage",
+                  "历史记录读取失败，请检查浏览器存储权限",
+                ),
           );
         }
       } finally {
@@ -225,7 +251,7 @@ function useJsonFormatting() {
       active = false;
       void flushPendingPersist();
     };
-  }, [flushPendingPersist, runHistoryOperation, trimHistoryRecords]);
+  }, [flushPendingPersist, runHistoryOperation, t, trimHistoryRecords]);
 
   const loadMoreRecords = useCallback(async () => {
     if (loadingMore || !hasMoreRecords) {
@@ -259,13 +285,20 @@ function useJsonFormatting() {
     } catch (error) {
       toast.error(
         error instanceof Error
-          ? `加载更多历史记录失败：${error.message}`
-          : "加载更多历史记录失败",
+          ? t(
+              "json-formatting:couldNotLoadMoreHistory",
+              "加载更多历史记录失败：{{value0}}",
+              { value0: error.message },
+            )
+          : t(
+              "json-formatting:failedToLoadMoreHistoricalRecords",
+              "加载更多历史记录失败",
+            ),
       );
     } finally {
       setLoadingMore(false);
     }
-  }, [hasMoreRecords, loadingMore, runHistoryOperation]);
+  }, [hasMoreRecords, loadingMore, runHistoryOperation, t]);
 
   const persistValues = useCallback(
     (leftValue: string, rightValue: string) => {
@@ -295,7 +328,7 @@ function useJsonFormatting() {
       }
       schedulePersist(nextRecord);
     },
-    [schedulePersist, updateWorkspace],
+    [buildHistoryRecord, schedulePersist, updateWorkspace],
   );
 
   const applyPreviewResult = useCallback(
@@ -361,7 +394,7 @@ function useJsonFormatting() {
         }, 0);
       }, PREVIEW_DELAY);
     },
-    [applyPreviewResult, cancelPendingPreview],
+    [applyPreviewResult, cancelPendingPreview, formatJsonText],
   );
 
   useEffect(() => {
@@ -382,7 +415,24 @@ function useJsonFormatting() {
           return;
         }
 
-        applyPreviewResult(value, result);
+        if (result.ok) {
+          applyPreviewResult(value, result);
+        } else {
+          const message = t(`json-formatting:${result.code}`, {
+            defaultValue: t("json-formatting:parseFailed", "JSON 解析失败"),
+          });
+          applyPreviewResult(value, {
+            ok: false,
+            error:
+              result.position === undefined
+                ? message
+                : t(
+                    "json-formatting:position",
+                    "{{value0}}（位置 {{value1}}）",
+                    { value0: message, value1: result.position },
+                  ),
+          });
+        }
       },
     );
 
@@ -393,7 +443,12 @@ function useJsonFormatting() {
 
       workerRef.current = null;
       worker.terminate();
-      toast.error("后台格式化服务不可用，将在输入停顿后使用兼容模式");
+      toast.error(
+        t(
+          "json-formatting:backstageFormattingServiceIsNotAvailableAndCompatible",
+          "后台格式化服务不可用，将在输入停顿后使用兼容模式",
+        ),
+      );
 
       const requestId = previewRequestIdRef.current;
       const leftValue = previewValueRef.current;
@@ -412,7 +467,7 @@ function useJsonFormatting() {
       workerRef.current = null;
       worker.terminate();
     };
-  }, [applyPreviewResult, cancelPendingPreview]);
+  }, [applyPreviewResult, cancelPendingPreview, formatJsonText, t]);
 
   const commitLeftValue = useCallback(
     (nextLeftValue: string) => {
@@ -484,7 +539,12 @@ function useJsonFormatting() {
         rightSortOrder: "none",
       });
     },
-    [cancelPendingPreview, flushPendingPersist, updateWorkspace],
+    [
+      cancelPendingPreview,
+      flushPendingPersist,
+      getLeftEditorError,
+      updateWorkspace,
+    ],
   );
 
   const deleteRecord = useCallback(
@@ -529,15 +589,24 @@ function useJsonFormatting() {
       } catch (error) {
         toast.error(
           error instanceof Error
-            ? `历史记录删除失败：${error.message}`
-            : "历史记录删除失败",
+            ? t(
+                "json-formatting:couldNotDeleteHistory",
+                "历史记录删除失败：{{value0}}",
+                { value0: error.message },
+              )
+            : t(
+                "json-formatting:failedToDeleteHistoryRecords",
+                "历史记录删除失败",
+              ),
         );
       }
     },
     [
       cancelPendingPreview,
       flushPendingPersist,
+      getLeftEditorError,
       runHistoryOperation,
+      t,
       updateWorkspace,
     ],
   );
@@ -599,7 +668,7 @@ function useJsonFormatting() {
       });
       persistValues(currentWorkspace.leftValue, result.value);
     },
-    [cancelPendingPreview, persistValues, updateWorkspace],
+    [cancelPendingPreview, formatJsonText, persistValues, updateWorkspace],
   );
 
   /**
@@ -632,7 +701,7 @@ function useJsonFormatting() {
       }
       commitRightValue(result.value);
     },
-    [commitLeftValue, commitRightValue, updateWorkspace],
+    [commitLeftValue, commitRightValue, compressJsonText, updateWorkspace],
   );
 
   /**
@@ -717,34 +786,48 @@ function useJsonFormatting() {
       });
       persistValues(currentWorkspace.leftValue, result.value);
     },
-    [cancelPendingPreview, persistValues, updateWorkspace],
+    [cancelPendingPreview, persistValues, sortJsonText, updateWorkspace],
   );
 
   /**
    * 复制
    */
-  const copySide = useCallback(async (side: EditorSide) => {
-    const currentWorkspace = workspaceRef.current;
-    const sourceValue =
-      side === "left"
-        ? currentWorkspace.leftValue
-        : currentWorkspace.rightValue;
-    await navigator.clipboard.writeText(sourceValue);
-    toast.success(side === "left" ? "左侧内容已复制" : "右侧内容已复制");
-  }, []);
+  const copySide = useCallback(
+    async (side: EditorSide) => {
+      const currentWorkspace = workspaceRef.current;
+      const sourceValue =
+        side === "left"
+          ? currentWorkspace.leftValue
+          : currentWorkspace.rightValue;
+      await navigator.clipboard.writeText(sourceValue);
+      toast.success(
+        side === "left"
+          ? t("json-formatting:leftContentCopied", "左侧内容已复制")
+          : t("json-formatting:rightContentCopied", "右侧内容已复制"),
+      );
+    },
+    [t],
+  );
 
   /**
    * 下载
    */
-  const downloadSide = useCallback((side: EditorSide) => {
-    const currentWorkspace = workspaceRef.current;
-    const sourceValue =
-      side === "left"
-        ? currentWorkspace.leftValue
-        : currentWorkspace.rightValue;
-    downloadTextFile(createDownloadName(side), sourceValue);
-    toast.success(side === "left" ? "已下载左侧内容" : "已下载右侧内容");
-  }, []);
+  const downloadSide = useCallback(
+    (side: EditorSide) => {
+      const currentWorkspace = workspaceRef.current;
+      const sourceValue =
+        side === "left"
+          ? currentWorkspace.leftValue
+          : currentWorkspace.rightValue;
+      downloadTextFile(createDownloadName(side), sourceValue);
+      toast.success(
+        side === "left"
+          ? t("json-formatting:downloadedLeftContents", "已下载左侧内容")
+          : t("json-formatting:rightContentDownloaded", "已下载右侧内容"),
+      );
+    },
+    [t],
+  );
 
   /**
    * 上传
@@ -758,12 +841,16 @@ function useJsonFormatting() {
         } else {
           commitRightValue(text);
         }
-        toast.success("JSON 文件已导入");
+        toast.success(t("json-formatting:jsonFileImported", "JSON 文件已导入"));
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "文件读取失败");
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : t("json-formatting:fileReadingFailed", "文件读取失败"),
+        );
       }
     },
-    [commitLeftValue, commitRightValue],
+    [commitLeftValue, commitRightValue, t],
   );
   const value = useMemo(
     () => ({

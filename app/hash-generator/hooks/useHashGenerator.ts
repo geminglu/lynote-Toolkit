@@ -1,7 +1,10 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { toast } from "lynote-ui/sonner";
+import { useT } from "next-i18next/client";
 import { useCallback, useMemo, useState } from "react";
+import { createHashGeneratorMessages } from "../utils";
 
 import { useRequestVersion } from "@/lib/use-request-version";
 
@@ -20,7 +23,6 @@ import {
   MAX_FILE_SIZE_BYTES,
   downloadTextFile,
   formatFileSize,
-  generateHashResult,
   getDefaultAlgorithmsByMode,
 } from "../utils";
 
@@ -73,6 +75,11 @@ function createConfigByMode(
 }
 
 function useHashGenerator() {
+  const { t } = useT();
+  const { generateHashResult } = useToolMessages(
+    createHashGeneratorMessages,
+    t,
+  );
   const [config, setConfig] = useState<HashGeneratorConfig>(
     DEFAULT_HASH_GENERATOR_CONFIG,
   );
@@ -170,7 +177,11 @@ function useHashGenerator() {
       clearTransientState();
 
       if (file && file.size > MAX_FILE_SIZE_BYTES) {
-        const nextError = `文件大小超出限制，当前仅支持不超过 ${formatFileSize(MAX_FILE_SIZE_BYTES)} 的单文件。`;
+        const nextError = t(
+          "hash-generator:chooseOneFileOfAtMost",
+          "文件大小超出限制，当前仅支持不超过 {{value0}} 的单文件。",
+          { value0: formatFileSize(MAX_FILE_SIZE_BYTES) },
+        );
 
         setError(nextError);
         toast.error(nextError);
@@ -186,7 +197,7 @@ function useHashGenerator() {
           : previousConfig,
       );
     },
-    [clearTransientState],
+    [clearTransientState, t],
   );
 
   const clearSelectedFile = useCallback(() => {
@@ -227,7 +238,16 @@ function useHashGenerator() {
 
       setResult(nextResult);
       toast.success(
-        `${configSnapshot.mode === "hmac" ? "HMAC" : "哈希"} 结果已生成，当前结果仅保留在本页面内存中。`,
+        t(
+          "hash-generator:generatedTheResultIsHeldInThisPage",
+          "{{value0}} 结果已生成，当前结果仅保留在本页面内存中。",
+          {
+            value0:
+              configSnapshot.mode === "hmac"
+                ? "HMAC"
+                : t("hash-generator:hashi", "哈希"),
+          },
+        ),
       );
     } catch (generationError) {
       if (!requestVersion.isCurrent(version)) {
@@ -237,7 +257,16 @@ function useHashGenerator() {
       const nextError =
         generationError instanceof Error
           ? generationError.message
-          : `${configSnapshot.mode === "hmac" ? "HMAC" : "哈希"} 生成失败，请重试。`;
+          : t(
+              "hash-generator:couldNotGenerateTryAgain",
+              "{{value0}} 生成失败，请重试。",
+              {
+                value0:
+                  configSnapshot.mode === "hmac"
+                    ? "HMAC"
+                    : t("hash-generator:hashi", "哈希"),
+              },
+            );
 
       setError(nextError);
       setResult(null);
@@ -247,7 +276,7 @@ function useHashGenerator() {
         setLoading(false);
       }
     }
-  }, [config, requestVersion]);
+  }, [config, generateHashResult, requestVersion, t]);
 
   const copyOutput = useCallback(
     async (outputId: string) => {
@@ -258,9 +287,13 @@ function useHashGenerator() {
       }
 
       await navigator.clipboard.writeText(output.value);
-      toast.success(`${output.title} 结果已复制到剪贴板。`);
+      toast.success(
+        t("hash-generator:copiedTheResult", "{{value0}} 结果已复制到剪贴板。", {
+          value0: output.title,
+        }),
+      );
     },
-    [result],
+    [result?.outputs, t],
   );
 
   const downloadOutput = useCallback(
@@ -272,9 +305,15 @@ function useHashGenerator() {
       }
 
       downloadTextFile(output.filename, output.value, output.mimeType);
-      toast.success(`${output.title} 结果已下载到本地文件。`);
+      toast.success(
+        t(
+          "hash-generator:downloadedTheResult",
+          "{{value0}} 结果已下载到本地文件。",
+          { value0: output.title },
+        ),
+      );
     },
-    [result],
+    [result?.outputs, t],
   );
 
   const value = useMemo(

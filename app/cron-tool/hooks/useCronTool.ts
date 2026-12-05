@@ -1,7 +1,10 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { toast } from "lynote-ui/sonner";
+import { useT } from "next-i18next/client";
 import { useCallback, useMemo, useState } from "react";
+import { createCronToolMessages } from "../utils";
 
 import type {
   CronDayStrategy,
@@ -11,16 +14,7 @@ import type {
   CronIssue,
   CronToolState,
 } from "../type";
-import {
-  CRON_FIELD_META,
-  buildCronExpression,
-  copyToClipboard,
-  createDefaultCronToolState,
-  describeCronExpression,
-  parseCronExpression,
-  syncExpression,
-  validateCronState,
-} from "../utils";
+import { CRON_FIELD_META, copyToClipboard, syncExpression } from "../utils";
 
 function syncWithPatch(state: CronToolState, patch: Partial<CronToolState>) {
   return syncExpression({ ...state, ...patch });
@@ -64,6 +58,15 @@ function normalizeFieldForMode(
 }
 
 function useCronTool() {
+  const { t } = useT();
+  const {
+    buildCronExpression,
+    createDefaultCronToolState,
+    describeCronExpression,
+    parseCronExpression,
+    syncExpression,
+    validateCronState,
+  } = useToolMessages(createCronToolMessages, t);
   const [state, setState] = useState<CronToolState>(() =>
     createDefaultCronToolState(),
   );
@@ -71,10 +74,13 @@ function useCronTool() {
     validateCronState(createDefaultCronToolState()),
   );
 
-  const description = useMemo(() => describeCronExpression(state), [state]);
+  const description = useMemo(
+    () => describeCronExpression(state),
+    [describeCronExpression, state],
+  );
   const generatedExpression = useMemo(
     () => buildCronExpression(state),
-    [state],
+    [buildCronExpression, state],
   );
 
   const commitState = useCallback(
@@ -83,7 +89,7 @@ function useCronTool() {
       setState(synced);
       setIssues(nextIssues ?? validateCronState(synced));
     },
-    [],
+    [syncExpression, validateCronState],
   );
 
   const updateExpression = useCallback((expression: string) => {
@@ -95,22 +101,33 @@ function useCronTool() {
 
     if (!result.ok) {
       setIssues(result.issues);
-      toast.error(result.issues[0]?.message ?? "解析失败，请检查表达式。");
+      toast.error(
+        result.issues[0]?.message ??
+          t(
+            "cron-tool:parsingFailedCheckTheExpression",
+            "解析失败，请检查表达式。",
+          ),
+      );
       return;
     }
 
     setState(result.state);
     setIssues(result.issues);
-    toast.success("已解析并回显到界面。");
-  }, [state.expression]);
+    toast.success(
+      t("cron-tool:parsedAndReturnedToTheInterface", "已解析并回显到界面。"),
+    );
+  }, [parseCronExpression, state.expression, t]);
 
-  const updateDayStrategy = useCallback((dayStrategy: CronDayStrategy) => {
-    setState((previousState) => {
-      const nextState = syncWithPatch(previousState, { dayStrategy });
-      setIssues(validateCronState(nextState));
-      return nextState;
-    });
-  }, []);
+  const updateDayStrategy = useCallback(
+    (dayStrategy: CronDayStrategy) => {
+      setState((previousState) => {
+        const nextState = syncWithPatch(previousState, { dayStrategy });
+        setIssues(validateCronState(nextState));
+        return nextState;
+      });
+    },
+    [validateCronState],
+  );
 
   const updateFieldMode = useCallback(
     (key: CronFieldKey, mode: CronFieldMode) => {
@@ -124,7 +141,7 @@ function useCronTool() {
         return nextState;
       });
     },
-    [],
+    [validateCronState],
   );
 
   const updateFieldValue = useCallback(
@@ -139,7 +156,7 @@ function useCronTool() {
         return nextState;
       });
     },
-    [],
+    [validateCronState],
   );
 
   const toggleSpecificValue = useCallback(
@@ -168,31 +185,41 @@ function useCronTool() {
         return nextState;
       });
     },
-    [],
+    [validateCronState],
   );
 
-  const applyPreset = useCallback((expression: string) => {
-    const result = parseCronExpression(expression);
+  const applyPreset = useCallback(
+    (expression: string) => {
+      const result = parseCronExpression(expression);
 
-    if (!result.ok) {
+      if (!result.ok) {
+        setIssues(result.issues);
+        toast.error(
+          t(
+            "cron-tool:failedToPresetExpressionResolution",
+            "预设表达式解析失败。",
+          ),
+        );
+        return;
+      }
+
+      setState(result.state);
       setIssues(result.issues);
-      toast.error("预设表达式解析失败。");
-      return;
-    }
-
-    setState(result.state);
-    setIssues(result.issues);
-  }, []);
+    },
+    [parseCronExpression, t],
+  );
 
   const resetToDefaults = useCallback(() => {
     const nextState = createDefaultCronToolState();
     commitState(nextState);
-  }, [commitState]);
+  }, [commitState, createDefaultCronToolState]);
 
   const copyExpression = useCallback(async () => {
     await copyToClipboard(generatedExpression);
-    toast.success("已复制 cron 表达式。");
-  }, [generatedExpression]);
+    toast.success(
+      t("cron-tool:theCronExpressionHasBeenCopied", "已复制 cron 表达式。"),
+    );
+  }, [generatedExpression, t]);
 
   const value = useMemo(
     () => ({

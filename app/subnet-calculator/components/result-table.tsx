@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "lynote-ui/table";
+import { useT } from "next-i18next/client";
 import { useId, useState, type FC } from "react";
 
 import { cn } from "@/lib/utils";
@@ -40,6 +41,7 @@ export const ResultTable: FC<PropsType> = ({
   copyPage,
   stackSecondColumn,
 }) => {
+  const { t } = useT();
   const { copy } = useSubnetCalculatorContext();
   const [page, setPage] = useState(ONE);
   const [jump, setJump] = useState("");
@@ -75,7 +77,7 @@ export const ResultTable: FC<PropsType> = ({
             onClick={() => void copy(copyRows.join("\n"))}
           >
             <Copy aria-hidden="true" />
-            复制本页 CIDR
+            {t("subnet-calculator:copyThisPageCidr", "复制本页 CIDR")}
           </Button>
         )}
       </div>
@@ -127,7 +129,11 @@ export const ResultTable: FC<PropsType> = ({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          aria-label={`复制 ${rowCopy}`}
+                          aria-label={t(
+                            "subnet-calculator:copy",
+                            "复制 {{value0}}",
+                            { value0: rowCopy },
+                          )}
                           disabled={disabled}
                           onClick={() => void copy(rowCopy)}
                         >
@@ -155,9 +161,16 @@ export const ResultTable: FC<PropsType> = ({
             className="text-sm wrap-anywhere text-muted-foreground"
             aria-live="polite"
           >
-            第 {current.toString()} / {pages.toString()} 页
+            {t("subnet-calculator:article", "第")}
+            {current.toString()} / {pages.toString()}
+            {t("subnet-calculator:page", "页")}
           </p>
-          <nav className="flex flex-wrap gap-2" aria-label={`${title}分页`}>
+          <nav
+            className="flex flex-wrap gap-2"
+            aria-label={t("subnet-calculator:pagination", "{{value0}}分页", {
+              value0: title,
+            })}
+          >
             <Button
               type="button"
               size="sm"
@@ -165,7 +178,7 @@ export const ResultTable: FC<PropsType> = ({
               disabled={current === ONE}
               onClick={() => goTo(ONE)}
             >
-              首页
+              {t("subnet-calculator:homePage", "首页")}
             </Button>
             <Button
               type="button"
@@ -174,7 +187,7 @@ export const ResultTable: FC<PropsType> = ({
               disabled={current === ONE}
               onClick={() => goTo(current - ONE)}
             >
-              上一页
+              {t("subnet-calculator:previousPage", "上一页")}
             </Button>
             <Button
               type="button"
@@ -183,7 +196,7 @@ export const ResultTable: FC<PropsType> = ({
               disabled={current === pages}
               onClick={() => goTo(current + ONE)}
             >
-              下一页
+              {t("subnet-calculator:nextPage", "下一页")}
             </Button>
             <Button
               type="button"
@@ -192,7 +205,7 @@ export const ResultTable: FC<PropsType> = ({
               disabled={current === pages}
               onClick={() => goTo(pages)}
             >
-              末页
+              {t("subnet-calculator:lastPage", "末页")}
             </Button>
           </nav>
           <form
@@ -206,7 +219,9 @@ export const ResultTable: FC<PropsType> = ({
               else setJumpError(true);
             }}
           >
-            <Label htmlFor={jumpId}>跳转页码</Label>
+            <Label htmlFor={jumpId}>
+              {t("subnet-calculator:jumpPageNumbers", "跳转页码")}
+            </Label>
             <Input
               id={jumpId}
               aria-invalid={jumpError || undefined}
@@ -220,11 +235,14 @@ export const ResultTable: FC<PropsType> = ({
               }}
             />
             <Button type="submit" size="sm" variant="outline">
-              跳转
+              {t("subnet-calculator:jump", "跳转")}
             </Button>
             {jumpError && (
               <p role="alert" className="w-full text-sm text-destructive">
-                请输入有效的页码。
+                {t(
+                  "subnet-calculator:pleaseEnterAValidPageNumber",
+                  "请输入有效的页码。",
+                )}
               </p>
             )}
           </form>

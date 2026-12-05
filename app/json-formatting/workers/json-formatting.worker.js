@@ -13,14 +13,16 @@ class LosslessJsonParser {
     this.skipWhitespace();
 
     if (this.position !== this.source.length) {
-      throw this.createError("存在多余内容");
+      throw this.createError("unexpectedTrailingContent");
     }
 
     return value;
   }
 
   createError(message) {
-    return new SyntaxError(`${message}（位置 ${this.position + 1}）`);
+    return Object.assign(new SyntaxError(message), {
+      position: this.position + 1,
+    });
   }
 
   parseArray() {
@@ -43,19 +45,19 @@ class LosslessJsonParser {
         return { kind: "array", items };
       }
       if (character !== ",") {
-        throw this.createError("数组元素之间缺少逗号");
+        throw this.createError("expectedACommaBetweenArrayElements");
       }
 
       this.position += 1;
       this.skipWhitespace();
     }
 
-    throw this.createError("数组缺少结束符 ]");
+    throw this.createError("missingClosing");
   }
 
   parseLiteral(literal) {
     if (!this.source.startsWith(literal, this.position)) {
-      throw this.createError("无法识别的值");
+      throw this.createError("unrecognizedValue");
     }
 
     this.position += literal.length;
@@ -69,7 +71,7 @@ class LosslessJsonParser {
   parseNumber() {
     const match = this.source.slice(this.position).match(JSON_NUMBER_PATTERN);
     if (!match) {
-      throw this.createError("数字格式无效");
+      throw this.createError("invalidNumber");
     }
 
     this.position += match[0].length;
@@ -88,13 +90,13 @@ class LosslessJsonParser {
 
     while (this.position < this.source.length) {
       if (this.source[this.position] !== '"') {
-        throw this.createError("对象 key 必须是双引号字符串");
+        throw this.createError("objectKeysMustBeDoubleQuotedStrings");
       }
       const key = this.parseString().value;
       this.skipWhitespace();
 
       if (this.source[this.position] !== ":") {
-        throw this.createError("对象 key 后缺少冒号");
+        throw this.createError("expectedAColonAfterTheKey");
       }
       this.position += 1;
       this.skipWhitespace();
@@ -108,14 +110,14 @@ class LosslessJsonParser {
         return { entries, kind: "object" };
       }
       if (character !== ",") {
-        throw this.createError("对象成员之间缺少逗号");
+        throw this.createError("expectedACommaBetweenObjectMembers");
       }
 
       this.position += 1;
       this.skipWhitespace();
     }
 
-    throw this.createError("对象缺少结束符 }");
+    throw this.createError("missingClosing2");
   }
 
   parseString() {
@@ -132,7 +134,7 @@ class LosslessJsonParser {
         try {
           return { kind: "string", value: JSON.parse(token) };
         } catch {
-          throw this.createError("字符串转义无效");
+          throw this.createError("invalidStringEscape");
         }
       }
 
@@ -142,13 +144,13 @@ class LosslessJsonParser {
       }
 
       if (character.charCodeAt(0) < 0x20) {
-        throw this.createError("字符串包含未转义的控制字符");
+        throw this.createError("unescapedControlCharacterInString");
       }
 
       this.position += 1;
     }
 
-    throw this.createError("字符串缺少结束引号");
+    throw this.createError("missingClosingQuote");
   }
 
   parseValue() {
@@ -176,7 +178,7 @@ class LosslessJsonParser {
       return this.parseNumber();
     }
 
-    throw this.createError("无法识别的 JSON 值");
+    throw this.createError("unrecognizedJsonValue");
   }
 
   skipWhitespace() {
@@ -240,7 +242,8 @@ function parseJsonSource(value) {
 
     return {
       ok: false,
-      error: error instanceof Error ? error.message : "JSON 解析失败",
+      code: error instanceof SyntaxError ? error.message : "parseFailed",
+      position: error.position,
     };
   }
 }

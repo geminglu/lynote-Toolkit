@@ -1,7 +1,10 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { toast } from "lynote-ui/sonner";
+import { useT } from "next-i18next/client";
 import { useCallback, useMemo, useState } from "react";
+import { createRsaToolMessages } from "../utils";
 
 import { useRequestVersion } from "@/lib/use-request-version";
 
@@ -18,14 +21,17 @@ import {
   DEFAULT_RSA_TOOL_CONFIG,
   copyToClipboard,
   downloadOutputItem,
-  executeRsaTool,
-  getModeLabel,
 } from "../utils";
 
 /**
  * RSA 工具状态与交互逻辑
  */
 function useRsaTool() {
+  const { t } = useT();
+  const { executeRsaTool, getModeLabel } = useToolMessages(
+    createRsaToolMessages,
+    t,
+  );
   const [config, setConfig] = useState<RsaToolConfig>(DEFAULT_RSA_TOOL_CONFIG);
   const [result, setResult] = useState<RsaToolResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -219,7 +225,11 @@ function useRsaTool() {
 
       setResult(nextResult);
       toast.success(
-        `${getModeLabel(configSnapshot.mode)}结果已生成，当前仅保留在页面内存中。`,
+        t(
+          "rsa-tool:generatedTheResultIsHeldInThisPage",
+          "{{value0}}结果已生成，当前仅保留在页面内存中。",
+          { value0: getModeLabel(configSnapshot.mode) },
+        ),
       );
     } catch (executionError) {
       if (!requestVersion.isCurrent(version)) {
@@ -229,7 +239,10 @@ function useRsaTool() {
       const nextError =
         executionError instanceof Error
           ? executionError.message
-          : "RSA 操作失败，请重试。";
+          : t(
+              "rsa-tool:rsaOperationFailedPleaseTryAgain",
+              "RSA 操作失败，请重试。",
+            );
 
       setError(nextError);
       setResult(null);
@@ -239,7 +252,7 @@ function useRsaTool() {
         setLoading(false);
       }
     }
-  }, [config, requestVersion]);
+  }, [config, executeRsaTool, getModeLabel, requestVersion, t]);
 
   const copyOutput = useCallback(
     async (outputId: string) => {
@@ -250,9 +263,13 @@ function useRsaTool() {
       }
 
       await copyToClipboard(output.value);
-      toast.success(`${output.title}已复制到剪贴板。`);
+      toast.success(
+        t("rsa-tool:copiedToTheClipboard", "{{value0}}已复制到剪贴板。", {
+          value0: output.title,
+        }),
+      );
     },
-    [result],
+    [result?.outputs, t],
   );
 
   const downloadOutput = useCallback(
@@ -264,9 +281,13 @@ function useRsaTool() {
       }
 
       downloadOutputItem(output);
-      toast.success(`${output.title}已下载到本地文件。`);
+      toast.success(
+        t("rsa-tool:downloaded", "{{value0}}已下载到本地文件。", {
+          value0: output.title,
+        }),
+      );
     },
-    [result],
+    [result?.outputs, t],
   );
 
   const value = useMemo(

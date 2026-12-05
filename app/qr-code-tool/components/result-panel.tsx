@@ -1,5 +1,8 @@
 "use client";
 
+import { sourceT } from "@/lib/source-translation";
+import { useToolMessages } from "@/lib/use-tool-messages";
+import type { TFunction } from "i18next";
 import { AlertTriangleIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "lynote-ui/alert";
 import { Badge } from "lynote-ui/badge";
@@ -17,6 +20,7 @@ import { Textarea } from "lynote-ui/textarea";
 import QRCodeStyling from "qr-code-styling";
 import type { FC } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createQrCodeToolMessages } from "../utils";
 
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -27,19 +31,18 @@ import {
   ToolLoadingState,
 } from "@/components/ToolState";
 
+import { useT } from "next-i18next/client";
 import { useQrCodeToolContext } from "../hooks/useQrCodeToolContext";
 import {
   createImageMimeType,
   createQrFileName,
   createQrStylingOptions,
-  DEFAULT_QR_CODE_TOOL_CONFIG,
   downloadBlob,
   formatFileSize,
-  getContentTypeLabel,
 } from "../utils";
 
-function formatScannedAt(timestamp: number) {
-  return new Intl.DateTimeFormat("zh-CN", {
+function formatScannedAt(timestamp: number, t: TFunction = sourceT) {
+  return new Intl.DateTimeFormat(t("common:languageCode", "zh-CN"), {
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
@@ -48,7 +51,7 @@ function formatScannedAt(timestamp: number) {
   }).format(timestamp);
 }
 
-function getQrRenderErrorMessage(error: unknown) {
+function getQrRenderErrorMessage(error: unknown, t: TFunction = sourceT) {
   const detail =
     error instanceof Error
       ? error.message
@@ -57,18 +60,31 @@ function getQrRenderErrorMessage(error: unknown) {
         : "";
 
   if (/code length overflow/i.test(detail)) {
-    return "当前内容超过所选容错等级的二维码容量，请缩短内容或降低容错等级。";
+    return t(
+      "qr-code-tool:pleaseShortenTheContentOrLowerTheTolerance",
+      "当前内容超过所选容错等级的二维码容量，请缩短内容或降低容错等级。",
+    );
   }
 
   return detail
-    ? `二维码渲染失败：${detail}`
-    : "二维码渲染失败，请检查内容和样式配置。";
+    ? t("qr-code-tool:couldNotRenderQrCode", "二维码渲染失败：{{value0}}", {
+        value0: detail,
+      })
+    : t(
+        "qr-code-tool:twoDimensionalRenderingFailedCheckTheContentAnd",
+        "二维码渲染失败，请检查内容和样式配置。",
+      );
 }
 
 /**
  * 二维码预览与结果面板。
  */
 const ResultPanel: FC = () => {
+  const { t } = useT();
+  const { DEFAULT_QR_CODE_TOOL_CONFIG, getContentTypeLabel } = useToolMessages(
+    createQrCodeToolMessages,
+    t,
+  );
   const {
     config,
     logoState,
@@ -122,7 +138,7 @@ const ResultPanel: FC = () => {
     } catch (error) {
       container.innerHTML = "";
       qrInstanceRef.current = null;
-      const errorMessage = getQrRenderErrorMessage(error);
+      const errorMessage = getQrRenderErrorMessage(error, t);
       const updateErrorTimer = window.setTimeout(() => {
         setPreviewError({
           options: previewOptions,
@@ -142,7 +158,7 @@ const ResultPanel: FC = () => {
 
       container.innerHTML = "";
     };
-  }, [config.mode, previewOptions]);
+  }, [DEFAULT_QR_CODE_TOOL_CONFIG.size, config.mode, previewOptions, t]);
 
   const handleDownloadImage = async () => {
     if (!previewOptions) {
@@ -154,7 +170,12 @@ const ResultPanel: FC = () => {
       const blob = await qrInstance.getRawData(config.downloadFormat);
 
       if (!(blob instanceof Blob)) {
-        toast.error("当前浏览器未返回可下载的二维码数据。");
+        toast.error(
+          t(
+            "qr-code-tool:theCurrentBrowserDidNotReturnTheDownloadable",
+            "当前浏览器未返回可下载的二维码数据。",
+          ),
+        );
         return;
       }
 
@@ -162,9 +183,15 @@ const ResultPanel: FC = () => {
         blob,
         `${createQrFileName(config)}.${config.downloadFormat}`,
       );
-      toast.success(`二维码已下载为 ${config.downloadFormat.toUpperCase()}。`);
+      toast.success(
+        t(
+          "qr-code-tool:downloadedTheQrCodeAs",
+          "二维码已下载为 {{downloadFormat}}。",
+          { downloadFormat: config.downloadFormat.toUpperCase() },
+        ),
+      );
     } catch (error) {
-      toast.error(getQrRenderErrorMessage(error));
+      toast.error(getQrRenderErrorMessage(error, t));
     }
   };
 
@@ -174,7 +201,12 @@ const ResultPanel: FC = () => {
     }
 
     if (!("ClipboardItem" in window) || !navigator.clipboard.write) {
-      toast.error("当前浏览器不支持直接复制图片，请改用下载。");
+      toast.error(
+        t(
+          "qr-code-tool:useDownloadToSaveTheImageInThis",
+          "当前浏览器不支持直接复制图片，请改用下载。",
+        ),
+      );
       return;
     }
 
@@ -185,13 +217,18 @@ const ResultPanel: FC = () => {
       const rawData = await qrInstance.getRawData("png");
 
       if (!(rawData instanceof Blob)) {
-        toast.error("当前浏览器未返回可复制的二维码图片。");
+        toast.error(
+          t(
+            "qr-code-tool:theCurrentBrowserDidNotReturnAReplicable",
+            "当前浏览器未返回可复制的二维码图片。",
+          ),
+        );
         return;
       }
 
       blob = rawData;
     } catch (error) {
-      toast.error(getQrRenderErrorMessage(error));
+      toast.error(getQrRenderErrorMessage(error, t));
       return;
     }
 
@@ -201,9 +238,19 @@ const ResultPanel: FC = () => {
           [createImageMimeType("png")]: blob,
         }),
       ]);
-      toast.success("二维码图片已复制到剪贴板。");
+      toast.success(
+        t(
+          "qr-code-tool:aTwoDimensionalPictureHasBeenCopiedTo",
+          "二维码图片已复制到剪贴板。",
+        ),
+      );
     } catch {
-      toast.error("复制图片失败，请确认浏览器是否允许剪贴板图片写入。");
+      toast.error(
+        t(
+          "qr-code-tool:couldNotCopyTheImageCheckClipboardPermissions",
+          "复制图片失败，请确认浏览器是否允许剪贴板图片写入。",
+        ),
+      );
     }
   };
 
@@ -211,12 +258,20 @@ const ResultPanel: FC = () => {
     <Card className="h-full">
       <CardHeader>
         <CardTitle>
-          {config.mode === "generate" ? "二维码预览" : "解析结果"}
+          {config.mode === "generate"
+            ? t("qr-code-tool:label2dPreview", "二维码预览")
+            : t("qr-code-tool:scanResult", "解析结果")}
         </CardTitle>
         <CardDescription>
           {config.mode === "generate"
-            ? "实时预览二维码、风险提示和结构化内容，并支持下载图片或复制原始值。"
-            : "展示二维码图片、识别结果、结构化字段和可直接执行的快捷动作。"}
+            ? t(
+                "qr-code-tool:aRealTimePreviewOfThe2dCode",
+                "实时预览二维码、风险提示和结构化内容，并支持下载图片或复制原始值。",
+              )
+            : t(
+                "qr-code-tool:displaysTwoDimensionalPicturesRecognitionResultsStructuredFields",
+                "展示二维码图片、识别结果、结构化字段和可直接执行的快捷动作。",
+              )}
         </CardDescription>
         <CardAction>
           {generateResult && !previewErrorMessage && (
@@ -229,7 +284,7 @@ const ResultPanel: FC = () => {
                 type="button"
                 variant="outline"
               >
-                复制图片
+                {t("qr-code-tool:copyImage", "复制图片")}
               </Button>
               <Button
                 onClick={() => {
@@ -239,20 +294,23 @@ const ResultPanel: FC = () => {
                 type="button"
                 variant="outline"
               >
-                下载图片
+                {t("qr-code-tool:downloadImage", "下载图片")}
               </Button>
               <Button
                 onClick={() => {
                   void copyText(
                     generateResult.payload,
-                    "二维码原始内容已复制到剪贴板。",
+                    t(
+                      "qr-code-tool:theOriginal2DimensionalContentHasBeenCopied",
+                      "二维码原始内容已复制到剪贴板。",
+                    ),
                   );
                 }}
                 size="sm"
                 type="button"
                 variant="outline"
               >
-                复制原始内容
+                {t("qr-code-tool:copyOriginalContent", "复制原始内容")}
               </Button>
             </div>
           )}
@@ -265,14 +323,23 @@ const ResultPanel: FC = () => {
             {displayedGenerateError && (
               <ToolErrorState
                 message={displayedGenerateError}
-                title="暂时无法生成二维码"
+                title={t(
+                  "qr-code-tool:unableToGenerate2dCodeForTheTime",
+                  "暂时无法生成二维码",
+                )}
               />
             )}
 
             {!displayedGenerateError && !generateResult && (
               <ToolEmptyState
-                description="左侧补全内容配置后，二维码会自动生成在这里。"
-                title="还没有可预览的二维码"
+                description={t(
+                  "qr-code-tool:afterTheLeftHandContentConfigurationTheTwo",
+                  "左侧补全内容配置后，二维码会自动生成在这里。",
+                )}
+                title={t(
+                  "qr-code-tool:noTwoDimensionalCodeToPreview",
+                  "还没有可预览的二维码",
+                )}
               />
             )}
 
@@ -281,24 +348,39 @@ const ResultPanel: FC = () => {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <div className="font-medium">当前二维码</div>
+                      <div className="font-medium">
+                        {t("qr-code-tool:current2dCode", "当前二维码")}
+                      </div>
                       <Badge variant="secondary">
                         {getContentTypeLabel(config.contentType)}
                       </Badge>
                       <Badge variant="outline">
-                        容错 {config.errorCorrectionLevel}
+                        {t(
+                          "qr-code-tool:errorCorrection",
+                          "容错 {{errorCorrectionLevel}}",
+                          { errorCorrectionLevel: config.errorCorrectionLevel },
+                        )}
                       </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      内容长度 {generateResult.payloadLength}，复杂度{" "}
-                      {generateResult.estimatedComplexity}。
+                      {t(
+                        "qr-code-tool:payloadLengthComplexity",
+                        "内容长度 {{payloadLength}}，复杂度 {{estimatedComplexity}}。",
+                        {
+                          payloadLength: generateResult.payloadLength,
+                          estimatedComplexity:
+                            generateResult.estimatedComplexity,
+                        },
+                      )}
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-4 grid gap-4">
                   <div className="rounded-lg border bg-muted/20 p-4">
-                    <div className="text-sm font-medium">二维码预览</div>
+                    <div className="text-sm font-medium">
+                      {t("qr-code-tool:label2dPreview", "二维码预览")}
+                    </div>
                     <div
                       className={cn(
                         "mt-3 flex min-h-90 items-center justify-center rounded-2xl p-4",
@@ -311,8 +393,14 @@ const ResultPanel: FC = () => {
                     </div>
                     <p className="mt-3 text-xs text-muted-foreground">
                       {config.transparentBackground
-                        ? "当前预览使用棋盘格底板，方便观察透明背景效果。"
-                        : "当前预览与下载样式保持一致。"}
+                        ? t(
+                            "qr-code-tool:theCheckerboardShowsTransparentAreas",
+                            "当前预览使用棋盘格底板，方便观察透明背景效果。",
+                          )
+                        : t(
+                            "qr-code-tool:thePreviewMatchesTheDownloadedImage",
+                            "当前预览与下载样式保持一致。",
+                          )}
                     </p>
                   </div>
 
@@ -320,7 +408,9 @@ const ResultPanel: FC = () => {
                     {generateResult.warnings.length > 0 && (
                       <Alert className="max-w-md border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50">
                         <AlertTriangleIcon />
-                        <AlertTitle>可读性提示</AlertTitle>
+                        <AlertTitle>
+                          {t("qr-code-tool:readabilityTips", "可读性提示")}
+                        </AlertTitle>
                         <AlertDescription>
                           <ul>
                             {generateResult.warnings.map((warning) => (
@@ -332,7 +422,9 @@ const ResultPanel: FC = () => {
                     )}
 
                     <div className="rounded-lg border p-4">
-                      <div className="text-sm font-medium">结构化内容</div>
+                      <div className="text-sm font-medium">
+                        {t("qr-code-tool:structuredContent", "结构化内容")}
+                      </div>
                       <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
                         {generateResult.parsed.fields.map((field) => (
                           <div key={`${field.label}-${field.value}`}>
@@ -343,18 +435,28 @@ const ResultPanel: FC = () => {
                           </div>
                         ))}
                         <div>
-                          <div className="text-muted-foreground">图片格式</div>
+                          <div className="text-muted-foreground">
+                            {t("qr-code-tool:imageFormat", "图片格式")}
+                          </div>
                           <div>{config.downloadFormat.toUpperCase()}</div>
                         </div>
                         <div>
-                          <div className="text-muted-foreground">Logo 状态</div>
-                          <div>{logoState ? logoState.name : "未添加"}</div>
+                          <div className="text-muted-foreground">
+                            {t("qr-code-tool:logoStatus", "Logo 状态")}
+                          </div>
+                          <div>
+                            {logoState
+                              ? logoState.name
+                              : t("qr-code-tool:notAdded", "未添加")}
+                          </div>
                         </div>
                       </div>
                     </div>
 
                     <div className="rounded-lg border p-4">
-                      <div className="text-sm font-medium">原始编码内容</div>
+                      <div className="text-sm font-medium">
+                        {t("qr-code-tool:originalContent", "原始编码内容")}
+                      </div>
                       <Textarea
                         className="mt-3 min-h-40 font-mono text-xs"
                         readOnly
@@ -369,34 +471,56 @@ const ResultPanel: FC = () => {
         ) : (
           <>
             {parseError && (
-              <ToolErrorState message={parseError} title="二维码解析失败" />
+              <ToolErrorState
+                message={parseError}
+                title={t(
+                  "qr-code-tool:label2dDecodingFailed",
+                  "二维码解析失败",
+                )}
+              />
             )}
 
             {!parseResult && !parseLoading && !parseError && (
               <ToolEmptyState
-                description="左侧上传或粘贴二维码图片后，这里会展示识别出的内容。"
-                title="还没有解析结果"
+                description={t(
+                  "qr-code-tool:thisDisplaysTheRecognisedContentWhenTwoDimensional",
+                  "左侧上传或粘贴二维码图片后，这里会展示识别出的内容。",
+                )}
+                title={t("qr-code-tool:noScanResultYet", "还没有解析结果")}
               />
             )}
 
             {parseLoading && (
-              <ToolLoadingState message="正在读取图片并尝试识别二维码，请稍候。" />
+              <ToolLoadingState
+                message={t(
+                  "qr-code-tool:readingPicturesAndTryingToIdentifyTwoDimensional",
+                  "正在读取图片并尝试识别二维码，请稍候。",
+                )}
+              />
             )}
 
             {parseResult && (
               <>
                 <Alert>
-                  <AlertTitle>识别完成</AlertTitle>
+                  <AlertTitle>
+                    {t("qr-code-tool:scanComplete", "识别完成")}
+                  </AlertTitle>
                   <AlertDescription>
-                    已于 {formatScannedAt(parseResult.scannedAt)}{" "}
-                    完成解析，识别类型为 “{parseResult.parsed.title}”。
+                    {t(
+                      "qr-code-tool:scannedAtContentType",
+                      "已于 {{scannedAt}} 完成解析，识别类型为 “{{title}}”。",
+                      {
+                        scannedAt: formatScannedAt(parseResult.scannedAt, t),
+                        title: parseResult.parsed.title,
+                      },
+                    )}
                   </AlertDescription>
                 </Alert>
 
                 {parseResult.warnings.length > 0 && (
                   <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/40 dark:bg-amber-950/20">
                     <div className="font-medium text-amber-800 dark:text-amber-200">
-                      解析提示
+                      {t("qr-code-tool:scanningTips", "解析提示")}
                     </div>
                     <ul className="mt-2 space-y-1 text-xs text-amber-700 dark:text-amber-300">
                       {parseResult.warnings.map((warning) => (
@@ -408,10 +532,15 @@ const ResultPanel: FC = () => {
 
                 <div className="grid gap-4">
                   <div className="rounded-xl border p-4">
-                    <div className="text-sm font-medium">原图预览</div>
+                    <div className="text-sm font-medium">
+                      {t("qr-code-tool:originalImage", "原图预览")}
+                    </div>
                     <div className="mt-3 rounded-2xl border bg-muted/20 p-3">
                       <Image
-                        alt="二维码解析预览"
+                        alt={t(
+                          "qr-code-tool:label2DParsingPreview",
+                          "二维码解析预览",
+                        )}
                         className="w-full rounded-xl object-contain"
                         height={parseResult.height}
                         src={parseResult.imageDataUrl}
@@ -421,15 +550,21 @@ const ResultPanel: FC = () => {
                     </div>
                     <div className="mt-3 grid gap-2 text-sm">
                       <div>
-                        <div className="text-muted-foreground">文件名</div>
+                        <div className="text-muted-foreground">
+                          {t("qr-code-tool:fileName", "文件名")}
+                        </div>
                         <div className="break-all">{parseResult.imageName}</div>
                       </div>
                       <div>
-                        <div className="text-muted-foreground">图片大小</div>
+                        <div className="text-muted-foreground">
+                          {t("qr-code-tool:imageSize", "图片大小")}
+                        </div>
                         <div>{formatFileSize(parseResult.imageSize)}</div>
                       </div>
                       <div>
-                        <div className="text-muted-foreground">解析尺寸</div>
+                        <div className="text-muted-foreground">
+                          {t("qr-code-tool:imageDimensions", "解析尺寸")}
+                        </div>
                         <div>
                           {parseResult.width} × {parseResult.height}
                         </div>
@@ -457,14 +592,20 @@ const ResultPanel: FC = () => {
                           onClick={() => {
                             void copyText(
                               parseResult.rawValue,
-                              "二维码原始内容已复制到剪贴板。",
+                              t(
+                                "qr-code-tool:theOriginal2DimensionalContentHasBeenCopied",
+                                "二维码原始内容已复制到剪贴板。",
+                              ),
                             );
                           }}
                           size="sm"
                           type="button"
                           variant="outline"
                         >
-                          复制原始内容
+                          {t(
+                            "qr-code-tool:copyOriginalContent",
+                            "复制原始内容",
+                          )}
                         </Button>
                       </div>
 
@@ -503,7 +644,9 @@ const ResultPanel: FC = () => {
                     </div>
 
                     {/* <div className="rounded-xl border p-4"> */}
-                    <div className="text-sm font-medium">原始编码内容</div>
+                    <div className="text-sm font-medium">
+                      {t("qr-code-tool:originalContent", "原始编码内容")}
+                    </div>
                     <Textarea
                       className="mt-3 min-h-45 font-mono text-xs"
                       readOnly

@@ -1,5 +1,8 @@
 "use client";
 
+import { sourceT } from "@/lib/source-translation";
+import { useToolMessages } from "@/lib/use-tool-messages";
+import type { TFunction } from "i18next";
 import { Eye, EyeOff } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "lynote-ui/alert";
 import { Badge } from "lynote-ui/badge";
@@ -15,6 +18,7 @@ import {
 import { Switch } from "lynote-ui/switch";
 import { Textarea } from "lynote-ui/textarea";
 import type { FC } from "react";
+import { createKeyGeneratorMessages } from "../utils";
 
 import {
   ToolEmptyState,
@@ -22,11 +26,11 @@ import {
   ToolLoadingState,
 } from "@/components/ToolState";
 
+import { useT } from "next-i18next/client";
 import { useKeyGeneratorContext } from "../hooks/useKeyGeneratorContext";
-import { createMaskedValue } from "../utils";
 
-function formatGeneratedAt(timestamp: number) {
-  return new Intl.DateTimeFormat("zh-CN", {
+function formatGeneratedAt(timestamp: number, t: TFunction = sourceT) {
+  return new Intl.DateTimeFormat(t("common:languageCode", "zh-CN"), {
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
@@ -39,6 +43,8 @@ function formatGeneratedAt(timestamp: number) {
  * 密钥生成结果面板
  */
 const ResultPanel: FC = () => {
+  const { t } = useT();
+  const { createMaskedValue } = useToolMessages(createKeyGeneratorMessages, t);
   const {
     result,
     error,
@@ -52,14 +58,19 @@ const ResultPanel: FC = () => {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>生成结果</CardTitle>
+        <CardTitle>{t("key-generator:generateResults", "生成结果")}</CardTitle>
         <CardDescription>
-          默认隐藏敏感内容；需要查看时请手动开启显示。
+          {t(
+            "key-generator:hidesSensitiveContentByDefaultPleaseOpenThe",
+            "默认隐藏敏感内容；需要查看时请手动开启显示。",
+          )}
         </CardDescription>
 
         <CardAction>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground">显示敏感内容</span>
+            <span className="text-xs text-muted-foreground">
+              {t("key-generator:showSensitiveContent", "显示敏感内容")}
+            </span>
             <Switch
               checked={showSensitiveData}
               onCheckedChange={toggleSensitiveData}
@@ -69,26 +80,50 @@ const ResultPanel: FC = () => {
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {error && <ToolErrorState message={error} title="生成失败" />}
+        {error && (
+          <ToolErrorState
+            message={error}
+            title={t("key-generator:generatingFailed", "生成失败")}
+          />
+        )}
 
         {!result && !loading && !error && (
           <ToolEmptyState
-            description="左侧确认配置后点击“生成”，结果只会保留在当前页面会话中。"
-            title="还没有生成结果"
+            description={t(
+              "key-generator:clickGeneratesAfterTheLeftConfirmationConfigurationAnd",
+              "左侧确认配置后点击“生成”，结果只会保留在当前页面会话中。",
+            )}
+            title={t("key-generator:noResultsYet", "还没有生成结果")}
           />
         )}
 
         {loading && (
-          <ToolLoadingState message="正在调用浏览器的 Web Crypto API 生成密钥，请稍候。" />
+          <ToolLoadingState
+            message={t(
+              "key-generator:callingTheWebCryptoApiBrowserToGenerate",
+              "正在调用浏览器的 Web Crypto API 生成密钥，请稍候。",
+            )}
+          />
         )}
 
         {result && (
           <>
             <Alert>
-              <AlertTitle>当前结果不会自动保存</AlertTitle>
+              <AlertTitle>
+                {t(
+                  "key-generator:currentResultWillNotBeSavedAutomatically",
+                  "当前结果不会自动保存",
+                )}
+              </AlertTitle>
               <AlertDescription>
-                {result.summary}。生成时间{" "}
-                {formatGeneratedAt(result.generatedAt)}。
+                {t(
+                  "key-generator:generatedAt",
+                  "{{summary}}。生成时间 {{generatedAt}}。",
+                  {
+                    summary: result.summary,
+                    generatedAt: formatGeneratedAt(result.generatedAt, t),
+                  },
+                )}
               </AlertDescription>
             </Alert>
 
@@ -110,7 +145,9 @@ const ResultPanel: FC = () => {
                         <Badge
                           variant={output.sensitive ? "secondary" : "outline"}
                         >
-                          {output.sensitive ? "敏感内容" : "可公开内容"}
+                          {output.sensitive
+                            ? t("key-generator:sensitiveContent", "敏感内容")
+                            : t("key-generator:publicContent", "可公开内容")}
                         </Badge>
                       </div>
                       <p className="text-sm text-muted-foreground">
@@ -126,7 +163,7 @@ const ResultPanel: FC = () => {
                         size="sm"
                         variant="outline"
                       >
-                        复制
+                        {t("key-generator:copy", "复制")}
                       </Button>
                       <Button
                         onClick={() => {
@@ -135,7 +172,7 @@ const ResultPanel: FC = () => {
                         size="sm"
                         variant="outline"
                       >
-                        下载
+                        {t("key-generator:download", "下载")}
                       </Button>
                     </div>
                   </div>
@@ -155,8 +192,14 @@ const ResultPanel: FC = () => {
                       )}
                       <span>
                         {showSensitiveData
-                          ? "当前已显示敏感内容，请注意周围环境与录屏。"
-                          : "当前为隐藏状态，复制和下载仍会使用原始结果。"}
+                          ? t(
+                              "key-generator:sensitivityIsCurrentlyShownAndAttentionIsPaid",
+                              "当前已显示敏感内容，请注意周围环境与录屏。",
+                            )
+                          : t(
+                              "key-generator:theOriginalResultIsStillUsedForCopying",
+                              "当前为隐藏状态，复制和下载仍会使用原始结果。",
+                            )}
                       </span>
                     </div>
                   )}

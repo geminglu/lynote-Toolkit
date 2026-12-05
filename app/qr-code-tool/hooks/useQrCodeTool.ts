@@ -1,28 +1,34 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { toast } from "lynote-ui/sonner";
+import { useT } from "next-i18next/client";
 import type { ClipboardEvent } from "react";
 import { useCallback, useMemo, useState } from "react";
+import { createQrCodeToolMessages } from "../utils";
 
 import { useRequestVersion } from "@/lib/use-request-version";
 
 import type { QrCodeToolConfig, QrLogoState, QrParseResult } from "../type";
 import {
-  DEFAULT_QR_CODE_TOOL_CONFIG,
   MAX_LOGO_FILE_SIZE,
   createImageMimeType,
   extractImageFileFromClipboard,
   formatFileSize,
-  generateQrResult,
   getExampleValue,
-  parseQrFromFile,
-  readFileAsDataUrl,
 } from "../utils";
 
 /**
  * 二维码工具的主状态与交互逻辑。
  */
 function useQrCodeTool() {
+  const { t } = useT();
+  const {
+    DEFAULT_QR_CODE_TOOL_CONFIG,
+    generateQrResult,
+    parseQrFromFile,
+    readFileAsDataUrl,
+  } = useToolMessages(createQrCodeToolMessages, t);
   const [config, setConfig] = useState<QrCodeToolConfig>(
     DEFAULT_QR_CODE_TOOL_CONFIG,
   );
@@ -52,10 +58,13 @@ function useQrCodeTool() {
         error:
           error instanceof Error
             ? error.message
-            : "二维码内容生成失败，请检查输入。",
+            : t(
+                "qr-code-tool:twoDimensionalContentGenerationFailedCheckTheInput",
+                "二维码内容生成失败，请检查输入。",
+              ),
       };
     }
-  }, [config, logoState]);
+  }, [config, generateQrResult, logoState, t]);
 
   const invalidateParse = useCallback(() => {
     parseRequestVersion.invalidate();
@@ -134,8 +143,19 @@ function useQrCodeTool() {
       }
     });
 
-    toast.success("已填充当前内容类型的示例配置。");
-  }, []);
+    toast.success(
+      t(
+        "qr-code-tool:isFilledInAsAnExampleConfigurationOf",
+        "已填充当前内容类型的示例配置。",
+      ),
+    );
+  }, [
+    DEFAULT_QR_CODE_TOOL_CONFIG.emailBody,
+    DEFAULT_QR_CODE_TOOL_CONFIG.emailSubject,
+    DEFAULT_QR_CODE_TOOL_CONFIG.phoneNumber,
+    DEFAULT_QR_CODE_TOOL_CONFIG.smsNumber,
+    t,
+  ]);
 
   const resetToDefaults = useCallback(() => {
     invalidateParse();
@@ -144,8 +164,13 @@ function useQrCodeTool() {
     setLogoState(null);
     setParseResult(null);
     setParseError("");
-    toast.success("已恢复二维码工具默认配置。");
-  }, [invalidateParse, logoRequestVersion]);
+    toast.success(
+      t(
+        "qr-code-tool:theDefaultConfigurationOfThe2DTool",
+        "已恢复二维码工具默认配置。",
+      ),
+    );
+  }, [DEFAULT_QR_CODE_TOOL_CONFIG, invalidateParse, logoRequestVersion, t]);
 
   const setLogoFile = useCallback(
     async (file: File | null) => {
@@ -157,7 +182,11 @@ function useQrCodeTool() {
       }
 
       if (file.size > MAX_LOGO_FILE_SIZE) {
-        const message = `Logo 图片请控制在 ${formatFileSize(MAX_LOGO_FILE_SIZE)} 以内。`;
+        const message = t(
+          "qr-code-tool:logoImagesMustBeAtMost",
+          "Logo 图片请控制在 {{value0}} 以内。",
+          { value0: formatFileSize(MAX_LOGO_FILE_SIZE) },
+        );
 
         toast.error(message);
         return;
@@ -175,18 +204,25 @@ function useQrCodeTool() {
           size: file.size,
           dataUrl,
         });
-        toast.success("Logo 图片已导入，二维码预览会自动刷新。");
+        toast.success(
+          t(
+            "qr-code-tool:logoImagesHaveBeenImportedAndThe2",
+            "Logo 图片已导入，二维码预览会自动刷新。",
+          ),
+        );
       } catch (error) {
         if (!logoRequestVersion.isCurrent(version)) {
           return;
         }
 
         toast.error(
-          error instanceof Error ? error.message : "Logo 图片读取失败。",
+          error instanceof Error
+            ? error.message
+            : t("qr-code-tool:logoImageReadingFailed", "Logo 图片读取失败。"),
         );
       }
     },
-    [logoRequestVersion],
+    [logoRequestVersion, readFileAsDataUrl, t],
   );
 
   const clearLogo = useCallback(() => {
@@ -218,7 +254,12 @@ function useQrCodeTool() {
           mode: "parse",
         }));
         setParseResult(nextResult);
-        toast.success("二维码解析成功。");
+        toast.success(
+          t(
+            "qr-code-tool:twoDimensionalDecodingSuccessful",
+            "二维码解析成功。",
+          ),
+        );
       } catch (error) {
         if (!parseRequestVersion.isCurrent(version)) {
           return;
@@ -227,7 +268,10 @@ function useQrCodeTool() {
         const message =
           error instanceof Error
             ? error.message
-            : "二维码解析失败，请稍后重试。";
+            : t(
+                "qr-code-tool:label2DDecodingFailedPleaseTryAgainLater",
+                "二维码解析失败，请稍后重试。",
+              );
 
         setParseResult(null);
         setParseError(message);
@@ -238,7 +282,7 @@ function useQrCodeTool() {
         }
       }
     },
-    [parseRequestVersion],
+    [parseQrFromFile, parseRequestVersion, t],
   );
 
   const parseClipboard = useCallback(
@@ -246,13 +290,18 @@ function useQrCodeTool() {
       const file = await extractImageFileFromClipboard(event);
 
       if (!file) {
-        toast.message("剪贴板里没有检测到图片，请先复制二维码截图。");
+        toast.message(
+          t(
+            "qr-code-tool:noPicturesHaveBeenDetectedInTheClipboard",
+            "剪贴板里没有检测到图片，请先复制二维码截图。",
+          ),
+        );
         return;
       }
 
       await parseFile(file);
     },
-    [parseFile],
+    [parseFile, t],
   );
 
   const clearParseResult = useCallback(() => {

@@ -1,19 +1,17 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { toast } from "lynote-ui/sonner";
+import { useT } from "next-i18next/client";
 import { useCallback, useMemo, useState } from "react";
+import { createColorConverterMessages } from "../utils";
 
 import type { ColorFormatMode } from "../type";
 import {
   COLOR_FORMAT_SEQUENCE,
-  createFormatCardData,
   DEFAULT_COLOR,
   formatColorByMode,
-  getModeErrorMessage,
-  getPrimaryPreviewValue,
-  parseColorByMode,
   toInternalRgbColor,
-  updateColorChannel,
 } from "../utils";
 
 function createDraftValues(color: ReturnType<typeof toInternalRgbColor>) {
@@ -26,6 +24,16 @@ function createDraftValues(color: ReturnType<typeof toInternalRgbColor>) {
  * 颜色转换工具的核心状态与交互逻辑。
  */
 function useColorConverter() {
+  const { t } = useT();
+  const {
+    createFormatCardData,
+    formatColorByMode,
+    getModeErrorMessage,
+    getPrimaryPreviewValue,
+    parseColorByMode,
+    toInternalRgbColor,
+    updateColorChannel,
+  } = useToolMessages(createColorConverterMessages, t);
   const [state, setState] = useState(() => {
     const initialColor = toInternalRgbColor(DEFAULT_COLOR);
 
@@ -87,7 +95,7 @@ function useColorConverter() {
       clearModeError(mode);
       return true;
     },
-    [clearModeError],
+    [clearModeError, getModeErrorMessage, parseColorByMode],
   );
 
   const updateModeChannel = useCallback(
@@ -107,7 +115,7 @@ function useColorConverter() {
       });
       clearModeError(mode);
     },
-    [clearModeError],
+    [clearModeError, updateColorChannel],
   );
 
   const updatePickerHex = useCallback(
@@ -131,7 +139,7 @@ function useColorConverter() {
       });
       clearModeError("hex");
     },
-    [clearModeError],
+    [clearModeError, parseColorByMode],
   );
 
   const updatePickerAlpha = useCallback((value: number) => {
@@ -153,9 +161,15 @@ function useColorConverter() {
       const value = formatColorByMode(mode, color);
 
       await navigator.clipboard.writeText(value);
-      toast.success(`${value} 已复制到剪贴板。`);
+      toast.success(
+        t(
+          "color-converter:copiedToTheClipboard",
+          "{{value0}} 已复制到剪贴板。",
+          { value0: value },
+        ),
+      );
     },
-    [color],
+    [color, formatColorByMode, t],
   );
 
   const resetToDefault = useCallback(() => {
@@ -166,11 +180,22 @@ function useColorConverter() {
       draftValues: createDraftValues(nextColor),
     });
     setErrors({});
-    toast.success("颜色已恢复为默认值。");
-  }, []);
+    toast.success(
+      t(
+        "color-converter:coloursHaveBeenRestoredToTheDefaultValue",
+        "颜色已恢复为默认值。",
+      ),
+    );
+  }, [t, toInternalRgbColor]);
 
-  const cardData = useMemo(() => createFormatCardData(color), [color]);
-  const previewValue = useMemo(() => getPrimaryPreviewValue(color), [color]);
+  const cardData = useMemo(
+    () => createFormatCardData(color),
+    [color, createFormatCardData],
+  );
+  const previewValue = useMemo(
+    () => getPrimaryPreviewValue(color),
+    [color, getPrimaryPreviewValue],
+  );
 
   const value = useMemo(
     () => ({
@@ -195,6 +220,7 @@ function useColorConverter() {
       copyModeValue,
       draftValues,
       errors,
+      formatColorByMode,
       previewValue,
       resetToDefault,
       updateDraftValue,

@@ -1,3 +1,6 @@
+import { sourceT } from "@/lib/source-translation";
+import type { TFunction } from "i18next";
+
 import { cn } from "@/lib/utils";
 import { Button } from "lynote-ui/button";
 import {
@@ -11,12 +14,13 @@ import {
 import { Empty, EmptyHeader, EmptyTitle } from "lynote-ui/empty";
 import { ScrollArea } from "lynote-ui/scroll-area";
 import { useSidebar } from "lynote-ui/sidebar";
+import { useT } from "next-i18next/client";
 import { useMemo, useState, type FC } from "react";
 
 import { useJsonFormattingContext } from "../hooks/useJsonFormattingContext";
 
-function formatUpdateTime(timestamp: number) {
-  return new Intl.DateTimeFormat("zh-CN", {
+function formatUpdateTime(timestamp: number, t: TFunction = sourceT) {
+  return new Intl.DateTimeFormat(t("common:languageCode", "zh-CN"), {
     hour: "2-digit",
     minute: "2-digit",
     month: "2-digit",
@@ -25,6 +29,7 @@ function formatUpdateTime(timestamp: number) {
 }
 
 const HistorySidebarContent: FC = () => {
+  const { t } = useT();
   const {
     activeRecordId,
     createDraft,
@@ -62,15 +67,24 @@ const HistorySidebarContent: FC = () => {
           }}
           size="sm"
         >
-          {collapsed ? "新" : "新建草稿"}
+          {collapsed
+            ? t("json-formatting:new", "新")
+            : t("json-formatting:newDraft", "新建草稿")}
         </Button>
       </div>
 
       <div className="px-3 pt-3 pb-2">
         <div className="text-xs text-muted-foreground">
           {collapsed
-            ? `记 ${records.length}${hasMoreRecords ? "+" : ""}`
-            : `历史记录 ${records.length}${hasMoreRecords ? "+" : ""} 条`}
+            ? t("json-formatting:history", "记 {{value0}}{{value1}}", {
+                value0: records.length,
+                value1: hasMoreRecords ? "+" : "",
+              })
+            : t(
+                "json-formatting:historyRecords",
+                "历史记录 {{value0}}{{value1}} 条",
+                { value0: records.length, value1: hasMoreRecords ? "+" : "" },
+              )}
         </div>
       </div>
 
@@ -79,7 +93,9 @@ const HistorySidebarContent: FC = () => {
           {!loading && records.length === 0 && (
             <Empty className="border-none p-4">
               <EmptyHeader>
-                <EmptyTitle className="text-sm">暂无历史记录</EmptyTitle>
+                <EmptyTitle className="text-sm">
+                  {t("json-formatting:noHistoricalRecordYet", "暂无历史记录")}
+                </EmptyTitle>
               </EmptyHeader>
             </Empty>
           )}
@@ -116,7 +132,7 @@ const HistorySidebarContent: FC = () => {
                         {record.title}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        {formatUpdateTime(record.updatedAt)}
+                        {formatUpdateTime(record.updatedAt, t)}
                       </div>
                     </div>
                   )}
@@ -131,7 +147,7 @@ const HistorySidebarContent: FC = () => {
                   type="button"
                   variant="destructive"
                 >
-                  删除
+                  {t("json-formatting:delete", "删除")}
                 </Button>
               </div>
             );
@@ -147,7 +163,11 @@ const HistorySidebarContent: FC = () => {
               type="button"
               variant="outline"
             >
-              {collapsed ? "…" : loadingMore ? "加载中…" : "加载更多"}
+              {collapsed
+                ? "…"
+                : loadingMore
+                  ? t("json-formatting:loading", "加载中…")
+                  : t("json-formatting:loadMore", "加载更多")}
             </Button>
           )}
         </div>
@@ -163,11 +183,20 @@ const HistorySidebarContent: FC = () => {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>删除历史记录</DialogTitle>
+            <DialogTitle>
+              {t("json-formatting:deleteHistory", "删除历史记录")}
+            </DialogTitle>
             <DialogDescription>
               {currentDeletingRecord
-                ? `确定删除“${currentDeletingRecord.title}”吗？该操作会移除本地保存的数据。`
-                : "确定删除当前历史记录吗？"}
+                ? t(
+                    "json-formatting:deleteFromLocalHistory",
+                    "确定删除“{{value0}}”吗？该操作会移除本地保存的数据。",
+                    { value0: currentDeletingRecord.title },
+                  )
+                : t(
+                    "json-formatting:areYouSureYouWantToDeleteThe",
+                    "确定删除当前历史记录吗？",
+                  )}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -177,7 +206,7 @@ const HistorySidebarContent: FC = () => {
               }}
               variant="outline"
             >
-              取消
+              {t("json-formatting:cancel", "取消")}
             </Button>
             <Button
               onClick={() => {
@@ -190,7 +219,7 @@ const HistorySidebarContent: FC = () => {
               }}
               variant="destructive"
             >
-              删除
+              {t("json-formatting:delete", "删除")}
             </Button>
           </DialogFooter>
         </DialogContent>

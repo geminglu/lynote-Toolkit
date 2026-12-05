@@ -1,4 +1,6 @@
+import { sourceT } from "@/lib/source-translation";
 import { XMLBuilder, XMLParser, XMLValidator } from "fast-xml-parser";
+import type { TFunction } from "i18next";
 import YAML, { parseDocument, visit, type ScalarTag } from "yaml";
 
 import { createIdentifier, createUniqueIdentifier } from "@/lib/identifiers";
@@ -294,74 +296,6 @@ function createXmlBuilder(xmlOptions: XmlOptions, pretty: boolean) {
   });
 }
 
-function nativeValueToLossless(
-  value: unknown,
-  ancestors = new Set<object>(),
-): LosslessJsonValue {
-  if (value === null || typeof value === "undefined") {
-    return { kind: "null" };
-  }
-  if (typeof value === "string") {
-    return { kind: "string", value };
-  }
-  if (typeof value === "boolean") {
-    return { kind: "boolean", value };
-  }
-  if (value instanceof RawYamlNumber) {
-    return {
-      kind: "number",
-      rawValue: value.jsonValue,
-      sourceValue: value.rawValue,
-    };
-  }
-  if (typeof value === "bigint" || typeof value === "number") {
-    return { kind: "number", rawValue: String(value) };
-  }
-  if (value instanceof Date) {
-    return { kind: "string", value: value.toISOString() };
-  }
-
-  if (typeof value !== "object") {
-    return { kind: "string", value: String(value) };
-  }
-  if (ancestors.has(value)) {
-    throw new Error("数据包含循环引用，无法转换为树形结构");
-  }
-
-  const nextAncestors = new Set(ancestors).add(value);
-  if (Array.isArray(value)) {
-    return {
-      kind: "array",
-      items: value.map((item) => nativeValueToLossless(item, nextAncestors)),
-    };
-  }
-  if (value instanceof Map) {
-    return {
-      kind: "object",
-      entries: Array.from(value.entries(), ([key, nestedValue]) => [
-        String(key),
-        nativeValueToLossless(nestedValue, nextAncestors),
-      ]),
-    };
-  }
-  if (value instanceof Set) {
-    return {
-      kind: "array",
-      items: Array.from(value, (item) =>
-        nativeValueToLossless(item, nextAncestors),
-      ),
-    };
-  }
-
-  return {
-    kind: "object",
-    entries: Object.entries(value).map(([key, nestedValue]) => [
-      key,
-      nativeValueToLossless(nestedValue, nextAncestors),
-    ]),
-  };
-}
-
 function normalizeYamlNumber(rawValue: string, value: number | bigint) {
   if (typeof value === "bigint") {
     return String(value);
@@ -376,155 +310,6 @@ function normalizeYamlNumber(rawValue: string, value: number | bigint) {
       `${sign}${integerPart.replace(/^0+(?=\d)/, "")}`,
   );
   return normalized;
-}
-
-function parseYamlText(value: string) {
-  const document = parseDocument(value, {
-    intAsBigInt: true,
-    keepSourceTokens: true,
-  });
-
-  if (document.errors.length > 0) {
-    throw document.errors[0];
-  }
-
-  visit(document, {
-    Scalar(_key, node) {
-      if (typeof node.value !== "number" && typeof node.value !== "bigint") {
-        return;
-      }
-
-      const sourceValue = node.source ?? String(node.value);
-      node.value = new RawYamlNumber(
-        sourceValue,
-        normalizeYamlNumber(sourceValue, node.value),
-      );
-    },
-  });
-
-  return nativeValueToLossless(
-    document.toJS({ mapAsMap: true, maxAliasCount: 100 }),
-  );
-}
-
-function assertValidXml(value: string) {
-  const validateResult = XMLValidator.validate(value);
-
-  if (validateResult !== true) {
-    const errorMessage =
-      typeof validateResult === "object" && "err" in validateResult
-        ? `${validateResult.err.msg} (line ${validateResult.err.line})`
-        : "XML 解析失败";
-    throw new Error(errorMessage);
-  }
-}
-
-function parseXmlText(value: string, xmlOptions: XmlOptions) {
-  assertValidXml(value);
-  return nativeValueToLossless(createXmlParser(xmlOptions).parse(value));
-}
-
-function formatXmlDocument(value: string) {
-  assertValidXml(value);
-  const document = value.trim();
-  // DTD 内部子集也可包含标记，保留整个文档避免改写声明。
-  if (document.includes("<!DOCTYPE")) {
-    return document;
-  }
-
-  const lines: string[] = [];
-  const elements: {
-    start: number;
-    line: number;
-    hasText: boolean;
-    hasMarkup: boolean;
-  }[] = [];
-  let rootCount = 0;
-  // 保留经验证的原始标记，避免重建文档时改写实体、属性和处理指令。
-  const tokens =
-    /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<\/?(?:[^<>"']|"[^"]*"|'[^']*')+>|[^<]+/g;
-  for (const { 0: token, index } of document.matchAll(tokens)) {
-    const parent = elements.at(-1);
-    if (
-      /^<\?xml(?:\s|\?>)/i.test(token) &&
-      (index !== 0 || !token.startsWith("<?xml"))
-    ) {
-      throw new Error("XML 声明必须位于文档开头");
-    }
-    if (!token.startsWith("<") || token.startsWith("<![CDATA[")) {
-      if (parent && token.trim()) {
-        parent.hasText = true;
-      }
-      continue;
-    }
-
-    if (token.startsWith("</") && parent) {
-      elements.pop();
-      const indent = "  ".repeat(elements.length);
-      if (parent.hasText || !parent.hasMarkup) {
-        // 混合内容插入换行会改变文本，直接保留整个元素的原始片段。
-        lines.length = parent.line;
-        lines.push(indent + document.slice(parent.start, index + token.length));
-      } else {
-        lines.push(indent + token);
-      }
-      continue;
-    }
-
-    if (parent) {
-      parent.hasMarkup = true;
-    }
-    const indent = "  ".repeat(elements.length);
-    if (!token.startsWith("<!") && !token.startsWith("<?")) {
-      if (!parent) {
-        rootCount++;
-      }
-      if (!token.endsWith("/>")) {
-        elements.push({
-          start: index,
-          line: lines.length,
-          hasText: false,
-          hasMarkup: false,
-        });
-      }
-    }
-    lines.push(indent + token);
-  }
-
-  if (rootCount !== 1) {
-    throw new Error("XML 文档必须有且只有一个根元素");
-  }
-
-  return /\bxml:space\s*=/.test(document) ? document : lines.join("\n");
-}
-
-function toDataValue(
-  format: DataFormat,
-  value: string,
-  xmlOptions: XmlOptions,
-) {
-  switch (format) {
-    case "json":
-      return parseLosslessJson(value);
-    case "yaml":
-      return parseYamlText(value);
-    case "xml":
-      return parseXmlText(value, xmlOptions);
-  }
-}
-
-function assertJsonCompatibleNumbers(value: LosslessJsonValue) {
-  if (value.kind === "number" && !JSON_NUMBER_PATTERN.test(value.rawValue)) {
-    throw new Error(`数字 ${value.rawValue} 无法表示为标准 JSON`);
-  }
-  if (value.kind === "array") {
-    value.items.forEach(assertJsonCompatibleNumbers);
-  }
-  if (value.kind === "object") {
-    value.entries.forEach(([, nestedValue]) =>
-      assertJsonCompatibleNumbers(nestedValue),
-    );
-  }
 }
 
 function losslessValueToYaml(value: LosslessJsonValue): unknown {
@@ -594,50 +379,6 @@ function wrapXmlRoot(value: LosslessJsonValue, rootName: string) {
   } satisfies LosslessJsonValue;
 }
 
-function buildXmlOutput(
-  value: LosslessJsonValue,
-  rootName: string,
-  xmlOptions: XmlOptions,
-  pretty: boolean,
-) {
-  const output = createXmlBuilder(xmlOptions, pretty).build(
-    losslessValueToXml(wrapXmlRoot(value, rootName)),
-  );
-  const validationResult = XMLValidator.validate(output);
-
-  if (validationResult !== true) {
-    const detail =
-      typeof validationResult === "object" && "err" in validationResult
-        ? validationResult.err.msg
-        : "标签名称不合法";
-    throw new Error(`无法生成有效 XML：${detail}`);
-  }
-
-  return output;
-}
-
-function buildDataOutput(
-  value: LosslessJsonValue,
-  format: DataFormat,
-  rootName: string,
-  xmlOptions: XmlOptions,
-  pretty = true,
-) {
-  switch (format) {
-    case "json":
-      assertJsonCompatibleNumbers(value);
-      return serializeLosslessJson(value, pretty ? 2 : 0);
-    case "yaml":
-      return YAML.stringify(losslessValueToYaml(value), {
-        customTags: [RAW_YAML_NUMBER_TAG],
-        indent: 2,
-        lineWidth: 0,
-      });
-    case "xml":
-      return buildXmlOutput(value, rootName, xmlOptions, pretty);
-  }
-}
-
 function getSchemaSignature(schema: SchemaNode) {
   return JSON.stringify(schema);
 }
@@ -648,120 +389,6 @@ function uniqueVariants(variants: SchemaNode[]) {
     variantsBySignature.set(getSchemaSignature(variant), variant);
   });
   return [...variantsBySignature.values()];
-}
-
-function mergeSchema(
-  first: SchemaNode,
-  second: SchemaNode,
-  numericTarget?: NumericTarget,
-): SchemaNode {
-  if (getSchemaSignature(first) === getSchemaSignature(second)) {
-    return first;
-  }
-  if (numericTarget && first.kind === "number" && second.kind === "number") {
-    return {
-      kind: "number",
-      unsafeInteger: first.unsafeInteger || second.unsafeInteger,
-      decimal: first.decimal || second.decimal,
-    };
-  }
-  if (first.kind === "array" && second.kind === "array") {
-    return {
-      kind: "array",
-      items: mergeSchema(first.items, second.items, numericTarget),
-    };
-  }
-  if (first.kind === "object" && second.kind === "object") {
-    const firstProperties = new Map(
-      first.properties.map((property) => [property.name, property]),
-    );
-    const secondProperties = new Map(
-      second.properties.map((property) => [property.name, property]),
-    );
-    const propertyNames = new Set([
-      ...firstProperties.keys(),
-      ...secondProperties.keys(),
-    ]);
-
-    return {
-      kind: "object",
-      properties: Array.from(propertyNames, (name) => {
-        const firstProperty = firstProperties.get(name);
-        const secondProperty = secondProperties.get(name);
-        if (firstProperty && secondProperty) {
-          return {
-            name,
-            optional: firstProperty.optional || secondProperty.optional,
-            schema: mergeSchema(
-              firstProperty.schema,
-              secondProperty.schema,
-              numericTarget,
-            ),
-          };
-        }
-
-        const property = firstProperty ?? secondProperty;
-        if (!property) {
-          throw new Error("结构属性合并失败");
-        }
-        return { ...property, optional: true };
-      }),
-    };
-  }
-
-  return {
-    kind: "union",
-    variants: uniqueVariants([
-      ...(first.kind === "union" ? first.variants : [first]),
-      ...(second.kind === "union" ? second.variants : [second]),
-    ]),
-  };
-}
-
-function inferSchema(
-  value: LosslessJsonValue,
-  numericTarget?: NumericTarget,
-): SchemaNode {
-  switch (value.kind) {
-    case "null":
-      return { kind: "null" };
-    case "boolean":
-      return { kind: "boolean" };
-    case "string":
-      return { kind: "string" };
-    case "number":
-      return {
-        kind: "number",
-        unsafeInteger: isUnsafeLosslessInteger(value.rawValue),
-        decimal:
-          numericTarget === "java" && /[.eE]/.test(value.rawValue)
-            ? true
-            : undefined,
-      };
-    case "array":
-      return {
-        kind: "array",
-        items:
-          value.items.length === 0
-            ? { kind: "unknown" }
-            : value.items
-                .map((item) => inferSchema(item, numericTarget))
-                .reduce((previous, current) =>
-                  mergeSchema(previous, current, numericTarget),
-                ),
-      };
-    case "object": {
-      const properties = new Map<string, SchemaProperty>();
-      value.entries.forEach(([name, nestedValue]) => {
-        properties.set(name, {
-          name,
-          optional: false,
-          schema: inferSchema(nestedValue, numericTarget),
-        });
-      });
-      return { kind: "object", properties: [...properties.values()] };
-    }
-  }
 }
 
 function containsUnsafeInteger(node: SchemaNode): boolean {
@@ -833,24 +460,6 @@ function getTsTypeText(node: SchemaNode, indentLevel: number): string {
   }
 }
 
-function generateTypeScript(
-  value: LosslessJsonValue,
-  rootName: string,
-  codeGenOptions: CodeGenOptions,
-) {
-  const schema = inferSchema(value);
-  const safeName = createTypeName(rootName || DEFAULT_ROOT_NAME);
-  const declaration =
-    schema.kind === "object" &&
-    codeGenOptions.typescript.declarationStyle === "interface"
-      ? `export interface ${safeName} ${getTsTypeText(schema, 0)}`
-      : `export type ${safeName} = ${getTsTypeText(schema, 0)};`;
-
-  return containsUnsafeInteger(schema)
-    ? `// 超出安全整数范围的数字按字符串承载，请使用无损 JSON 解析器。\n${declaration}`
-    : declaration;
-}
-
 function getZodTypeText(node: SchemaNode, indentLevel: number): string {
   const indent = "  ".repeat(indentLevel);
   const nextIndent = "  ".repeat(indentLevel + 1);
@@ -886,31 +495,6 @@ function getZodTypeText(node: SchemaNode, indentLevel: number): string {
         : `z.object({\n${lines.join("\n")}\n${indent}})`;
     }
   }
-}
-
-function generateZod(
-  value: LosslessJsonValue,
-  rootName: string,
-  codeGenOptions: CodeGenOptions,
-) {
-  const safeName = createTypeName(rootName || DEFAULT_ROOT_NAME);
-  const schema = inferSchema(value);
-  const lines = ['import { z } from "zod";', ""];
-
-  if (containsUnsafeInteger(schema)) {
-    lines.push(
-      "// 超出安全整数范围的数字按字符串承载，请使用无损 JSON 解析器。",
-    );
-  }
-  lines.push(`export const ${safeName}Schema = ${getZodTypeText(schema, 0)};`);
-  if (codeGenOptions.zod.includeInferType) {
-    lines.push(
-      "",
-      `export type ${safeName} = z.infer<typeof ${safeName}Schema>;`,
-    );
-  }
-
-  return lines.join("\n");
 }
 
 function createSourceKeyComment(
@@ -1001,148 +585,6 @@ function createJavaClass(
   return `${indent}${isRoot ? "public class" : "public static class"} ${className} {\n${body}\n${indent}}`;
 }
 
-function generateJava(value: LosslessJsonValue, rootName: string) {
-  const inferredSchema = inferSchema(value, "java");
-  const rootSchema: Extract<SchemaNode, { kind: "object" }> =
-    inferredSchema.kind === "object"
-      ? inferredSchema
-      : {
-          kind: "object",
-          properties: [
-            { name: "value", optional: false, schema: inferredSchema },
-          ],
-        };
-  const rootClassName = createIdentifier(rootName || DEFAULT_ROOT_NAME, {
-    case: "pascal",
-    fallback: DEFAULT_ROOT_NAME,
-    reservedWords: new Set([
-      "BigDecimal",
-      "BigInteger",
-      "Boolean",
-      "Double",
-      "List",
-      "Object",
-      "String",
-    ]),
-  });
-  const context: JavaGenerationContext = {
-    classNames: new Set([rootClassName]),
-    imports: new Set(),
-  };
-  const rootClass = createJavaClass(
-    rootSchema,
-    rootClassName,
-    context,
-    0,
-    true,
-  );
-  const imports = [...context.imports].sort().join("\n");
-
-  return imports ? `${imports}\n\n${rootClass}` : rootClass;
-}
-
-function getGoType(
-  node: SchemaNode,
-  suggestedName: string,
-  context: GoGenerationContext,
-  codeGenOptions: CodeGenOptions,
-): string {
-  switch (node.kind) {
-    case "string":
-      return "string";
-    case "number":
-      if (node.unsafeInteger) {
-        context.imports.add('import "encoding/json"');
-        return "json.Number";
-      }
-      return "float64";
-    case "boolean":
-      return "bool";
-    case "array":
-      return `[]${getGoType(node.items, `${suggestedName}Item`, context, codeGenOptions)}`;
-    case "object": {
-      const typeName = createUniqueIdentifier(
-        suggestedName,
-        context.typeNames,
-        { case: "pascal", fallback: "NestedModel" },
-      );
-      context.blocks.push(
-        createGoStruct(node, typeName, context, codeGenOptions),
-      );
-      return typeName;
-    }
-    default:
-      return "interface{}";
-  }
-}
-
-function createGoTag(name: string, optional: boolean) {
-  // encoding/json 只接受字母、十进制数字及指定标点作为标签名。
-  if (!/^[\p{L}\p{Nd}!#$%&()*+./:;<=>?@\[\]^_{|}~ -]+$/u.test(name)) {
-    throw new Error(`Go JSON 标签无法保留键名 ${JSON.stringify(name)}`);
-  }
-  // 单独的 "-" 表示忽略字段，空选项可保留同名 JSON 键。
-  const suffix = optional ? ",omitempty" : name === "-" ? "," : "";
-  return `\`json:${JSON.stringify(name + suffix)}\``;
-}
-
-function createGoStruct(
-  node: Extract<SchemaNode, { kind: "object" }>,
-  structName: string,
-  context: GoGenerationContext,
-  codeGenOptions: CodeGenOptions,
-) {
-  const fieldNames = new Set<string>();
-  const fields = node.properties.map((property) => {
-    const fieldName = createUniqueIdentifier(property.name, fieldNames, {
-      case: "pascal",
-      fallback: "Field",
-      reservedWords: GO_RESERVED_WORDS,
-    });
-    const fieldType = getGoType(
-      property.schema,
-      `${structName}${createTypeName(property.name)}`,
-      context,
-      codeGenOptions,
-    );
-    const tag = codeGenOptions.go.includeJsonTag
-      ? ` ${createGoTag(property.name, property.optional)}`
-      : "";
-    return `${createSourceKeyComment(property.name, fieldName, "")}  ${fieldName} ${fieldType}${tag}`;
-  });
-
-  return `type ${structName} struct {\n${fields.length > 0 ? fields.join("\n") : "  // empty"}\n}`;
-}
-
-function generateGo(
-  value: LosslessJsonValue,
-  rootName: string,
-  codeGenOptions: CodeGenOptions,
-) {
-  const inferredSchema = inferSchema(value, "go");
-  const rootSchema: Extract<SchemaNode, { kind: "object" }> =
-    inferredSchema.kind === "object"
-      ? inferredSchema
-      : {
-          kind: "object",
-          properties: [
-            { name: "value", optional: false, schema: inferredSchema },
-          ],
-        };
-  const rootTypeName = createTypeName(rootName || DEFAULT_ROOT_NAME);
-  const context: GoGenerationContext = {
-    blocks: [],
-    imports: new Set(),
-    typeNames: new Set([rootTypeName]),
-  };
-  context.blocks.push(
-    createGoStruct(rootSchema, rootTypeName, context, codeGenOptions),
-  );
-  const imports = [...context.imports].sort().join("\n");
-
-  return `package model\n${imports ? `\n${imports}\n` : ""}\n${context.blocks.join("\n\n")}`;
-}
-
 function getCType(
   node: SchemaNode,
   suggestedName: string,
@@ -1195,32 +637,6 @@ function createCStruct(
   return `typedef struct ${structName} {\n${fields.length > 0 ? fields.join("\n") : "  void* value;"}\n} ${structName};`;
 }
 
-function generateC(value: LosslessJsonValue, rootName: string) {
-  const inferredSchema = inferSchema(value);
-  const rootSchema: Extract<SchemaNode, { kind: "object" }> =
-    inferredSchema.kind === "object"
-      ? inferredSchema
-      : {
-          kind: "object",
-          properties: [
-            { name: "value", optional: false, schema: inferredSchema },
-          ],
-        };
-  const rootTypeName = createTypeName(rootName || DEFAULT_ROOT_NAME);
-  const context: CGenerationContext = {
-    blocks: [],
-    flags: new Set(),
-    typeNames: new Set([rootTypeName]),
-  };
-  context.blocks.push(createCStruct(rootSchema, rootTypeName, context));
-  const headers = [
-    context.flags.has("bool") ? "#include <stdbool.h>" : "",
-    "#include <stddef.h>",
-  ].filter(Boolean);
-
-  return `${headers.join("\n")}\n\n${context.blocks.join("\n\n")}`;
-}
-
 function simpleFormatCode(value: string) {
   const lines = normalizePrimitiveText(value)
     .split("\n")
@@ -1241,103 +657,6 @@ function simpleFormatCode(value: string) {
       return formattedLine;
     })
     .join("\n");
-}
-
-function buildCodeOutput(
-  value: LosslessJsonValue,
-  format: Exclude<OutputFormat, DataFormat>,
-  rootName: string,
-  codeGenOptions: CodeGenOptions,
-) {
-  switch (format) {
-    case "typescript":
-      return generateTypeScript(value, rootName, codeGenOptions);
-    case "zod":
-      return generateZod(value, rootName, codeGenOptions);
-    case "java":
-      return generateJava(value, rootName);
-    case "go":
-      return generateGo(value, rootName, codeGenOptions);
-    case "c":
-      return generateC(value, rootName);
-  }
-}
-
-export function transformLeftToRight(params: {
-  leftFormat: DataFormat;
-  rightFormat: OutputFormat;
-  leftValue: string;
-  rootTypeName: string;
-  xmlOptions: XmlOptions;
-  codeGenOptions: CodeGenOptions;
-}): TransformResult {
-  const {
-    leftFormat,
-    rightFormat,
-    leftValue,
-    rootTypeName,
-    xmlOptions,
-    codeGenOptions,
-  } = params;
-
-  if (!leftValue.trim()) {
-    return createSuccess("");
-  }
-
-  try {
-    const parsedValue = toDataValue(leftFormat, leftValue, xmlOptions);
-    return createSuccess(
-      rightFormat === "json" || rightFormat === "yaml" || rightFormat === "xml"
-        ? buildDataOutput(parsedValue, rightFormat, rootTypeName, xmlOptions)
-        : buildCodeOutput(
-            parsedValue,
-            rightFormat,
-            rootTypeName,
-            codeGenOptions,
-          ),
-    );
-  } catch (error) {
-    return createFailure(getErrorMessage(error, "转换失败"));
-  }
-}
-
-export function formatValueByOutputFormat(
-  format: OutputFormat,
-  value: string,
-  xmlOptions: XmlOptions = DEFAULT_XML_OPTIONS,
-): TransformResult {
-  if (!value.trim()) {
-    return createSuccess("");
-  }
-
-  try {
-    switch (format) {
-      case "json": {
-        const parsedValue = parseLosslessJson(value);
-        assertJsonCompatibleNumbers(parsedValue);
-        return createSuccess(serializeLosslessJson(parsedValue, 2));
-      }
-      case "yaml":
-        return createSuccess(
-          buildDataOutput(
-            parseYamlText(value),
-            "yaml",
-            DEFAULT_ROOT_NAME,
-            xmlOptions,
-          ),
-        );
-      case "xml":
-        return createSuccess(formatXmlDocument(value));
-      case "typescript":
-      case "zod":
-      case "java":
-      case "go":
-      case "c":
-        return createSuccess(simpleFormatCode(value));
-    }
-  } catch (error) {
-    return createFailure(getErrorMessage(error, "格式化失败"));
-  }
 }
 
 export function getMonacoLanguage(format: OutputFormat) {
@@ -1429,3 +748,745 @@ export function isDataFormat(format: OutputFormat): format is DataFormat {
 export function isCodeFormat(format: OutputFormat) {
   return !isDataFormat(format);
 }
+
+export function createDataConverterMessages(t: TFunction) {
+  function nativeValueToLossless(
+    value: unknown,
+    ancestors = new Set<object>(),
+  ): LosslessJsonValue {
+    if (value === null || typeof value === "undefined") {
+      return { kind: "null" };
+    }
+    if (typeof value === "string") {
+      return { kind: "string", value };
+    }
+    if (typeof value === "boolean") {
+      return { kind: "boolean", value };
+    }
+    if (value instanceof RawYamlNumber) {
+      return {
+        kind: "number",
+        rawValue: value.jsonValue,
+        sourceValue: value.rawValue,
+      };
+    }
+    if (typeof value === "bigint" || typeof value === "number") {
+      return { kind: "number", rawValue: String(value) };
+    }
+    if (value instanceof Date) {
+      return { kind: "string", value: value.toISOString() };
+    }
+
+    if (typeof value !== "object") {
+      return { kind: "string", value: String(value) };
+    }
+    if (ancestors.has(value)) {
+      throw new Error(
+        t(
+          "data-converter:dataContainsCircularReferencesAndCannotBeConverted",
+          "数据包含循环引用，无法转换为树形结构",
+        ),
+      );
+    }
+
+    const nextAncestors = new Set(ancestors).add(value);
+    if (Array.isArray(value)) {
+      return {
+        kind: "array",
+        items: value.map((item) => nativeValueToLossless(item, nextAncestors)),
+      };
+    }
+    if (value instanceof Map) {
+      return {
+        kind: "object",
+        entries: Array.from(value.entries(), ([key, nestedValue]) => [
+          String(key),
+          nativeValueToLossless(nestedValue, nextAncestors),
+        ]),
+      };
+    }
+    if (value instanceof Set) {
+      return {
+        kind: "array",
+        items: Array.from(value, (item) =>
+          nativeValueToLossless(item, nextAncestors),
+        ),
+      };
+    }
+
+    return {
+      kind: "object",
+      entries: Object.entries(value).map(([key, nestedValue]) => [
+        key,
+        nativeValueToLossless(nestedValue, nextAncestors),
+      ]),
+    };
+  }
+
+  function parseYamlText(value: string) {
+    const document = parseDocument(value, {
+      intAsBigInt: true,
+      keepSourceTokens: true,
+    });
+
+    if (document.errors.length > 0) {
+      throw document.errors[0];
+    }
+
+    visit(document, {
+      Scalar(_key, node) {
+        if (typeof node.value !== "number" && typeof node.value !== "bigint") {
+          return;
+        }
+
+        const sourceValue = node.source ?? String(node.value);
+        node.value = new RawYamlNumber(
+          sourceValue,
+          normalizeYamlNumber(sourceValue, node.value),
+        );
+      },
+    });
+
+    return nativeValueToLossless(
+      document.toJS({ mapAsMap: true, maxAliasCount: 100 }),
+    );
+  }
+
+  function assertValidXml(value: string) {
+    const validateResult = XMLValidator.validate(value);
+
+    if (validateResult !== true) {
+      const errorMessage =
+        typeof validateResult === "object" && "err" in validateResult
+          ? `${validateResult.err.msg} (line ${validateResult.err.line})`
+          : t("data-converter:xmlParsingFailed", "XML 解析失败");
+      throw new Error(errorMessage);
+    }
+  }
+
+  function parseXmlText(value: string, xmlOptions: XmlOptions) {
+    assertValidXml(value);
+    return nativeValueToLossless(createXmlParser(xmlOptions).parse(value));
+  }
+
+  function formatXmlDocument(value: string) {
+    assertValidXml(value);
+    const document = value.trim();
+    // DTD 内部子集也可包含标记，保留整个文档避免改写声明。
+    if (document.includes("<!DOCTYPE")) {
+      return document;
+    }
+
+    const lines: string[] = [];
+    const elements: {
+      start: number;
+      line: number;
+      hasText: boolean;
+      hasMarkup: boolean;
+    }[] = [];
+    let rootCount = 0;
+    // 保留经验证的原始标记，避免重建文档时改写实体、属性和处理指令。
+    const tokens =
+      /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<\/?(?:[^<>"']|"[^"]*"|'[^']*')+>|[^<]+/g;
+    for (const { 0: token, index } of document.matchAll(tokens)) {
+      const parent = elements.at(-1);
+      if (
+        /^<\?xml(?:\s|\?>)/i.test(token) &&
+        (index !== 0 || !token.startsWith("<?xml"))
+      ) {
+        throw new Error(
+          t(
+            "data-converter:theXmlDeclarationMustBeAtTheBeginning",
+            "XML 声明必须位于文档开头",
+          ),
+        );
+      }
+      if (!token.startsWith("<") || token.startsWith("<![CDATA[")) {
+        if (parent && token.trim()) {
+          parent.hasText = true;
+        }
+        continue;
+      }
+
+      if (token.startsWith("</") && parent) {
+        elements.pop();
+        const indent = "  ".repeat(elements.length);
+        if (parent.hasText || !parent.hasMarkup) {
+          // 混合内容插入换行会改变文本，直接保留整个元素的原始片段。
+          lines.length = parent.line;
+          lines.push(
+            indent + document.slice(parent.start, index + token.length),
+          );
+        } else {
+          lines.push(indent + token);
+        }
+        continue;
+      }
+
+      if (parent) {
+        parent.hasMarkup = true;
+      }
+      const indent = "  ".repeat(elements.length);
+      if (!token.startsWith("<!") && !token.startsWith("<?")) {
+        if (!parent) {
+          rootCount++;
+        }
+        if (!token.endsWith("/>")) {
+          elements.push({
+            start: index,
+            line: lines.length,
+            hasText: false,
+            hasMarkup: false,
+          });
+        }
+      }
+      lines.push(indent + token);
+    }
+
+    if (rootCount !== 1) {
+      throw new Error(
+        t(
+          "data-converter:xmlDocumentMustHaveAndHaveOnlyOne",
+          "XML 文档必须有且只有一个根元素",
+        ),
+      );
+    }
+
+    return /\bxml:space\s*=/.test(document) ? document : lines.join("\n");
+  }
+
+  function toDataValue(
+    format: DataFormat,
+    value: string,
+    xmlOptions: XmlOptions,
+  ) {
+    switch (format) {
+      case "json":
+        return parseLosslessJson(value);
+      case "yaml":
+        return parseYamlText(value);
+      case "xml":
+        return parseXmlText(value, xmlOptions);
+    }
+  }
+
+  function assertJsonCompatibleNumbers(value: LosslessJsonValue) {
+    if (value.kind === "number" && !JSON_NUMBER_PATTERN.test(value.rawValue)) {
+      throw new Error(
+        t(
+          "data-converter:cannotRepresentAsAJsonNumber",
+          "数字 {{value0}} 无法表示为标准 JSON",
+          { value0: value.rawValue },
+        ),
+      );
+    }
+    if (value.kind === "array") {
+      value.items.forEach(assertJsonCompatibleNumbers);
+    }
+    if (value.kind === "object") {
+      value.entries.forEach(([, nestedValue]) =>
+        assertJsonCompatibleNumbers(nestedValue),
+      );
+    }
+  }
+
+  function buildXmlOutput(
+    value: LosslessJsonValue,
+    rootName: string,
+    xmlOptions: XmlOptions,
+    pretty: boolean,
+  ) {
+    const output = createXmlBuilder(xmlOptions, pretty).build(
+      losslessValueToXml(wrapXmlRoot(value, rootName)),
+    );
+    const validationResult = XMLValidator.validate(output);
+
+    if (validationResult !== true) {
+      const detail =
+        typeof validationResult === "object" && "err" in validationResult
+          ? validationResult.err.msg
+          : t("data-converter:labelNameIsInvalid", "标签名称不合法");
+      throw new Error(
+        t(
+          "data-converter:cannotGenerateValidXml",
+          "无法生成有效 XML：{{value0}}",
+          { value0: detail },
+        ),
+      );
+    }
+
+    return output;
+  }
+
+  function buildDataOutput(
+    value: LosslessJsonValue,
+    format: DataFormat,
+    rootName: string,
+    xmlOptions: XmlOptions,
+    pretty = true,
+  ) {
+    switch (format) {
+      case "json":
+        assertJsonCompatibleNumbers(value);
+        return serializeLosslessJson(value, pretty ? 2 : 0);
+      case "yaml":
+        return YAML.stringify(losslessValueToYaml(value), {
+          customTags: [RAW_YAML_NUMBER_TAG],
+          indent: 2,
+          lineWidth: 0,
+        });
+      case "xml":
+        return buildXmlOutput(value, rootName, xmlOptions, pretty);
+    }
+  }
+
+  function mergeSchema(
+    first: SchemaNode,
+    second: SchemaNode,
+    numericTarget?: NumericTarget,
+  ): SchemaNode {
+    if (getSchemaSignature(first) === getSchemaSignature(second)) {
+      return first;
+    }
+    if (numericTarget && first.kind === "number" && second.kind === "number") {
+      return {
+        kind: "number",
+        unsafeInteger: first.unsafeInteger || second.unsafeInteger,
+        decimal: first.decimal || second.decimal,
+      };
+    }
+    if (first.kind === "array" && second.kind === "array") {
+      return {
+        kind: "array",
+        items: mergeSchema(first.items, second.items, numericTarget),
+      };
+    }
+    if (first.kind === "object" && second.kind === "object") {
+      const firstProperties = new Map(
+        first.properties.map((property) => [property.name, property]),
+      );
+      const secondProperties = new Map(
+        second.properties.map((property) => [property.name, property]),
+      );
+      const propertyNames = new Set([
+        ...firstProperties.keys(),
+        ...secondProperties.keys(),
+      ]);
+
+      return {
+        kind: "object",
+        properties: Array.from(propertyNames, (name) => {
+          const firstProperty = firstProperties.get(name);
+          const secondProperty = secondProperties.get(name);
+          if (firstProperty && secondProperty) {
+            return {
+              name,
+              optional: firstProperty.optional || secondProperty.optional,
+              schema: mergeSchema(
+                firstProperty.schema,
+                secondProperty.schema,
+                numericTarget,
+              ),
+            };
+          }
+
+          const property = firstProperty ?? secondProperty;
+          if (!property) {
+            throw new Error(
+              t(
+                "data-converter:structurePropertiesMergeFailed",
+                "结构属性合并失败",
+              ),
+            );
+          }
+          return { ...property, optional: true };
+        }),
+      };
+    }
+
+    return {
+      kind: "union",
+      variants: uniqueVariants([
+        ...(first.kind === "union" ? first.variants : [first]),
+        ...(second.kind === "union" ? second.variants : [second]),
+      ]),
+    };
+  }
+
+  function inferSchema(
+    value: LosslessJsonValue,
+    numericTarget?: NumericTarget,
+  ): SchemaNode {
+    switch (value.kind) {
+      case "null":
+        return { kind: "null" };
+      case "boolean":
+        return { kind: "boolean" };
+      case "string":
+        return { kind: "string" };
+      case "number":
+        return {
+          kind: "number",
+          unsafeInteger: isUnsafeLosslessInteger(value.rawValue),
+          decimal:
+            numericTarget === "java" && /[.eE]/.test(value.rawValue)
+              ? true
+              : undefined,
+        };
+      case "array":
+        return {
+          kind: "array",
+          items:
+            value.items.length === 0
+              ? { kind: "unknown" }
+              : value.items
+                  .map((item) => inferSchema(item, numericTarget))
+                  .reduce((previous, current) =>
+                    mergeSchema(previous, current, numericTarget),
+                  ),
+        };
+      case "object": {
+        const properties = new Map<string, SchemaProperty>();
+        value.entries.forEach(([name, nestedValue]) => {
+          properties.set(name, {
+            name,
+            optional: false,
+            schema: inferSchema(nestedValue, numericTarget),
+          });
+        });
+        return { kind: "object", properties: [...properties.values()] };
+      }
+    }
+  }
+
+  function generateTypeScript(
+    value: LosslessJsonValue,
+    rootName: string,
+    codeGenOptions: CodeGenOptions,
+  ) {
+    const schema = inferSchema(value);
+    const safeName = createTypeName(rootName || DEFAULT_ROOT_NAME);
+    const declaration =
+      schema.kind === "object" &&
+      codeGenOptions.typescript.declarationStyle === "interface"
+        ? `export interface ${safeName} ${getTsTypeText(schema, 0)}`
+        : `export type ${safeName} = ${getTsTypeText(schema, 0)};`;
+
+    return containsUnsafeInteger(schema)
+      ? `// 超出安全整数范围的数字按字符串承载，请使用无损 JSON 解析器。\n${declaration}`
+      : declaration;
+  }
+
+  function generateZod(
+    value: LosslessJsonValue,
+    rootName: string,
+    codeGenOptions: CodeGenOptions,
+  ) {
+    const safeName = createTypeName(rootName || DEFAULT_ROOT_NAME);
+    const schema = inferSchema(value);
+    const lines = ['import { z } from "zod";', ""];
+
+    if (containsUnsafeInteger(schema)) {
+      lines.push(
+        "// 超出安全整数范围的数字按字符串承载，请使用无损 JSON 解析器。",
+      );
+    }
+    lines.push(
+      `export const ${safeName}Schema = ${getZodTypeText(schema, 0)};`,
+    );
+    if (codeGenOptions.zod.includeInferType) {
+      lines.push(
+        "",
+        `export type ${safeName} = z.infer<typeof ${safeName}Schema>;`,
+      );
+    }
+
+    return lines.join("\n");
+  }
+
+  function generateJava(value: LosslessJsonValue, rootName: string) {
+    const inferredSchema = inferSchema(value, "java");
+    const rootSchema: Extract<SchemaNode, { kind: "object" }> =
+      inferredSchema.kind === "object"
+        ? inferredSchema
+        : {
+            kind: "object",
+            properties: [
+              { name: "value", optional: false, schema: inferredSchema },
+            ],
+          };
+    const rootClassName = createIdentifier(rootName || DEFAULT_ROOT_NAME, {
+      case: "pascal",
+      fallback: DEFAULT_ROOT_NAME,
+      reservedWords: new Set([
+        "BigDecimal",
+        "BigInteger",
+        "Boolean",
+        "Double",
+        "List",
+        "Object",
+        "String",
+      ]),
+    });
+    const context: JavaGenerationContext = {
+      classNames: new Set([rootClassName]),
+      imports: new Set(),
+    };
+    const rootClass = createJavaClass(
+      rootSchema,
+      rootClassName,
+      context,
+      0,
+      true,
+    );
+    const imports = [...context.imports].sort().join("\n");
+
+    return imports ? `${imports}\n\n${rootClass}` : rootClass;
+  }
+
+  function getGoType(
+    node: SchemaNode,
+    suggestedName: string,
+    context: GoGenerationContext,
+    codeGenOptions: CodeGenOptions,
+  ): string {
+    switch (node.kind) {
+      case "string":
+        return "string";
+      case "number":
+        if (node.unsafeInteger) {
+          context.imports.add('import "encoding/json"');
+          return "json.Number";
+        }
+        return "float64";
+      case "boolean":
+        return "bool";
+      case "array":
+        return `[]${getGoType(node.items, `${suggestedName}Item`, context, codeGenOptions)}`;
+      case "object": {
+        const typeName = createUniqueIdentifier(
+          suggestedName,
+          context.typeNames,
+          { case: "pascal", fallback: "NestedModel" },
+        );
+        context.blocks.push(
+          createGoStruct(node, typeName, context, codeGenOptions),
+        );
+        return typeName;
+      }
+      default:
+        return "interface{}";
+    }
+  }
+
+  function createGoTag(name: string, optional: boolean) {
+    // encoding/json 只接受字母、十进制数字及指定标点作为标签名。
+    if (!/^[\p{L}\p{Nd}!#$%&()*+./:;<=>?@\[\]^_{|}~ -]+$/u.test(name)) {
+      throw new Error(
+        t(
+          "data-converter:goJsonTagsCannotPreserveTheKey",
+          "Go JSON 标签无法保留键名 {{value0}}",
+          { value0: JSON.stringify(name) },
+        ),
+      );
+    }
+    // 单独的 "-" 表示忽略字段，空选项可保留同名 JSON 键。
+    const suffix = optional ? ",omitempty" : name === "-" ? "," : "";
+    return `\`json:${JSON.stringify(name + suffix)}\``;
+  }
+
+  function createGoStruct(
+    node: Extract<SchemaNode, { kind: "object" }>,
+    structName: string,
+    context: GoGenerationContext,
+    codeGenOptions: CodeGenOptions,
+  ) {
+    const fieldNames = new Set<string>();
+    const fields = node.properties.map((property) => {
+      const fieldName = createUniqueIdentifier(property.name, fieldNames, {
+        case: "pascal",
+        fallback: "Field",
+        reservedWords: GO_RESERVED_WORDS,
+      });
+      const fieldType = getGoType(
+        property.schema,
+        `${structName}${createTypeName(property.name)}`,
+        context,
+        codeGenOptions,
+      );
+      const tag = codeGenOptions.go.includeJsonTag
+        ? ` ${createGoTag(property.name, property.optional)}`
+        : "";
+      return `${createSourceKeyComment(property.name, fieldName, "")}  ${fieldName} ${fieldType}${tag}`;
+    });
+
+    return `type ${structName} struct {\n${fields.length > 0 ? fields.join("\n") : "  // empty"}\n}`;
+  }
+
+  function generateGo(
+    value: LosslessJsonValue,
+    rootName: string,
+    codeGenOptions: CodeGenOptions,
+  ) {
+    const inferredSchema = inferSchema(value, "go");
+    const rootSchema: Extract<SchemaNode, { kind: "object" }> =
+      inferredSchema.kind === "object"
+        ? inferredSchema
+        : {
+            kind: "object",
+            properties: [
+              { name: "value", optional: false, schema: inferredSchema },
+            ],
+          };
+    const rootTypeName = createTypeName(rootName || DEFAULT_ROOT_NAME);
+    const context: GoGenerationContext = {
+      blocks: [],
+      imports: new Set(),
+      typeNames: new Set([rootTypeName]),
+    };
+    context.blocks.push(
+      createGoStruct(rootSchema, rootTypeName, context, codeGenOptions),
+    );
+    const imports = [...context.imports].sort().join("\n");
+
+    return `package model\n${imports ? `\n${imports}\n` : ""}\n${context.blocks.join("\n\n")}`;
+  }
+
+  function generateC(value: LosslessJsonValue, rootName: string) {
+    const inferredSchema = inferSchema(value);
+    const rootSchema: Extract<SchemaNode, { kind: "object" }> =
+      inferredSchema.kind === "object"
+        ? inferredSchema
+        : {
+            kind: "object",
+            properties: [
+              { name: "value", optional: false, schema: inferredSchema },
+            ],
+          };
+    const rootTypeName = createTypeName(rootName || DEFAULT_ROOT_NAME);
+    const context: CGenerationContext = {
+      blocks: [],
+      flags: new Set(),
+      typeNames: new Set([rootTypeName]),
+    };
+    context.blocks.push(createCStruct(rootSchema, rootTypeName, context));
+    const headers = [
+      context.flags.has("bool") ? "#include <stdbool.h>" : "",
+      "#include <stddef.h>",
+    ].filter(Boolean);
+
+    return `${headers.join("\n")}\n\n${context.blocks.join("\n\n")}`;
+  }
+
+  function buildCodeOutput(
+    value: LosslessJsonValue,
+    format: Exclude<OutputFormat, DataFormat>,
+    rootName: string,
+    codeGenOptions: CodeGenOptions,
+  ) {
+    switch (format) {
+      case "typescript":
+        return generateTypeScript(value, rootName, codeGenOptions);
+      case "zod":
+        return generateZod(value, rootName, codeGenOptions);
+      case "java":
+        return generateJava(value, rootName);
+      case "go":
+        return generateGo(value, rootName, codeGenOptions);
+      case "c":
+        return generateC(value, rootName);
+    }
+  }
+
+  function transformLeftToRight(params: {
+    leftFormat: DataFormat;
+    rightFormat: OutputFormat;
+    leftValue: string;
+    rootTypeName: string;
+    xmlOptions: XmlOptions;
+    codeGenOptions: CodeGenOptions;
+  }): TransformResult {
+    const {
+      leftFormat,
+      rightFormat,
+      leftValue,
+      rootTypeName,
+      xmlOptions,
+      codeGenOptions,
+    } = params;
+
+    if (!leftValue.trim()) {
+      return createSuccess("");
+    }
+
+    try {
+      const parsedValue = toDataValue(leftFormat, leftValue, xmlOptions);
+      return createSuccess(
+        rightFormat === "json" ||
+          rightFormat === "yaml" ||
+          rightFormat === "xml"
+          ? buildDataOutput(parsedValue, rightFormat, rootTypeName, xmlOptions)
+          : buildCodeOutput(
+              parsedValue,
+              rightFormat,
+              rootTypeName,
+              codeGenOptions,
+            ),
+      );
+    } catch (error) {
+      return createFailure(
+        getErrorMessage(
+          error,
+          t("data-converter:conversionFailed", "转换失败"),
+        ),
+      );
+    }
+  }
+
+  function formatValueByOutputFormat(
+    format: OutputFormat,
+    value: string,
+    xmlOptions: XmlOptions = DEFAULT_XML_OPTIONS,
+  ): TransformResult {
+    if (!value.trim()) {
+      return createSuccess("");
+    }
+
+    try {
+      switch (format) {
+        case "json": {
+          const parsedValue = parseLosslessJson(value);
+          assertJsonCompatibleNumbers(parsedValue);
+          return createSuccess(serializeLosslessJson(parsedValue, 2));
+        }
+        case "yaml":
+          return createSuccess(
+            buildDataOutput(
+              parseYamlText(value),
+              "yaml",
+              DEFAULT_ROOT_NAME,
+              xmlOptions,
+            ),
+          );
+        case "xml":
+          return createSuccess(formatXmlDocument(value));
+        case "typescript":
+        case "zod":
+        case "java":
+        case "go":
+        case "c":
+          return createSuccess(simpleFormatCode(value));
+      }
+    } catch (error) {
+      return createFailure(
+        getErrorMessage(
+          error,
+          t("data-converter:formattingFailed", "格式化失败"),
+        ),
+      );
+    }
+  }
+  return { transformLeftToRight, formatValueByOutputFormat };
+}
+export const { transformLeftToRight, formatValueByOutputFormat } =
+  createDataConverterMessages(sourceT);

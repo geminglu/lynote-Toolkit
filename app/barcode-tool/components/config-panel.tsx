@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { cn } from "@/lib/utils";
 import { Button } from "lynote-ui/button";
 import {
@@ -17,23 +18,25 @@ import { Switch } from "lynote-ui/switch";
 import { Textarea } from "lynote-ui/textarea";
 import type { FC } from "react";
 import { useRef, useState } from "react";
+import { createBarcodeToolMessages } from "../utils";
 
+import { useT } from "next-i18next/client";
 import { useBarcodeToolContext } from "../hooks/useBarcodeToolContext";
 import type { BarcodeSymbology, BarcodeToolConfig } from "../type";
-import {
-  BARCODE_DOWNLOAD_FORMAT_OPTIONS,
-  BARCODE_ROTATE_OPTIONS,
-  BARCODE_SYMBOLOGY_OPTIONS,
-  BARCODE_TEXT_POSITION_OPTIONS,
-  PARSE_FILE_SIZE_LIMIT,
-  formatFileSize,
-  getSymbologyMeta,
-} from "../utils";
+import { PARSE_FILE_SIZE_LIMIT, formatFileSize } from "../utils";
 
 /**
  * 条形码工具的配置面板。
  */
 const ConfigPanel: FC = () => {
+  const { t } = useT();
+  const {
+    BARCODE_DOWNLOAD_FORMAT_OPTIONS,
+    BARCODE_ROTATE_OPTIONS,
+    BARCODE_SYMBOLOGY_OPTIONS,
+    BARCODE_TEXT_POSITION_OPTIONS,
+    getSymbologyMeta,
+  } = useToolMessages(createBarcodeToolMessages, t);
   const {
     config,
     parseLoading,
@@ -54,10 +57,12 @@ const ConfigPanel: FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>条形码配置</CardTitle>
+        <CardTitle>{t("barcode-tool:barcodeSettings", "条形码配置")}</CardTitle>
         <CardDescription>
-          浏览器本地完成条形码生成与图片解析，支持
-          CODE128、EAN、UPC、ITF-14、DataMatrix、PDF417、Aztec 等常见码制。
+          {t(
+            "barcode-tool:generateAndReadCode128EanUpcItf14",
+            "浏览器本地完成条形码生成与图片解析，支持 CODE128、EAN、UPC、ITF-14、DataMatrix、PDF417、Aztec 等常见码制。",
+          )}
         </CardDescription>
       </CardHeader>
 
@@ -75,9 +80,14 @@ const ConfigPanel: FC = () => {
             }}
             type="button"
           >
-            <div className="font-medium">生成条形码</div>
+            <div className="font-medium">
+              {t("barcode-tool:generateBarcode", "生成条形码")}
+            </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              选择码制、输入内容、调整样式后实时预览并导出。
+              {t(
+                "barcode-tool:chooseAFormatEnterContentAndAdjustThe",
+                "选择码制、输入内容、调整样式后实时预览并导出。",
+              )}
             </p>
           </button>
 
@@ -93,9 +103,14 @@ const ConfigPanel: FC = () => {
             }}
             type="button"
           >
-            <div className="font-medium">解析条形码</div>
+            <div className="font-medium">
+              {t("barcode-tool:readBarcode", "解析条形码")}
+            </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              上传、拖拽或粘贴条形码图片，自动识别码制和原始值。
+              {t(
+                "barcode-tool:uploadDropOrPasteAnImageToDetect",
+                "上传、拖拽或粘贴条形码图片，自动识别码制和原始值。",
+              )}
             </p>
           </button>
         </div>
@@ -103,7 +118,9 @@ const ConfigPanel: FC = () => {
         {config.mode === "generate" ? (
           <>
             <div className="space-y-2">
-              <Label htmlFor="barcode-symbology">码制</Label>
+              <Label htmlFor="barcode-symbology">
+                {t("barcode-tool:barcodeFormat", "码制")}
+              </Label>
               <NativeSelect
                 id="barcode-symbology"
                 onChange={(event) => {
@@ -123,7 +140,9 @@ const ConfigPanel: FC = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="barcode-text">内容</Label>
+              <Label htmlFor="barcode-text">
+                {t("barcode-tool:content", "内容")}
+              </Label>
               <Textarea
                 className="min-h-[120px] font-mono text-xs"
                 id="barcode-text"
@@ -134,15 +153,22 @@ const ConfigPanel: FC = () => {
                 value={config.text}
               />
               <p className="text-xs text-muted-foreground">
-                EAN/UPC/ITF 等码制会自动计算校验位；其他码制按所选格式严格编码。
+                {t(
+                  "barcode-tool:eanUpcAndItfFormatsCalculateCheckDigits",
+                  "EAN/UPC/ITF 等码制会自动计算校验位；其他码制按所选格式严格编码。",
+                )}
               </p>
             </div>
 
             <div className="rounded-xl border p-4">
-              <div className="text-sm font-medium">渲染参数</div>
+              <div className="text-sm font-medium">
+                {t("barcode-tool:renderingSettings", "渲染参数")}
+              </div>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="barcode-scale">缩放倍数</Label>
+                  <Label htmlFor="barcode-scale">
+                    {t("barcode-tool:scale", "缩放倍数")}
+                  </Label>
                   <Input
                     id="barcode-scale"
                     max={10}
@@ -158,7 +184,9 @@ const ConfigPanel: FC = () => {
 
                 {symbologyMeta.linear && (
                   <div className="space-y-2">
-                    <Label htmlFor="barcode-height">一维码高度</Label>
+                    <Label htmlFor="barcode-height">
+                      {t("barcode-tool:barHeight", "一维码高度")}
+                    </Label>
                     <Input
                       id="barcode-height"
                       max={50}
@@ -177,7 +205,9 @@ const ConfigPanel: FC = () => {
                 )}
 
                 <div className="space-y-2">
-                  <Label htmlFor="barcode-padding">边距（px）</Label>
+                  <Label htmlFor="barcode-padding">
+                    {t("barcode-tool:marginPx", "边距（px）")}
+                  </Label>
                   <Input
                     id="barcode-padding"
                     max={48}
@@ -191,7 +221,9 @@ const ConfigPanel: FC = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="barcode-rotate">旋转方向</Label>
+                  <Label htmlFor="barcode-rotate">
+                    {t("barcode-tool:rotation", "旋转方向")}
+                  </Label>
                   <NativeSelect
                     id="barcode-rotate"
                     onChange={(event) => {
@@ -214,7 +246,9 @@ const ConfigPanel: FC = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="barcode-foreground">前景色</Label>
+                  <Label htmlFor="barcode-foreground">
+                    {t("barcode-tool:foregroundColor", "前景色")}
+                  </Label>
                   <Input
                     id="barcode-foreground"
                     onChange={(event) => {
@@ -226,7 +260,9 @@ const ConfigPanel: FC = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="barcode-background">背景色</Label>
+                  <Label htmlFor="barcode-background">
+                    {t("barcode-tool:backgroundColor", "背景色")}
+                  </Label>
                   <Input
                     disabled={config.transparentBackground}
                     id="barcode-background"
@@ -243,10 +279,13 @@ const ConfigPanel: FC = () => {
                     <div className="flex items-center justify-between rounded-xl border p-3 md:col-span-2">
                       <div className="space-y-1">
                         <div className="text-sm font-medium">
-                          显示人眼可读字
+                          {t("barcode-tool:showReadableText", "显示人眼可读字")}
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          在条形码下方或上方展示原始内容文字。
+                          {t(
+                            "barcode-tool:showTheOriginalTextAboveOrBelowThe",
+                            "在条形码下方或上方展示原始内容文字。",
+                          )}
                         </p>
                       </div>
                       <Switch
@@ -258,7 +297,9 @@ const ConfigPanel: FC = () => {
                     </div>
 
                     <div className="space-y-2 md:col-span-2">
-                      <Label htmlFor="barcode-text-position">可读字位置</Label>
+                      <Label htmlFor="barcode-text-position">
+                        {t("barcode-tool:textPosition", "可读字位置")}
+                      </Label>
                       <NativeSelect
                         disabled={!config.includeText}
                         id="barcode-text-position"
@@ -286,9 +327,14 @@ const ConfigPanel: FC = () => {
 
                 <div className="flex items-center justify-between rounded-xl border p-3 md:col-span-2">
                   <div className="space-y-1">
-                    <div className="text-sm font-medium">透明背景</div>
+                    <div className="text-sm font-medium">
+                      {t("barcode-tool:transparentBackground", "透明背景")}
+                    </div>
                     <p className="text-xs text-muted-foreground">
-                      导出时不绘制背景，适合贴在已有主题色或图片上。
+                      {t(
+                        "barcode-tool:omitTheBackgroundWhenExportingForUseOver",
+                        "导出时不绘制背景，适合贴在已有主题色或图片上。",
+                      )}
                     </p>
                   </div>
                   <Switch
@@ -300,7 +346,9 @@ const ConfigPanel: FC = () => {
                 </div>
 
                 <div className="space-y-2 md:col-span-2">
-                  <Label htmlFor="barcode-download-format">默认下载格式</Label>
+                  <Label htmlFor="barcode-download-format">
+                    {t("barcode-tool:defaultDownloadFormat", "默认下载格式")}
+                  </Label>
                   <NativeSelect
                     id="barcode-download-format"
                     onChange={(event) => {
@@ -367,39 +415,88 @@ const ConfigPanel: FC = () => {
             >
               <div className="font-medium">
                 {parseLoading
-                  ? "正在解析条形码..."
-                  : "点击、拖拽或粘贴条形码图片"}
+                  ? t("barcode-tool:readingBarcode", "正在解析条形码...")
+                  : t(
+                      "barcode-tool:clickDropOrPasteABarcodeImage",
+                      "点击、拖拽或粘贴条形码图片",
+                    )}
               </div>
               <p className="text-xs text-muted-foreground">
-                支持 `PNG / JPG / WebP / GIF / SVG` 等常见图片格式。
+                {t(
+                  "barcode-tool:supportsPngJpgWebpGifAndSvgImages",
+                  "支持 `PNG / JPG / WebP / GIF / SVG` 等常见图片格式。",
+                )}
               </p>
               <p className="text-xs text-muted-foreground">
-                图片大小建议不超过 {formatFileSize(PARSE_FILE_SIZE_LIMIT)}。
+                {t(
+                  "barcode-tool:recommendedMaximumImageSize",
+                  "图片大小建议不超过 {{PARSE_FILE_SIZE_LIMIT}}。",
+                  {
+                    PARSE_FILE_SIZE_LIMIT: formatFileSize(
+                      PARSE_FILE_SIZE_LIMIT,
+                    ),
+                  },
+                )}
               </p>
               <p className="text-xs text-muted-foreground">
-                若你刚截图复制条形码，可点这个区域再按 `Cmd/Ctrl + V`。
+                {t(
+                  "barcode-tool:clickHereAndPressCmdCtrlVTo",
+                  "若你刚截图复制条形码，可点这个区域再按 `Cmd/Ctrl + V`。",
+                )}
               </p>
             </button>
 
             <div className="rounded-lg border border-dashed p-3 text-sm">
-              <div className="font-medium">解析建议</div>
+              <div className="font-medium">
+                {t("barcode-tool:scanningTips2", "解析建议")}
+              </div>
               <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-                <li>优先上传原图或高清扫描，避免二次压缩后线宽丢失。</li>
                 <li>
-                  一维码请尽量保留两端的静区，DataMatrix/PDF417 注意完整方框。
+                  {t(
+                    "barcode-tool:useAnOriginalImageOrHighResolutionScan",
+                    "优先上传原图或高清扫描，避免二次压缩后线宽丢失。",
+                  )}
                 </li>
-                <li>识别成功后右侧会显示码制类型与原始字符串。</li>
+                <li>
+                  {t(
+                    "barcode-tool:keepTheQuietZonesAtEachEndOf",
+                    "一维码请尽量保留两端的静区，DataMatrix/PDF417 注意完整方框。",
+                  )}
+                </li>
+                <li>
+                  {t(
+                    "barcode-tool:theDetectedFormatAndOriginalTextAppearOn",
+                    "识别成功后右侧会显示码制类型与原始字符串。",
+                  )}
+                </li>
               </ul>
             </div>
           </div>
         )}
 
         <div className="rounded-lg border border-dashed p-3 text-sm">
-          <div className="font-medium">隐私说明</div>
+          <div className="font-medium">
+            {t("barcode-tool:privacy", "隐私说明")}
+          </div>
           <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-            <li>条形码生成与图片解析都仅在当前浏览器页面执行。</li>
-            <li>不会主动上传原始内容、条形码图片或截图到服务器。</li>
-            <li>下载图片或复制结果后，后续数据将由浏览器和操作系统接管。</li>
+            <li>
+              {t(
+                "barcode-tool:barcodesAreGeneratedAndReadInThisBrowser",
+                "条形码生成与图片解析都仅在当前浏览器页面执行。",
+              )}
+            </li>
+            <li>
+              {t(
+                "barcode-tool:contentImagesAndScreenshotsStayOnYourDevice",
+                "不会主动上传原始内容、条形码图片或截图到服务器。",
+              )}
+            </li>
+            <li>
+              {t(
+                "barcode-tool:afterDownloadingOrCopyingTheBrowserAndOperating",
+                "下载图片或复制结果后，后续数据将由浏览器和操作系统接管。",
+              )}
+            </li>
           </ul>
         </div>
       </CardContent>
@@ -407,15 +504,15 @@ const ConfigPanel: FC = () => {
       <CardFooter className="flex flex-wrap gap-2">
         {config.mode === "generate" ? (
           <Button onClick={fillExample} type="button">
-            填充示例
+            {t("barcode-tool:loadExample", "填充示例")}
           </Button>
         ) : (
           <Button onClick={clearParseResult} type="button" variant="outline">
-            清空解析结果
+            {t("barcode-tool:clearScanResult", "清空解析结果")}
           </Button>
         )}
         <Button onClick={resetToDefaults} type="button" variant="outline">
-          恢复默认配置
+          {t("barcode-tool:resetSettings", "恢复默认配置")}
         </Button>
       </CardFooter>
     </Card>

@@ -6,5 +6,7 @@ export interface JsonFormattingWorkerRequest {
 }
 
 export interface JsonFormattingWorkerResponse extends JsonFormattingWorkerRequest {
-  result: JsonTransformResult;
+  result:
+    | Extract<JsonTransformResult, { ok: true }>
+    | { ok: false; code: string; position?: number };
 }

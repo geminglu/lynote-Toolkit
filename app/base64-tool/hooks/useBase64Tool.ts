@@ -1,7 +1,10 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { toast } from "lynote-ui/sonner";
+import { useT } from "next-i18next/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createBase64ToolMessages } from "../utils";
 
 import { useRequestVersion } from "@/lib/use-request-version";
 
@@ -18,7 +21,6 @@ import {
   DEFAULT_BASE64_TOOL_CONFIG,
   downloadTextFile,
   formatFileSize,
-  generateBase64ToolResult,
   MAX_FILE_SIZE_BYTES,
   readFileAsBytes,
 } from "../utils";
@@ -32,6 +34,11 @@ type FileState = {
  * Base64 工具的主状态与交互逻辑。
  */
 function useBase64Tool() {
+  const { t } = useT();
+  const { generateBase64ToolResult } = useToolMessages(
+    createBase64ToolMessages,
+    t,
+  );
   const [config, setConfig] = useState<Base64ToolConfig>(
     DEFAULT_BASE64_TOOL_CONFIG,
   );
@@ -95,7 +102,10 @@ function useBase64Tool() {
         setError(
           nextError instanceof Error
             ? nextError.message
-            : "Base64 处理失败，请检查输入内容。",
+            : t(
+                "base64-tool:base64ProcessingFailedCheckInput",
+                "Base64 处理失败，请检查输入内容。",
+              ),
         );
       } finally {
         if (previewRequestVersion.isCurrent(version)) {
@@ -108,7 +118,7 @@ function useBase64Tool() {
       window.clearTimeout(loadingTimer);
       window.clearTimeout(processTimer);
     };
-  }, [config, fileState, previewRequestVersion]);
+  }, [config, fileState, generateBase64ToolResult, previewRequestVersion, t]);
 
   const cancelFileRead = useCallback(() => {
     fileReadRequestVersion.invalidate();
@@ -204,7 +214,12 @@ function useBase64Tool() {
 
   const fillExample = useCallback(() => {
     if (config.inputMode === "file") {
-      toast.message("文件模式请直接选择本地文件，示例不会自动填充。");
+      toast.message(
+        t(
+          "base64-tool:fileModeSelectsTheLocalFileDirectlyAnd",
+          "文件模式请直接选择本地文件，示例不会自动填充。",
+        ),
+      );
       return;
     }
 
@@ -212,8 +227,13 @@ function useBase64Tool() {
       ...previousConfig,
       input: createExampleInput(previousConfig.inputMode),
     }));
-    toast.success("已填充当前模式的示例内容。");
-  }, [config.inputMode]);
+    toast.success(
+      t(
+        "base64-tool:anIllustrativeElementOfThePreModuleHas",
+        "已填充当前模式的示例内容。",
+      ),
+    );
+  }, [config.inputMode, t]);
 
   const clearInput = useCallback(() => {
     cancelFileRead();
@@ -255,7 +275,11 @@ function useBase64Tool() {
       }
 
       if (file.size > MAX_FILE_SIZE_BYTES) {
-        const nextError = `文件大小超出限制，当前仅支持不超过 ${formatFileSize(MAX_FILE_SIZE_BYTES)} 的单文件。`;
+        const nextError = t(
+          "base64-tool:chooseOneFileOfAtMost2",
+          "文件大小超出限制，当前仅支持不超过 {{value0}} 的单文件。",
+          { value0: formatFileSize(MAX_FILE_SIZE_BYTES) },
+        );
 
         setFileState({
           file: null,
@@ -282,14 +306,21 @@ function useBase64Tool() {
           bytes,
         });
         setError("");
-        toast.success("文件已导入，结果将在当前页面内存中即时更新。");
+        toast.success(
+          t(
+            "base64-tool:theFileHasBeenImportedAndTheResults",
+            "文件已导入，结果将在当前页面内存中即时更新。",
+          ),
+        );
       } catch (nextError) {
         if (!fileReadRequestVersion.isCurrent(version)) {
           return;
         }
 
         const message =
-          nextError instanceof Error ? nextError.message : "文件读取失败。";
+          nextError instanceof Error
+            ? nextError.message
+            : t("base64-tool:fileReadingFailed", "文件读取失败。");
 
         setFileState({
           file: null,
@@ -304,7 +335,7 @@ function useBase64Tool() {
         }
       }
     },
-    [fileReadRequestVersion, previewRequestVersion],
+    [fileReadRequestVersion, previewRequestVersion, t],
   );
 
   const clearSelectedFile = useCallback(() => {
@@ -324,9 +355,13 @@ function useBase64Tool() {
       }
 
       await copyToClipboard(output.value);
-      toast.success(`${output.title}已复制到剪贴板。`);
+      toast.success(
+        t("base64-tool:copiedToTheClipboard", "{{value0}}已复制到剪贴板。", {
+          value0: output.title,
+        }),
+      );
     },
-    [result],
+    [result?.outputs, t],
   );
 
   const downloadOutput = useCallback(
@@ -338,9 +373,13 @@ function useBase64Tool() {
       }
 
       downloadTextFile(output.filename, output.value, output.mimeType);
-      toast.success(`${output.title}已下载到本地文件。`);
+      toast.success(
+        t("base64-tool:downloaded", "{{value0}}已下载到本地文件。", {
+          value0: output.title,
+        }),
+      );
     },
-    [result],
+    [result?.outputs, t],
   );
 
   const value = useMemo(

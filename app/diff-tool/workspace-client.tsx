@@ -3,6 +3,7 @@
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 import WorkspaceLayout from "@/components/WorkspaceLayout";
 
+import { useT } from "next-i18next/client";
 import DiffEditorPanel from "./components/diff-editor-panel";
 import { DiffToolProvider } from "./context";
 
@@ -25,13 +26,16 @@ type DiffToolWorkspaceClientProps = {
 function DiffToolWorkspaceContent({
   markdownContent,
 }: DiffToolWorkspaceClientProps) {
+  const { t } = useT();
   return (
     <WorkspaceLayout
       footer={<MarkdownRenderer content={markdownContent} />}
       header={{
-        title: "文本对比工具",
-        description:
+        title: t("diff-tool:textDiffTool", "文本对比工具"),
+        description: t(
+          "diff-tool:supportsParallelLineByLineViewUploadFormatting",
           "基于 Monaco DiffEditor 对比 JSON、Markdown、TXT 和常见代码文件，支持并排/逐行视图、上传、格式化和差异跳转。",
+        ),
       }}
       widthMode="fluid"
     >

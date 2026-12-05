@@ -1,4 +1,8 @@
+import { useToolMessages } from "@/lib/use-tool-messages";
+import { createSubnetCalculatorMessages } from "../utils";
+
 import { toast } from "lynote-ui/sonner";
+import { useT } from "next-i18next/client";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type {
@@ -7,13 +11,7 @@ import type {
   SplitInput,
   SummaryInput,
 } from "../type";
-import {
-  calculateSubnet,
-  errorMessage,
-  inspectSubnets,
-  splitSubnet,
-  summarizeSubnets,
-} from "../utils";
+import { errorMessage } from "../utils";
 
 export const TOOL_TABS = [
   { value: "calculate", label: "子网计算" },
@@ -95,6 +93,9 @@ function useSubmittedCalculation<Input, Result>(
 }
 
 export function useSubnetCalculator() {
+  const { t } = useT();
+  const { calculateSubnet, inspectSubnets, splitSubnet, summarizeSubnets } =
+    useToolMessages(createSubnetCalculatorMessages, t);
   const [tab, setTab] = useState<ToolTab>("calculate");
   const focusField = useRef<string | null>(null);
 
@@ -130,12 +131,12 @@ export function useSubnetCalculator() {
   const calculated = useMemo(() => {
     if (!calculation.value.trim()) return null;
     return attempt(() => calculateSubnet(calculation));
-  }, [calculation]);
+  }, [calculateSubnet, calculation]);
   const checked = useMemo(() => {
     const target = check.mode === "membership" ? check.addresses : check.other;
     if (!check.parent.trim() || !target.trim()) return null;
     return attempt(() => inspectSubnets(check));
-  }, [check]);
+  }, [check, inspectSubnets]);
 
   function sendToSplit(cidr: string) {
     split.setInput((input) =>
@@ -154,9 +155,14 @@ export function useSubnetCalculator() {
   async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value);
-      toast.success("已复制到剪贴板");
+      toast.success(t("subnet-calculator:copyedToClipboard", "已复制到剪贴板"));
     } catch {
-      toast.error("复制失败，请检查剪贴板权限或手动复制。");
+      toast.error(
+        t(
+          "subnet-calculator:couldNotCloseTemporaryFolderS2",
+          "复制失败，请检查剪贴板权限或手动复制。",
+        ),
+      );
     }
   }
 

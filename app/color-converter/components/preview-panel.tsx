@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { Badge } from "lynote-ui/badge";
 import { Button } from "lynote-ui/button";
 import {
@@ -11,9 +12,10 @@ import {
   CardTitle,
 } from "lynote-ui/card";
 import type { CSSProperties, FC } from "react";
+import { createColorConverterMessages } from "../utils";
 
+import { useT } from "next-i18next/client";
 import { useColorConverterContext } from "../hooks/useColorConverterContext";
-import { formatColorByMode } from "../utils";
 
 const CHECKERBOARD_BACKGROUND = {
   backgroundImage: `
@@ -27,15 +29,23 @@ const CHECKERBOARD_BACKGROUND = {
 } satisfies CSSProperties;
 
 const PreviewPanel: FC = () => {
+  const { t } = useT();
+  const { formatColorByMode } = useToolMessages(
+    createColorConverterMessages,
+    t,
+  );
   const { color, copyModeValue, previewValue, resetToDefault } =
     useColorConverterContext();
 
   return (
     <Card className="h-fit lg:sticky lg:top-6 lg:col-span-1 lg:row-span-2">
       <CardHeader>
-        <CardTitle>当前颜色</CardTitle>
+        <CardTitle>{t("color-converter:currentColour", "当前颜色")}</CardTitle>
         <CardDescription>
-          左侧保留统一预览与快捷操作，右侧所有格式会围绕这一份颜色状态联动。
+          {t(
+            "color-converter:keepAUniformPreviewAndQuickActionOn",
+            "左侧保留统一预览与快捷操作，右侧所有格式会围绕这一份颜色状态联动。",
+          )}
         </CardDescription>
       </CardHeader>
 
@@ -53,30 +63,45 @@ const PreviewPanel: FC = () => {
 
         <div className="space-y-2 rounded-xl border p-4">
           <div className="flex items-center justify-between gap-2">
-            <div className="font-medium">主展示值</div>
-            <Badge variant="outline">OKLCH</Badge>
+            <div className="font-medium">
+              {t("color-converter:mainPresentationValue", "主展示值")}
+            </div>
+            <Badge variant="outline">
+              {t("color-converter:oklch", "OKLCH")}
+            </Badge>
           </div>
           <div className="font-mono text-sm break-all">{previewValue}</div>
           <p className="text-xs text-muted-foreground">
-            预览区只展示当前颜色与透明棋盘格，不额外渲染不透明背景对比。
+            {t(
+              "color-converter:thePreviewAreaShowsOnlyTheCurrentColour",
+              "预览区只展示当前颜色与透明棋盘格，不额外渲染不透明背景对比。",
+            )}
           </p>
         </div>
 
         <div className="grid gap-3 rounded-xl border p-4 text-sm sm:grid-cols-2">
           <div>
-            <div className="text-muted-foreground">HEXA</div>
+            <div className="text-muted-foreground">
+              {t("color-converter:hexa", "HEXA")}
+            </div>
             <div className="font-mono">{formatColorByMode("hex", color)}</div>
           </div>
           <div>
-            <div className="text-muted-foreground">RGBA</div>
+            <div className="text-muted-foreground">
+              {t("color-converter:rgba", "RGBA")}
+            </div>
             <div className="font-mono">{formatColorByMode("rgba", color)}</div>
           </div>
           <div>
-            <div className="text-muted-foreground">Alpha</div>
+            <div className="text-muted-foreground">
+              {t("color-converter:alpha", "Alpha")}
+            </div>
             <div className="font-mono">{color.alpha.toFixed(3)}</div>
           </div>
           <div>
-            <div className="text-muted-foreground">推荐复制</div>
+            <div className="text-muted-foreground">
+              {t("color-converter:recommendedCopy", "推荐复制")}
+            </div>
             <div className="font-mono">{formatColorByMode("oklch", color)}</div>
           </div>
         </div>
@@ -89,7 +114,7 @@ const PreviewPanel: FC = () => {
           }}
           variant="outline"
         >
-          复制 HEXA
+          {t("color-converter:copyHexa", "复制 HEXA")}
         </Button>
         <Button
           onClick={() => {
@@ -97,10 +122,10 @@ const PreviewPanel: FC = () => {
           }}
           variant="outline"
         >
-          复制 OKLCH
+          {t("color-converter:copyOklch", "复制 OKLCH")}
         </Button>
         <Button onClick={resetToDefault} variant="ghost">
-          恢复默认颜色
+          {t("color-converter:restoreDefaultColour", "恢复默认颜色")}
         </Button>
       </CardFooter>
     </Card>

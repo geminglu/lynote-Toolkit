@@ -14,6 +14,7 @@ import { Label } from "lynote-ui/label";
 import { NativeSelect, NativeSelectOption } from "lynote-ui/native-select";
 import { Switch } from "lynote-ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "lynote-ui/tooltip";
+import { useT } from "next-i18next/client";
 import dynamic from "next/dynamic";
 import { useRef, type FC, type ReactNode } from "react";
 
@@ -119,6 +120,7 @@ type SideActionGroupProps = {
  * 语言高亮不在这里切换，因为当前产品设计要求全局只保留一个语法高亮下拉。
  */
 const SideActionGroup: FC<SideActionGroupProps> = ({ side, title }) => {
+  const { t } = useT();
   const { originalFile, modifiedFile, uploadFile, copySide, downloadSide } =
     useDiffToolContext();
   /**
@@ -142,13 +144,16 @@ const SideActionGroup: FC<SideActionGroupProps> = ({ side, title }) => {
               ? `${fileInfo.name} · ${formatFileSize(fileInfo.size)} · ${
                   fileInfo.language
                 }`
-              : "可手动输入，或上传 UTF-8 文本文件"}
+              : t(
+                  "diff-tool:manuallyEnterableOrUploadUtf8TextFiles",
+                  "可手动输入，或上传 UTF-8 文本文件",
+                )}
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <ToolbarIconButton
-            label={`上传${title}`}
+            label={t("diff-tool:upload", "上传{{value0}}", { value0: title })}
             onClick={() => {
               fileInputRef.current?.click();
             }}
@@ -156,7 +161,7 @@ const SideActionGroup: FC<SideActionGroupProps> = ({ side, title }) => {
             <FileUp />
           </ToolbarIconButton>
           <ToolbarIconButton
-            label={`复制${title}`}
+            label={t("diff-tool:copy", "复制{{value0}}", { value0: title })}
             onClick={() => {
               void copySide(side);
             }}
@@ -164,7 +169,7 @@ const SideActionGroup: FC<SideActionGroupProps> = ({ side, title }) => {
             <Copy />
           </ToolbarIconButton>
           <ToolbarIconButton
-            label={`下载${title}`}
+            label={t("diff-tool:download", "下载{{value0}}", { value0: title })}
             onClick={() => {
               downloadSide(side);
             }}
@@ -210,6 +215,7 @@ type DiffToolbarProps = {
  * 调用 Monaco 实例，只通过上下文调用状态层动作。
  */
 const DiffToolbar: FC<DiffToolbarProps> = ({ onFormat }) => {
+  const { t } = useT();
   const {
     viewMode,
     ignoreTrimWhitespace,
@@ -236,33 +242,51 @@ const DiffToolbar: FC<DiffToolbarProps> = ({ onFormat }) => {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 xl:grid-cols-2">
-        <SideActionGroup side="original" title="原始文本" />
-        <SideActionGroup side="modified" title="修改后文本" />
+        <SideActionGroup
+          side="original"
+          title={t("diff-tool:originalText", "原始文本")}
+        />
+        <SideActionGroup
+          side="modified"
+          title={t("diff-tool:modifiedText", "修改后文本")}
+        />
       </div>
 
       <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/60 bg-card/80 p-3">
-        <ToolbarIconButton label="格式化两侧" onClick={onFormat}>
+        <ToolbarIconButton
+          label={t("diff-tool:formatBothSides", "格式化两侧")}
+          onClick={onFormat}
+        >
           <PaintbrushVertical />
         </ToolbarIconButton>
-        <ToolbarIconButton label="清空工作区" onClick={clearAll}>
+        <ToolbarIconButton
+          label={t("diff-tool:emptyTheWorkspace", "清空工作区")}
+          onClick={clearAll}
+        >
           <Eraser />
         </ToolbarIconButton>
-        <ToolbarIconButton label="交换两侧内容" onClick={swapSides}>
+        <ToolbarIconButton
+          label={t("diff-tool:exchangeBothSidesOfContent", "交换两侧内容")}
+          onClick={swapSides}
+        >
           <ArrowLeftRight />
         </ToolbarIconButton>
-        <ToolbarIconButton label="恢复示例内容" onClick={resetExample}>
+        <ToolbarIconButton
+          label={t("diff-tool:restoreExampleContents", "恢复示例内容")}
+          onClick={resetExample}
+        >
           <RotateCcw />
         </ToolbarIconButton>
         <ToolbarIconButton
           disabled={diffStats.changes === 0}
-          label="上一个差异"
+          label={t("diff-tool:previousDifference", "上一个差异")}
           onClick={goToPreviousDiff}
         >
           <Undo />
         </ToolbarIconButton>
         <ToolbarIconButton
           disabled={diffStats.changes === 0}
-          label="下一个差异"
+          label={t("diff-tool:nextDifference", "下一个差异")}
           onClick={goToNextDiff}
         >
           <Redo />
@@ -272,7 +296,7 @@ const DiffToolbar: FC<DiffToolbarProps> = ({ onFormat }) => {
 
         <div className="flex items-center gap-2">
           <Label htmlFor="diff-view-mode" className="text-xs">
-            视图
+            {t("diff-tool:view", "视图")}
           </Label>
           <NativeSelect
             id="diff-view-mode"
@@ -281,14 +305,18 @@ const DiffToolbar: FC<DiffToolbarProps> = ({ onFormat }) => {
             }}
             value={viewMode}
           >
-            <NativeSelectOption value="side-by-side">并排</NativeSelectOption>
-            <NativeSelectOption value="inline">逐行</NativeSelectOption>
+            <NativeSelectOption value="side-by-side">
+              {t("diff-tool:side", "并排")}
+            </NativeSelectOption>
+            <NativeSelectOption value="inline">
+              {t("diff-tool:lineByLine", "逐行")}
+            </NativeSelectOption>
           </NativeSelect>
         </div>
 
         <div className="flex items-center gap-2">
           <Label htmlFor="diff-language" className="text-xs">
-            语法高亮
+            {t("diff-tool:highlighting", "语法高亮")}
           </Label>
           <LanguageCombobox
             onChange={updateBothLanguages}
@@ -303,22 +331,22 @@ const DiffToolbar: FC<DiffToolbarProps> = ({ onFormat }) => {
               checked={ignoreTrimWhitespace}
               onCheckedChange={updateIgnoreTrimWhitespace}
             />
-            忽略行尾空白
+            {t("diff-tool:ignoreEndOfLineBlanks", "忽略行尾空白")}
           </label>
           <label className="flex items-center gap-2 rounded-xl border px-3 py-2">
             <Switch
               checked={collapseUnchangedRegions}
               onCheckedChange={updateCollapseUnchangedRegions}
             />
-            折叠未变化行
+            {t("diff-tool:collapseUnchangedLines", "折叠未变化行")}
           </label>
           <label className="flex items-center gap-2 rounded-xl border px-3 py-2">
             <Switch checked={wordWrap} onCheckedChange={updateWordWrap} />
-            自动换行
+            {t("diff-tool:automaticLineWrap", "自动换行")}
           </label>
           <label className="flex items-center gap-2 rounded-xl border px-3 py-2">
             <Switch checked={readOnly} onCheckedChange={updateReadOnly} />
-            只读
+            {t("diff-tool:readOnly", "只读")}
           </label>
         </div>
 

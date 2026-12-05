@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolMessages } from "@/lib/use-tool-messages";
 import { Button } from "lynote-ui/button";
 import {
   Card,
@@ -13,7 +14,9 @@ import { Input } from "lynote-ui/input";
 import { Label } from "lynote-ui/label";
 import { NativeSelect, NativeSelectOption } from "lynote-ui/native-select";
 import type { FC } from "react";
+import { createKeyGeneratorMessages } from "../utils";
 
+import { useT } from "next-i18next/client";
 import { useKeyGeneratorContext } from "../hooks/useKeyGeneratorContext";
 import type {
   ApiKeyCharset,
@@ -21,22 +24,25 @@ import type {
   KeyGeneratorType,
 } from "../type";
 import {
-  API_KEY_CHARSET_OPTIONS,
-  API_KEY_ENCODING_OPTIONS,
   EXPORTABLE_SECRET_ENCODING_OPTIONS,
   KEY_TYPE_OPTIONS,
   RSA_ENCODING_OPTIONS,
   SECRET_ENCODING_OPTIONS,
-  getApiLengthDescription,
-  getApiLengthLabel,
-  getHmacBytesDescription,
-  getJwtBytesDescription,
 } from "../utils";
 
 /**
  * 密钥生成配置面板
  */
 const ConfigPanel: FC = () => {
+  const { t } = useT();
+  const {
+    API_KEY_CHARSET_OPTIONS,
+    API_KEY_ENCODING_OPTIONS,
+    getApiLengthDescription,
+    getApiLengthLabel,
+    getHmacBytesDescription,
+    getJwtBytesDescription,
+  } = useToolMessages(createKeyGeneratorMessages, t);
   const {
     config,
     loading,
@@ -56,15 +62,22 @@ const ConfigPanel: FC = () => {
   return (
     <Card className="">
       <CardHeader>
-        <CardTitle>生成配置</CardTitle>
+        <CardTitle>
+          {t("key-generator:generateConfiguration", "生成配置")}
+        </CardTitle>
         <CardDescription>
-          选择密钥类型、长度和导出方式。页面刷新后会恢复到默认配置。
+          {t(
+            "key-generator:selectTheKeyTypeLengthAndExportMethod",
+            "选择密钥类型、长度和导出方式。页面刷新后会恢复到默认配置。",
+          )}
         </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-5">
         <div className="space-y-2">
-          <Label htmlFor="key-type">密钥类型</Label>
+          <Label htmlFor="key-type">
+            {t("key-generator:keyType", "密钥类型")}
+          </Label>
           <NativeSelect
             id="key-type"
             onChange={(event) => {
@@ -81,7 +94,9 @@ const ConfigPanel: FC = () => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="key-encoding">输出格式</Label>
+          <Label htmlFor="key-encoding">
+            {t("key-generator:outputFormat", "输出格式")}
+          </Label>
           <NativeSelect
             id="key-encoding"
             onChange={(event) => {
@@ -138,7 +153,9 @@ const ConfigPanel: FC = () => {
 
             {config.encoding === "plain" && (
               <div className="space-y-2">
-                <Label htmlFor="api-charset">字符集</Label>
+                <Label htmlFor="api-charset">
+                  {t("key-generator:characterSet", "字符集")}
+                </Label>
                 <NativeSelect
                   id="api-charset"
                   onChange={(event) => {
@@ -159,7 +176,9 @@ const ConfigPanel: FC = () => {
 
         {config.type === "jwt-secret" && (
           <div className="space-y-2">
-            <Label htmlFor="jwt-bytes">随机字节数</Label>
+            <Label htmlFor="jwt-bytes">
+              {t("key-generator:randomBytes", "随机字节数")}
+            </Label>
             <Input
               id="jwt-bytes"
               min={32}
@@ -177,7 +196,9 @@ const ConfigPanel: FC = () => {
 
         {config.type === "hmac-sha256" && (
           <div className="space-y-2">
-            <Label htmlFor="hmac-bytes">密钥长度（bytes）</Label>
+            <Label htmlFor="hmac-bytes">
+              {t("key-generator:keyLengthBytes", "密钥长度（bytes）")}
+            </Label>
             <Input
               id="hmac-bytes"
               min={32}
@@ -195,7 +216,9 @@ const ConfigPanel: FC = () => {
 
         {config.type === "rsa-key-pair" && (
           <div className="space-y-2">
-            <Label htmlFor="rsa-modulus">RSA 位数</Label>
+            <Label htmlFor="rsa-modulus">
+              {t("key-generator:rsaDigits", "RSA 位数")}
+            </Label>
             <NativeSelect
               id="rsa-modulus"
               onChange={(event) => {
@@ -213,11 +236,28 @@ const ConfigPanel: FC = () => {
         )}
 
         <div className="rounded-lg border border-dashed p-3 text-sm">
-          <div className="font-medium">安全规则</div>
+          <div className="font-medium">
+            {t("key-generator:securityRules", "安全规则")}
+          </div>
           <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-            <li>生成结果仅存在当前页面内存中。</li>
-            <li>不会上传服务器，也不会写入本地存储。</li>
-            <li>复制或下载后的数据由浏览器和操作系统接管。</li>
+            <li>
+              {t(
+                "key-generator:generatesOnlyTheResultsInTheCurrentPage",
+                "生成结果仅存在当前页面内存中。",
+              )}
+            </li>
+            <li>
+              {t(
+                "key-generator:doNotUploadTheServerOrWriteIt",
+                "不会上传服务器，也不会写入本地存储。",
+              )}
+            </li>
+            <li>
+              {t(
+                "key-generator:duplicatedOrDownloadedDataAreTakenOverBy",
+                "复制或下载后的数据由浏览器和操作系统接管。",
+              )}
+            </li>
           </ul>
         </div>
       </CardContent>
@@ -229,13 +269,17 @@ const ConfigPanel: FC = () => {
             void generate();
           }}
         >
-          {loading ? "生成中..." : result ? "重新生成" : "生成"}
+          {loading
+            ? t("key-generator:generating", "生成中...")
+            : result
+              ? t("key-generator:regenerate", "重新生成")
+              : t("key-generator:generate", "生成")}
         </Button>
         <Button disabled={loading} onClick={resetToDefaults} variant="outline">
-          恢复默认配置
+          {t("key-generator:resetSettings", "恢复默认配置")}
         </Button>
         <Button disabled={loading} onClick={clearResult} variant="ghost">
-          清空结果
+          {t("key-generator:clearResults", "清空结果")}
         </Button>
       </CardFooter>
     </Card>

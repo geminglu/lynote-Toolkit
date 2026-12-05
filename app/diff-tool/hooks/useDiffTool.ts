@@ -1,4 +1,11 @@
+import { sourceT } from "@/lib/source-translation";
+import type { TFunction } from "i18next";
+
+import { useToolMessages } from "@/lib/use-tool-messages";
+import { createDiffToolMessages } from "../utils";
+
 import { toast } from "lynote-ui/sonner";
+import { useT } from "next-i18next/client";
 import { useCallback, useMemo, useState } from "react";
 
 import type {
@@ -16,7 +23,6 @@ import {
   detectLanguageFromFileName,
   downloadTextFile,
   normalizeLanguageOptions,
-  readUtf8TextFile,
 } from "../utils";
 
 /**
@@ -108,8 +114,10 @@ const INITIAL_WORKSPACE_STATE: WorkspaceState = {
  * 多个操作都会给 toast 或按钮使用同一组文案，集中处理可以避免“左侧/原始文本”
  * 这类描述在页面中不一致。
  */
-function getSideLabel(side: DiffSide) {
-  return side === "original" ? "原始文本" : "修改后文本";
+function getSideLabel(side: DiffSide, t: TFunction = sourceT) {
+  return side === "original"
+    ? t("diff-tool:originalText", "原始文本")
+    : t("diff-tool:modifiedText", "修改后文本");
 }
 
 /**
@@ -119,6 +127,8 @@ function getSideLabel(side: DiffSide) {
  * 外围能力；真正的编辑器 API 调用放在 Monaco 组件中处理。
  */
 function useDiffTool() {
+  const { t } = useT();
+  const { readUtf8TextFile } = useToolMessages(createDiffToolMessages, t);
   /**
    * 当前工作区状态，包括两侧文本、语言、展示设置和差异统计。
    */
@@ -210,12 +220,22 @@ function useDiffTool() {
           modifiedLanguage: language,
           [side === "original" ? "originalFile" : "modifiedFile"]: fileInfo,
         }));
-        toast.success(`${getSideLabel(side)}已导入，语言识别为 ${language}`);
+        toast.success(
+          t(
+            "diff-tool:importedDetectedLanguage",
+            "{{value0}}已导入，语言识别为 {{value1}}",
+            { value0: getSideLabel(side, t), value1: language },
+          ),
+        );
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "文件读取失败");
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : t("diff-tool:fileReadingFailed", "文件读取失败"),
+        );
       }
     },
-    [languageOptions],
+    [languageOptions, readUtf8TextFile, t],
   );
 
   /**
@@ -234,8 +254,8 @@ function useDiffTool() {
       activeDiffIndex: 0,
       diffStats: createEmptyDiffStats(),
     }));
-    toast.success("工作区已清空");
-  }, []);
+    toast.success(t("diff-tool:workspaceCleared", "工作区已清空"));
+  }, [t]);
 
   /**
    * 恢复默认示例和默认设置。
@@ -244,8 +264,8 @@ function useDiffTool() {
    */
   const resetExample = useCallback(() => {
     setWorkspace(INITIAL_WORKSPACE_STATE);
-    toast.success("已恢复示例内容");
-  }, []);
+    toast.success(t("diff-tool:otherOrganiser", "已恢复示例内容"));
+  }, [t]);
 
   /**
    * 交换原始文本和修改后文本。
@@ -263,8 +283,13 @@ function useDiffTool() {
       modifiedFile: previousWorkspace.originalFile,
       activeDiffIndex: 0,
     }));
-    toast.success("已交换原始文本和修改后文本");
-  }, []);
+    toast.success(
+      t(
+        "diff-tool:originalTextExchangedAndModified",
+        "已交换原始文本和修改后文本",
+      ),
+    );
+  }, [t]);
 
   /**
    * 复制指定侧文本到系统剪贴板。
@@ -275,9 +300,13 @@ function useDiffTool() {
         side === "original" ? workspace.originalText : workspace.modifiedText;
 
       await navigator.clipboard.writeText(text);
-      toast.success(`${getSideLabel(side)}已复制`);
+      toast.success(
+        t("diff-tool:copied", "{{value0}}已复制", {
+          value0: getSideLabel(side, t),
+        }),
+      );
     },
-    [workspace.modifiedText, workspace.originalText],
+    [t, workspace.modifiedText, workspace.originalText],
   );
 
   /**
@@ -296,9 +325,14 @@ function useDiffTool() {
         side === "original" ? workspace.originalText : workspace.modifiedText;
 
       downloadTextFile(createDownloadName(side, language), text);
-      toast.success(`${getSideLabel(side)}已下载`);
+      toast.success(
+        t("diff-tool:downloaded", "{{value0}}已下载", {
+          value0: getSideLabel(side, t),
+        }),
+      );
     },
     [
+      t,
       workspace.modifiedLanguage,
       workspace.modifiedText,
       workspace.originalLanguage,

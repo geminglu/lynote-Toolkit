@@ -5,6 +5,7 @@ import WorkspaceLayout from "@/components/WorkspaceLayout";
 import { cn } from "@/lib/utils";
 import { CalendarClock } from "lucide-react";
 
+import { useT } from "next-i18next/client";
 import ConfigPanel from "./components/config-panel";
 import ResultPanel from "./components/result-panel";
 import { CronToolProvider } from "./context";
@@ -16,13 +17,16 @@ type CronToolWorkspaceClientProps = {
 function CronToolWorkspaceContent({
   markdownContent,
 }: CronToolWorkspaceClientProps) {
+  const { t } = useT();
   return (
     <WorkspaceLayout
       footer={<MarkdownRenderer content={markdownContent} />}
       header={{
-        title: "Cron 表达式生成器",
-        description:
+        title: t("cron-tool:cronExpressionBuilder", "Cron 表达式生成器"),
+        description: t(
+          "cron-tool:generatesASevenFieldCoronExpressionFromA",
           "通过中文可视化字段生成 7 字段 cron 表达式，也可以解析表达式并回显到界面。",
+        ),
         icon: <CalendarClock className="h-5 w-5" />,
       }}
     >

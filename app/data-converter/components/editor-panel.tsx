@@ -10,6 +10,7 @@ import { Label } from "lynote-ui/label";
 import { NativeSelect, NativeSelectOption } from "lynote-ui/native-select";
 import { Switch } from "lynote-ui/switch";
 import type { editor } from "monaco-editor";
+import { useT } from "next-i18next/client";
 import dynamic from "next/dynamic";
 import { useRef, type FC } from "react";
 
@@ -42,6 +43,7 @@ export type EditorPanelProps = {
 };
 
 const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
+  const { t } = useT();
   const {
     leftFormat,
     rightFormat,
@@ -84,7 +86,9 @@ const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
           <div className="grid gap-3 md:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground">
-                {side === "left" ? "输入类型" : "输出类型"}
+                {side === "left"
+                  ? t("data-converter:typeOfInput", "输入类型")
+                  : t("data-converter:outputType", "输出类型")}
               </p>
               {side === "left" ? (
                 <NativeSelect
@@ -120,7 +124,9 @@ const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
             {side === "right" &&
               !["json", "yaml", "xml"].includes(rightFormat) && (
                 <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">根类型名称</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t("data-converter:rootTypeName", "根类型名称")}
+                  </p>
                   <Input
                     onChange={(event) => {
                       setRootTypeName(event.target.value);
@@ -135,7 +141,9 @@ const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
           {showXmlOptions && (
             <div className="grid gap-3 rounded-lg border bg-muted/20 p-3 md:grid-cols-3">
               <div className="space-y-1">
-                <p className="text-xs text-muted-foreground">XML 属性前缀</p>
+                <p className="text-xs text-muted-foreground">
+                  {t("data-converter:xmlPropertiesPrefix", "XML 属性前缀")}
+                </p>
                 <Input
                   onChange={(event) => {
                     setXmlOptions((previous) => ({
@@ -148,7 +156,9 @@ const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
                 />
               </div>
               <div className="space-y-1">
-                <p className="text-xs text-muted-foreground">XML 文本节点名</p>
+                <p className="text-xs text-muted-foreground">
+                  {t("data-converter:xmlTextNodeName", "XML 文本节点名")}
+                </p>
                 <Input
                   onChange={(event) => {
                     setXmlOptions((previous) => ({
@@ -162,9 +172,14 @@ const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
               </div>
               <div className="flex items-center justify-between rounded-md border bg-background px-3 py-2">
                 <div className="space-y-1">
-                  <Label>单节点强制数组</Label>
+                  <Label>
+                    {t("data-converter:singleNodeForceArray", "单节点强制数组")}
+                  </Label>
                   <p className="text-xs text-muted-foreground">
-                    解析 XML 时把节点统一转为数组
+                    {t(
+                      "data-converter:alignNodesToArrayWhenParsingXml",
+                      "解析 XML 时把节点统一转为数组",
+                    )}
                   </p>
                 </div>
                 <Switch
@@ -185,7 +200,10 @@ const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
               {rightFormat === "typescript" && (
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">
-                    TypeScript 声明风格
+                    {t(
+                      "data-converter:typescriptStatementStyle",
+                      "TypeScript 声明风格",
+                    )}
                   </p>
                   <NativeSelect
                     onChange={(event) => {
@@ -212,9 +230,14 @@ const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
               {rightFormat === "zod" && (
                 <div className="flex items-center justify-between rounded-md border bg-background px-3 py-2">
                   <div className="space-y-1">
-                    <Label>附带 infer 类型</Label>
+                    <Label>
+                      {t("data-converter:attachInferType", "附带 infer 类型")}
+                    </Label>
                     <p className="text-xs text-muted-foreground">
-                      在 Schema 下方同时生成 TypeScript 类型别名
+                      {t(
+                        "data-converter:generateTypescriptTypeAliasesAtTheSameTime",
+                        "在 Schema 下方同时生成 TypeScript 类型别名",
+                      )}
                     </p>
                   </div>
                   <Switch
@@ -235,9 +258,14 @@ const EditorPanel: FC<EditorPanelProps> = ({ side, title, description }) => {
               {rightFormat === "go" && (
                 <div className="flex items-center justify-between rounded-md border bg-background px-3 py-2">
                   <div className="space-y-1">
-                    <Label>生成 JSON Tag</Label>
+                    <Label>
+                      {t("data-converter:generateJsonTag", "生成 JSON Tag")}
+                    </Label>
                     <p className="text-xs text-muted-foreground">
-                      为 Go struct 字段附带 `json` 标签
+                      {t(
+                        "data-converter:attachJsonSTagToTheGoField",
+                        "为 Go struct 字段附带 `json` 标签",
+                      )}
                     </p>
                   </div>
                   <Switch

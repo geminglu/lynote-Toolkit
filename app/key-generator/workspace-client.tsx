@@ -3,6 +3,7 @@
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 import { cn } from "@/lib/utils";
 
+import { useT } from "next-i18next/client";
 import WorkspaceLayout from "../../components/WorkspaceLayout";
 import ConfigPanel from "./components/config-panel";
 import ResultPanel from "./components/result-panel";
@@ -15,13 +16,16 @@ type KeyGeneratorWorkspaceClientProps = {
 function KeyGeneratorWorkspaceContent({
   markdownContent,
 }: KeyGeneratorWorkspaceClientProps) {
+  const { t } = useT();
   return (
     <WorkspaceLayout
       footer={<MarkdownRenderer content={markdownContent} />}
       header={{
-        title: "密钥生成工具",
-        description:
+        title: t("key-generator:keyGenerator", "密钥生成工具"),
+        description: t(
+          "key-generator:supportLocalGenerationOfApiKeyJwtSecret",
           "支持 API Key、JWT Secret、AES-256、HMAC-SHA256 和 RSA Key Pair 的本地生成。",
+        ),
       }}
     >
       <div
